@@ -1,3 +1,9 @@
+## [1.28.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.0...v1.28.1) (2026-11-30)
+
+### Bug Fixes
+
+* remove deprecated mongoose property ([67d1b1b](https://github.com/BogdanRaicevic/ied-projects/commit/67d1b1bb865f7815ff3958b9b6e62eb665a2957a))
+
 ## [1.28.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.27.1...v1.28.0) (2026-11-22)
 
 ### Features
