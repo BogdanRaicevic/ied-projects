@@ -14,21 +14,38 @@ type BuildSertifikatOptions = {
   imePrezime?: string;
 };
 
+// Genitive, as dates require ("3. decembra"); date-fns srLatn only has the nominative.
+const MESECI_GENITIV = [
+  "januara",
+  "februara",
+  "marta",
+  "aprila",
+  "maja",
+  "juna",
+  "jula",
+  "avgusta",
+  "septembra",
+  "oktobra",
+  "novembra",
+  "decembra",
+];
+
 const formatDay = (date: Date) => formatDate(date, "d.", { locale: srLatn });
-const formatMonth = (date: Date) =>
-  formatDate(date, "MMMM", { locale: srLatn });
+const formatMonth = (date: Date) => MESECI_GENITIV[date.getMonth()];
 const formatYear = (date: Date) => formatDate(date, "yyyy", { locale: srLatn });
 
-// Serbian list join: ["a", "b", "c"] -> "a, b i c".
-const joinSerbian = (parts: string[]): string =>
-  parts.length <= 1
-    ? (parts[0] ?? "")
-    : `${parts.slice(0, -1).join(", ")} i ${parts[parts.length - 1]}`;
+// Serbian list join: ["a", "b", "c"] -> "a, b i c". Pravopis drops an
+// ordinal's period before a comma: ["1.", "2.", "3."] -> "1, 2. i 3.".
+const joinSerbian = (parts: string[]): string => {
+  if (parts.length <= 1) return parts[0] ?? "";
+  const beforeComma = parts.slice(0, -2).map((p) => p.replace(/\.$/, ""));
+  return `${[...beforeComma, parts[parts.length - 2]].join(", ")} i ${parts[parts.length - 1]}`;
+};
 
 // Consolidates seminar dates into a grammatically correct Serbian string:
-// - same month:  "1., 2. i 3. jun 2026"
-// - same year:   "31. januar i 1. februar 2026"
-// - diff years:  "31. decembar 2026 i 1. januar 2027"
+// - same month:  "1, 2. i 3. juna 2026."
+// - same year:   "31. januara i 1. februara 2026."
+// - diff years:  "31. decembra 2026. i 1. januara 2027."
 // Dates may arrive as Date objects or ISO strings (API data isn't always
 // coerced), so normalize to Date before doing any date math.
 const formatSeminarDates = (dates: (Date | string)[]): string => {
@@ -43,13 +60,13 @@ const formatSeminarDates = (dates: (Date | string)[]): string => {
     sameYear && sorted.every((d) => d.getMonth() === first.getMonth());
 
   if (sameMonth) {
-    return `${joinSerbian(sorted.map(formatDay))} ${formatMonth(first)} ${formatYear(first)}`;
+    return `${joinSerbian(sorted.map(formatDay))} ${formatMonth(first)} ${formatYear(first)}.`;
   }
   if (sameYear) {
-    return `${joinSerbian(sorted.map((d) => `${formatDay(d)} ${formatMonth(d)}`))} ${formatYear(first)}`;
+    return `${joinSerbian(sorted.map((d) => `${formatDay(d)} ${formatMonth(d)}`))} ${formatYear(first)}.`;
   }
   return joinSerbian(
-    sorted.map((d) => `${formatDay(d)} ${formatMonth(d)} ${formatYear(d)}`),
+    sorted.map((d) => `${formatDay(d)} ${formatMonth(d)} ${formatYear(d)}.`),
   );
 };
 

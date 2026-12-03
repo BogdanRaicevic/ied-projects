@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "test:run": "vitest run",
     "biome:format": "npx biome format --write ./src",
     "biome:check": "npx biome check --write ./src",
     "lint": "npx biome lint ./src",
@@ -48,7 +49,8 @@
     "@vitejs/plugin-react": "^6.3.0",
     "globals": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "catalog:"
   },
   "engines": {
     "node": ">=26.13.1"

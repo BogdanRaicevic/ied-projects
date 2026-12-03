@@ -7,7 +7,7 @@ runs one file (with `--` it silently runs all of them).
 |---|---|---|
 | `ied-shared` | Invoice calculators, money formatting, `mailing_status` transitions (`src/**/*.test.ts`) | none |
 | `ied-be` | Services against a real in-memory Mongo (`tests/services/`) | `tests/setup.ts` starts MongoMemoryServer per file |
-| `ied-fe` | nothing yet; when added: Playwright journeys (Clerk test login first), not jsdom component tests | — |
+| `ied-fe` | Pure utils (`tests/`, mirroring `src/`, e.g. `tests/utils/certificate.test.ts`). UI: Playwright journeys when added (Clerk test login first), not jsdom component tests | none |
 | `mongo-migrator` | nothing | — |
 
 ## ied-be notes
