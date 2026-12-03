@@ -3,7 +3,7 @@ import {
   MAILING_STATUS,
   type MailingStatus,
   nextMailingStatus,
-} from "./mailingStatus";
+} from "../../src/constants/mailingStatus";
 
 const S = MAILING_STATUS.SUBSCRIBED;
 const I = MAILING_STATUS.INACTIVE;

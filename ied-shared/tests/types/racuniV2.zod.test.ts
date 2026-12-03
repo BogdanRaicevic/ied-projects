@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { StavkaProizvodV2Zod, StavkaUslugaV2Zod } from "./racuniV2.zod";
+import {
+  StavkaProizvodV2Zod,
+  StavkaUslugaV2Zod,
+} from "../../src/types/racuniV2.zod";
 
 const usluga = {
   tipStavke: "usluga",

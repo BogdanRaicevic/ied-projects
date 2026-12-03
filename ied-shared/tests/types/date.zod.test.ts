@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { zDate, zOptionalDate } from "./date.zod";
+import { zDate, zOptionalDate } from "../../src/types/date.zod";
 
 describe("zDate", () => {
   it("parses ISO strings and Dates", () => {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { TipRacuna } from "../../types/racuni.zod";
 import {
   calcInvoiceTotals,
   calcKonacniDeduction,
   calcProizvodStavkaSubtotal,
   calcSeminarStavkaSubtotal,
   roundToTwoDecimals,
-} from "./calculators";
+} from "../../../src/calculations/racuniV2/calculators";
+import { TipRacuna } from "../../../src/types/racuni.zod";
 
 describe("racuniV2 calculators — roundToTwoDecimals", () => {
   it.each([

@@ -77,9 +77,10 @@ describe("firma.service", () => {
       const found = await firmaService.findFirmaById(created._id.toString());
 
       expect(found).toBeDefined();
-      expect(found?.mesto).toBeDefined();
-      expect((found?.mesto as any).naziv_mesto).toBe("Beograd");
-      expect((found?.mesto as any).postanski_broj).toBe("11000");
+      expect(found?.mesto).toMatchObject({
+        naziv_mesto: "Beograd",
+        postanski_broj: "11000",
+      });
     });
 
     it("should return null for non-existent id", async () => {
