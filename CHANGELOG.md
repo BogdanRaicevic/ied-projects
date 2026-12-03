@@ -1,3 +1,9 @@
+## [1.28.2](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.1...v1.28.2) (2026-12-03)
+
+### Bug Fixes
+
+* update certificate date formatting and add tests for seminar date formatting ([a9ba7e0](https://github.com/BogdanRaicevic/ied-projects/commit/a9ba7e087c942735b0c6f197e6de8c0e05c9acc9))
+
 ## [1.28.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.0...v1.28.1) (2026-11-30)
 
 ### Bug Fixes
