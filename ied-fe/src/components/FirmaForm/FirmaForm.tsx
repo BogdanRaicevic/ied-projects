@@ -156,7 +156,8 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     text: string,
     selectedZaposleni: ZaposleniType | null,
   ) => {
-    const newEntry = `\n${format(new Date(), "dd.MM.yyyy")} - ${text}`;
+    const trimmed = text.trim();
+    const newEntry = `\n${format(new Date(), "dd.MM.yyyy")}${trimmed ? ` - ${trimmed}` : ""}`;
     const existingFirmaKomentar = watch("komentar") ?? "";
 
     updateFirmaMutation.mutate({ komentar: existingFirmaKomentar + newEntry });

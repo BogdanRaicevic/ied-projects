@@ -78,7 +78,8 @@ export default function KontaktKomentarDialog({
           <Typography variant="caption" color="text.secondary">
             Komentar koji će biti dodat firmi:{" "}
             <strong>
-              {todayFormatted} - {customText || "..."}
+              {todayFormatted}
+              {customText.trim() && ` - ${customText.trim()}`}
             </strong>
           </Typography>
 
@@ -101,12 +102,7 @@ export default function KontaktKomentarDialog({
         <Button onClick={onClose} variant="outlined" color="error">
           Odustani
         </Button>
-        <Button
-          onClick={handleConfirm}
-          variant="contained"
-          color="success"
-          disabled={!customText.trim()}
-        >
+        <Button onClick={handleConfirm} variant="contained" color="success">
           Potvrdi
         </Button>
       </DialogActions>
