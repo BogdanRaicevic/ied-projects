@@ -4,7 +4,7 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "rootDir": "./src",
+    "rootDir": ".",
     "lib": [
       "ESNext"
     ],
@@ -13,6 +13,7 @@
     "noEmit": true
   },
   "include": [
-    "src/**/*"
+    "src/**/*",
+    "tests/**/*"
   ]
 }

@@ -9,10 +9,10 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test:run": "vitest run",
-    "biome:format": "npx biome format --write ./src",
-    "biome:check": "npx biome check --write ./src",
-    "lint": "npx biome lint ./src",
-    "lint:error": "npx biome lint --diagnostic-level error ./src"
+    "biome:format": "npx biome format --write ./src ./tests",
+    "biome:check": "npx biome check --write ./src ./tests",
+    "lint": "npx biome lint ./src ./tests",
+    "lint:error": "npx biome lint --diagnostic-level error ./src ./tests"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -29,7 +29,7 @@
     "@tanstack/react-query": "^5.108.4",
     "axios": "^1.21.1",
     "date-fns": "catalog:",
-    "diff": "^9.0.0",
+    "diff": "catalog:",
     "es-toolkit": "catalog:",
     "fflate": "^0.8.3",
     "ied-shared": "workspace:^",

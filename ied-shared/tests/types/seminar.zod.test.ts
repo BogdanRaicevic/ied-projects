@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SeminarSchema } from "./seminar.zod";
+import { SeminarSchema } from "../../src/types/seminar.zod";
 
 const seminar = { naziv: "Seminar", datumi: ["2026-01-15T00:00:00.000Z"] };
 
