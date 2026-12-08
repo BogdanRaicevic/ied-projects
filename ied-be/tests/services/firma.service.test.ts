@@ -1,11 +1,7 @@
 import mongoose from "mongoose";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { Mesto } from "../../src/models/mesto.model";
 import * as firmaService from "../../src/services/firma.service";
-
-vi.mock("../../src/services/email_suppression.service", () => ({
-  isEmailSuppressed: vi.fn().mockResolvedValue(null),
-}));
 
 const mestoId = new mongoose.Types.ObjectId();
 
@@ -118,6 +114,19 @@ describe("firma.service", () => {
 
       expect(updated).toBeNull();
     });
+
+    it("rejects Mongo operators sent in the body and leaves the firma unchanged", async () => {
+      const created = await firmaService.create(sampleFirmaData);
+
+      await expect(
+        firmaService.updateFirmaById(created._id.toString(), {
+          $unset: { telefon: 1 },
+        } as never),
+      ).rejects.toThrow();
+
+      const found = await firmaService.findFirmaById(created._id.toString());
+      expect(found?.telefon).toBe(sampleFirmaData.telefon);
+    });
   });
 
   describe("deleteById", () => {
@@ -183,6 +192,66 @@ describe("firma.service", () => {
       );
 
       expect(updated?.zaposleni[0]?.radno_mesto).toBe("nema");
+    });
+  });
+
+  describe("updateZaposleni", () => {
+    const withTwoZaposleni = () =>
+      firmaService.create({
+        ...sampleFirmaData,
+        komentar: "stari komentar",
+        zaposleni: [
+          {
+            ime: "Ana",
+            prezime: "Anić",
+            radno_mesto: "Developer",
+            e_mail: "ana@firma.rs",
+          },
+          {
+            ime: "Bora",
+            prezime: "Borić",
+            radno_mesto: "Direktor",
+            e_mail: "bora@firma.rs",
+          },
+        ],
+      } as never);
+
+    it("changing only the email keeps the other fields and the _id", async () => {
+      const firma = await withTwoZaposleni();
+      const ana = firma.zaposleni[0]!;
+
+      const updated = await firmaService.updateZaposleni(
+        firma._id.toString(),
+        ana._id.toString(),
+        { e_mail: "nova@firma.rs" },
+      );
+
+      expect(updated?.zaposleni[0]).toMatchObject({
+        _id: ana._id,
+        ime: "Ana",
+        prezime: "Anić",
+        radno_mesto: "Developer",
+        e_mail: "nova@firma.rs",
+      });
+    });
+
+    it("firmaKomentar updates the firma's komentar only, leaving every zaposleni as it was", async () => {
+      const firma = await withTwoZaposleni();
+      const [ana, bora] = firma.zaposleni;
+
+      const updated = await firmaService.updateZaposleni(
+        firma._id.toString(),
+        ana!._id.toString(),
+        { ime: "Ana", firmaKomentar: "novi komentar" },
+      );
+
+      expect(updated?.komentar).toBe("novi komentar");
+      expect(updated?.zaposleni[0]).not.toHaveProperty("firmaKomentar");
+      expect(updated?.zaposleni[1]).toMatchObject({
+        _id: bora!._id,
+        ime: "Bora",
+        e_mail: "bora@firma.rs",
+      });
     });
   });
 
