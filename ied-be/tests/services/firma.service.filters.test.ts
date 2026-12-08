@@ -145,5 +145,14 @@ describe("firma.service seminar and negation filters", () => {
         "Goca G",
       ]);
     });
+
+    it("with NOT Developer exports no Developer, even from firme that also have other zaposleni", async () => {
+      expect(
+        await imena({
+          radnaMesta: ["Developer"],
+          negacije: [NEGACIJA.radnoMesto],
+        }),
+      ).toEqual(["Aca A", "Gaga", "Goca G"]);
+    });
   });
 });
