@@ -13,7 +13,7 @@ delete an item when it's merged.
   - 2314ee8a export with negated seminar → non-attendees, not empty
   - 69b9e304 export with negated radno mesto → no Developers
   - c69bbbb5 missing prezime → `"Ime"`
-- [ ] 1b writes — `firma.service.test.ts`, `seminar.service.updateSeminar.test.ts`, `seminar.service.deletePrijava.test.ts`
+- [x] 1b writes — `firma.service.test.ts`, `seminar.service.updateSeminar.test.ts`, `seminar.service.deletePrijava.test.ts`
   - 60f4fbe2, 2b49f812 prijave ids stored as ObjectId
   - 700add5e partial `updateZaposleni` keeps other fields and `_id`
   - 5cdb4342 `$unset` in `updateFirmaById` body is ignored
