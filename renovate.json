@@ -1,14 +1,35 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "commitMessagePrefix": "chore: (renovate): ",
-  "enabledManagers": ["npm", "nvm", "github-actions"],
-  "schedule": ["at any time"],
+  "enabledManagers": [
+    "npm",
+    "nvm",
+    "github-actions"
+  ],
+  "schedule": [
+    "at any time"
+  ],
   "rangeStrategy": "bump",
+  "platformAutomerge": false,
   "packageRules": [
     {
-      "matchDepNames": ["node"],
+      "matchDepNames": [
+        "node"
+      ],
       "groupName": "Node.js"
+    },
+    {
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true
     }
   ],
   "minimumReleaseAge": "7 days"
