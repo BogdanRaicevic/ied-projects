@@ -24,10 +24,11 @@ delete an item when it's merged.
   - 1d740341, ab150889, 70eb4c3f save → load keeps every field
   - 52e1d1fc save with `id` updates, no duplicate
   - 0cbe4740 delete removes
-- [ ] 1d racuni v1 — `racuni.service.test.ts`
+- [x] 1d racuni v1 — `racuni.service.test.ts`
   - 90467a47 same poziv na broj across tipRacuna
   - 95b857df `datumOd` filters on `created_at`, newest first
   - 67d1b1bb counter never repeats a number
+  - cbb8a84b, 3cd4b6be totals per tipRacuna (BE `calculateRacunFields` via `saveRacun`)
 - [ ] 1e docx — `docx.service.test.ts`
   - fc29132d `"../x"` template rejected
   - 4ea714d1 & co. all 4 TipRacuna render, no `undefined`, mesto and poreska osnovica present
@@ -43,7 +44,7 @@ delete an item when it's merged.
 
 ## 2. Extract, then test (one PR each)
 
-- [ ] cbb8a84b, 3cd4b6be v1 invoice math out of `useRacunCalculations.ts` → `ied-fe/src/utils/racunV1Calc.ts`
+- [ ] cbb8a84b, 3cd4b6be v1 invoice math out of `useRacunCalculations.ts` — BE rules covered in 1d and FE drift fails the save with "Calculation mismatch"; drop?
 - [ ] 1963e0d6, 2c25dd46 CSV builders out of `SaveDataButton.tsx` → `ied-fe/src/utils/exportCsv.ts`
 - [ ] f72f3fbd `readDefaultStopaPdv` out of `StavkeSection.tsx`: null → 20, 0 → 0
 - [ ] 969ef107 Sentry options builder out of `instrument.ts`
