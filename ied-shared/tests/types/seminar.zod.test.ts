@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SeminarSchema } from "../../src/types/seminar.zod";
+import { PrijavaSchema, SeminarSchema } from "../../src/types/seminar.zod";
 
 const seminar = { naziv: "Seminar", datumi: ["2026-01-15T00:00:00.000Z"] };
 
@@ -11,5 +11,17 @@ describe("SeminarSchema prices", () => {
 
   it("defaults a missing price to 0", () => {
     expect(SeminarSchema.parse(seminar).offlineCena).toBe(0);
+  });
+});
+
+describe("PrijavaSchema", () => {
+  it("defaults a legacy prijava without vrsta_prijave and prisustvo", () => {
+    expect(
+      PrijavaSchema.parse({
+        firma_id: "f1",
+        firma_naziv: "Alfa",
+        zaposleni_id: "z1",
+      }),
+    ).toMatchObject({ vrsta_prijave: "email", prisustvo: "offline" });
   });
 });
