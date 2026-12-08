@@ -29,8 +29,8 @@ delete an item when it's merged.
   - 95b857df `datumOd` filters on `created_at`, newest first
   - 67d1b1bb counter never repeats a number
   - cbb8a84b, 3cd4b6be totals per tipRacuna (BE `calculateRacunFields` via `saveRacun`)
-- [ ] 1e query builders — `tests/queryBuilders/`
-  - fae4b3b2 seminar/audit `$regex` escaped
+- [x] 1e query builders — `seminar.service.searchSeminars.test.ts`
+  - fae4b3b2 seminar `$regex` escaped
   - c986538e `datumDo` → `$lt` next day
 - [ ] 1f shared schemas — `ied-shared/tests/types/`
   - 4ab3e1bf `rokZaUplatu: null` rejected
@@ -63,3 +63,4 @@ Clerk token bugs.
 - Negated radno mesto = "firm has a non-Developer zaposleni" (current behavior, 793f76ec).
 - Scope for now: step 1 only.
 - Racuni v1 (docx, `racuni.service`, `useRacunCalculations`) is out of scope: it gets replaced by v2.
+- Audit log is out of scope: it gets reworked.
