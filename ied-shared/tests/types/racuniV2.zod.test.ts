@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { IzdavacRacuna, TipRacuna } from "../../src/types/racuni.zod";
 import {
+  RacunV2Zod,
   StavkaProizvodV2Zod,
   StavkaUslugaV2Zod,
 } from "../../src/types/racuniV2.zod";
@@ -51,5 +53,38 @@ describe("racuniV2 stavke number fields", () => {
     expect(
       StavkaProizvodV2Zod.safeParse({ ...proizvod, kolicina: 1.5 }).success,
     ).toBe(false);
+  });
+});
+
+describe("RacunV2Zod required fields", () => {
+  const racun = {
+    izdavacRacuna: IzdavacRacuna.IED,
+    tekuciRacun: "160-0000000000001-00",
+    pozivNaBroj: "26030001",
+    primalacRacuna: {
+      tipPrimaoca: "firma",
+      naziv: "Alfa",
+      pib: "100000001",
+      maticniBroj: "20000002",
+    },
+    stavke: [usluga],
+  };
+  const poruke = (data: object) =>
+    RacunV2Zod.safeParse(data).error?.issues.map((i) => i.message);
+
+  it("rejects an emptied rokZaUplatu instead of coercing it to 0", () => {
+    expect(
+      poruke({ ...racun, tipRacuna: TipRacuna.PREDRACUN, rokZaUplatu: null }),
+    ).toEqual(["Rok za uplatu je obavezan"]);
+  });
+
+  it("rejects an avansni without datumUplateAvansa", () => {
+    expect(
+      poruke({
+        ...racun,
+        tipRacuna: TipRacuna.AVANSNI_RACUN,
+        datumUplateAvansa: null,
+      }),
+    ).toEqual(["Datum uplate avansa je obavezan"]);
   });
 });

@@ -32,7 +32,7 @@ delete an item when it's merged.
 - [x] 1e query builders — `seminar.service.searchSeminars.test.ts`
   - fae4b3b2 seminar `$regex` escaped
   - c986538e `datumDo` → `$lt` next day
-- [ ] 1f shared schemas — `ied-shared/tests/types/`
+- [x] 1f shared schemas — `ied-shared/tests/types/`
   - 4ab3e1bf `rokZaUplatu: null` rejected
   - avansni `datumUplateAvansa: null` → "Datum uplate avansa je obavezan"
   - e210098c empty PIB; 631843af 5000-char komentar; 46abb93f ISO `last_contacted`
