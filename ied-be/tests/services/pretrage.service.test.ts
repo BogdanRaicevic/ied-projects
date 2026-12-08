@@ -1,38 +1,68 @@
+import { MAILING_STATUS, NEGACIJA, type ParametriPretrage } from "ied-shared";
 import { Types } from "mongoose";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Pretrage } from "../../src/models/pretrage.model";
-import { savePretraga } from "../../src/services/pretrage.service";
+import {
+  deletePretraga,
+  getAllPretrage,
+  savePretraga,
+} from "../../src/services/pretrage.service";
 
-// Mock the model to prevent actual DB calls
-vi.mock("../../src/models/pretrage.model", () => ({
-  Pretrage: {
-    findOneAndUpdate: vi.fn(),
-    create: vi.fn(),
-  },
-}));
+const sve: Required<ParametriPretrage> = {
+  imeFirme: "Alfa",
+  pib: "123",
+  email: "info@alfa.rs",
+  mesta: [new Types.ObjectId().toString()],
+  delatnosti: ["IT"],
+  tipoviFirme: ["DOO"],
+  radnaMesta: ["Developer"],
+  velicineFirme: ["mala"],
+  negacije: [NEGACIJA.radnoMesto],
+  stanjaFirme: ["aktivna"],
+  jbkjs: "111",
+  maticniBroj: "222",
+  komentar: "zvati",
+  imePrezime: "Ana Anić",
+  emailZaposlenog: "ana@alfa.rs",
+  firmaMailingStatus: [MAILING_STATUS.SUBSCRIBED],
+  zaposleniMailingStatus: [MAILING_STATUS.HARD_BOUNCE],
+  tipoviSeminara: [new Types.ObjectId().toString()],
+  seminari: [new Types.ObjectId().toString()],
+};
+
+const ucitaj = async (naziv: string) => {
+  const p = (await getAllPretrage()).find((x) => x.nazivPretrage === naziv);
+  return p && JSON.parse(JSON.stringify(p));
+};
 
 describe("pretrage.service", () => {
   describe("savePretraga", () => {
-    it("should save successfully with valid IDs", async () => {
-      const validMestoId = new Types.ObjectId().toString();
-      const validTipSeminaraId = new Types.ObjectId().toString();
+    it("saved pretraga loads back with every search parameter", async () => {
+      await savePretraga(sve, { naziv: "sve" });
 
-      const queryParams = {
-        mesta: [validMestoId],
-        tipoviSeminara: [validTipSeminaraId],
-      };
-      const pretraga = { naziv: "Test Pretraga" };
+      expect(await ucitaj("sve")).toMatchObject(sve);
+    });
 
-      // Mock findOneAndUpdate to return null so it calls create
-      vi.mocked(Pretrage.findOneAndUpdate).mockResolvedValueOnce(null);
-      vi.mocked(Pretrage.create).mockResolvedValueOnce({} as any);
+    it("saving with an id updates that pretraga instead of adding one", async () => {
+      await savePretraga({ imeFirme: "staro" }, { naziv: "izmena" });
+      const { _id } = await ucitaj("izmena");
 
-      await expect(
-        savePretraga(queryParams as any, pretraga),
-      ).resolves.not.toThrow();
+      await savePretraga({ imeFirme: "novo" }, { id: _id, naziv: "izmena" });
 
-      expect(Pretrage.findOneAndUpdate).toHaveBeenCalled();
-      expect(Pretrage.create).toHaveBeenCalled();
+      expect(await Pretrage.countDocuments({ nazivPretrage: "izmena" })).toBe(
+        1,
+      );
+      expect(await ucitaj("izmena")).toMatchObject({ imeFirme: "novo" });
+    });
+
+    it("saving without an id adds a new pretraga and leaves existing ones unchanged", async () => {
+      await savePretraga({ imeFirme: "prva" }, { naziv: "prva" });
+      const ukupno = await Pretrage.countDocuments();
+
+      await savePretraga({ imeFirme: "druga" }, { naziv: "druga" });
+
+      expect(await Pretrage.countDocuments()).toBe(ukupno + 1);
+      expect(await ucitaj("prva")).toMatchObject({ imeFirme: "prva" });
     });
 
     it("should throw an error for invalid mesta IDs", async () => {
@@ -77,6 +107,17 @@ describe("pretrage.service", () => {
       await expect(savePretraga(queryParams as any, pretraga)).rejects.toThrow(
         `Invalid mesta IDs: ${invalidMestoId1}, ${invalidMestoId2}`,
       );
+    });
+  });
+
+  describe("deletePretraga", () => {
+    it("removes the pretraga", async () => {
+      await savePretraga({}, { naziv: "za brisanje" });
+      const { _id } = await ucitaj("za brisanje");
+
+      await deletePretraga(_id);
+
+      expect(await Pretrage.findById(_id)).toBeNull();
     });
   });
 });
