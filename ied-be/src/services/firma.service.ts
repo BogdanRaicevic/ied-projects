@@ -212,16 +212,10 @@ export const exportSearchedZaposleniData = async (
           continue;
         }
 
-        let shouldAdd = false;
-        if (isRadnoMestoNegated && !isRadnoMestoIncluded) {
-          shouldAdd = true;
-        }
-
-        if (hasNoRadnaMestaFilter || isRadnoMestoIncluded) {
-          shouldAdd = true;
-        }
-
-        if (shouldAdd) {
+        if (
+          hasNoRadnaMestaFilter ||
+          isRadnoMestoIncluded !== isRadnoMestoNegated
+        ) {
           res.push({
             imePrezime: [z.ime, z.prezime].filter(Boolean).join(" "),
             firma_naziv: doc.naziv_firme,

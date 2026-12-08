@@ -6,7 +6,7 @@ delete an item when it's merged.
 
 ## 1. Tests only (`test/regression-be-shared`)
 
-- [ ] 1a search/export filters — `firma.service.search.test.ts`, `firma.service.export.test.ts`
+- [x] 1a search/export filters — `firma.service.search.test.ts`, `firma.service.export.test.ts`
   - a18ab898 `seminari` + `tipoviSeminara` → intersection
   - 793f76ec negated radno mesto in search → firms with a non-Developer
   - 343ee25b export with `seminari` → only attendees
