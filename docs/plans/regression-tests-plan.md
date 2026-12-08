@@ -20,7 +20,7 @@ delete an item when it's merged.
   - 576f634b `firmaKomentar` goes to `firma.komentar` only
   - db619856 `deletePrijava` on a legacy firm without `created_at`
   - 385b1a1c, 26d2d410 seminar without tip; clearing tip stores null
-- [ ] 1c pretrage on real Mongo — `pretrage.service.persist.test.ts`
+- [x] 1c pretrage on real Mongo — `pretrage.service.test.ts`
   - 1d740341, ab150889, 70eb4c3f save → load keeps every field
   - 52e1d1fc save with `id` updates, no duplicate
   - 0cbe4740 delete removes
