@@ -49,7 +49,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "globals": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "catalog:"
   },
   "engines": {
