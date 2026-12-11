@@ -13,6 +13,7 @@ const usluga = {
   onlineKolicina: 2,
   onlineCena: 1500.5,
   popust: 10,
+  stopaPdv: 20,
 };
 
 const proizvod = {
@@ -20,6 +21,7 @@ const proizvod = {
   naziv: "Knjiga",
   kolicina: 3,
   cena: 990,
+  stopaPdv: 20,
 };
 
 describe("racuniV2 stavke number fields", () => {
@@ -37,6 +39,12 @@ describe("racuniV2 stavke number fields", () => {
       ).toBe(false);
     },
   );
+
+  it("requires stopaPdv instead of defaulting it", () => {
+    expect(
+      StavkaUslugaV2Zod.safeParse({ ...usluga, stopaPdv: undefined }).success,
+    ).toBe(false);
+  });
 
   it.each(["cena", "kolicina"])("rejects empty (null) proizvod.%s", (key) => {
     expect(
@@ -61,6 +69,7 @@ describe("RacunV2Zod required fields", () => {
     izdavacRacuna: IzdavacRacuna.IED,
     tekuciRacun: "160-0000000000001-00",
     pozivNaBroj: "26030001",
+    defaultStopaPdv: 20,
     primalacRacuna: {
       tipPrimaoca: "firma",
       naziv: "Alfa",
