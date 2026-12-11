@@ -44,11 +44,6 @@ delete an item when it's merged.
 - [ ] f72f3fbd `readDefaultStopaPdv` out of `StavkeSection.tsx`: null → 20, 0 → 0
 - [ ] 969ef107 Sentry options builder out of `instrument.ts`
 
-## 3. App wiring (open: needs the Express app loadable in a test; `app.ts` split rejected)
-
-- [ ] d005f5b7, 07469ed5, 573ad8d0 every mounted `/api/*` router → 401 without Clerk user
-- [ ] 72913301 handler order: ZodError → 400 before Sentry's handler (unit part done in `errorWrapper.test.ts`)
-
 ## Later (needs Playwright)
 
 bdcace21 NumberField typing, afdaeec8 stale firma after suppression change,
