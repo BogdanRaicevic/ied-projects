@@ -20,6 +20,8 @@ export const IZDAVAC_RACUNA_LABELS: Record<IzdavacRacuna, string> = {
 export const VALUTA_VALUES = ["RSD", "EUR"] as const;
 export type Valuta = (typeof VALUTA_VALUES)[number];
 
+export const DEFAULT_STOPA_PDV = 20;
+
 export const VALUTA_LABELS: Record<Valuta, string> = {
   RSD: "RSD",
   EUR: "EUR",

@@ -25,7 +25,7 @@ export const app = express();
 const allowedOrigins = env.fe.allowedPorts.map(
   (port) => `${env.fe.appUrl}:${port}`,
 );
-console.log("Allowed Origins:", allowedOrigins);
+
 app.use(
   cors({
     origin: allowedOrigins,
