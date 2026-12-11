@@ -44,13 +44,10 @@ delete an item when it's merged.
 - [ ] f72f3fbd `readDefaultStopaPdv` out of `StavkeSection.tsx`: null → 20, 0 → 0
 - [ ] 969ef107 Sentry options builder out of `instrument.ts`
 
-## 3. Route harness (needs approval: `supertest`, split `app.ts` / `server.ts`)
+## 3. App wiring (open: needs the Express app loadable in a test; `app.ts` split rejected)
 
-- [ ] d005f5b7, 07469ed5, 573ad8d0 every `/api/*` → 401 without Clerk user
-- [ ] 7aa35062, d2f2a857 CORS: unknown Origin gets no allow-origin header
-- [ ] 90f3caef, c986538e missing seminar → 404, duplicate prijava → 409
-- [ ] 72913301 ZodError → 400, not sent to Sentry
-- [ ] 66a294c9 `DELETE /remove-email` with `{email}`
+- [ ] d005f5b7, 07469ed5, 573ad8d0 every mounted `/api/*` router → 401 without Clerk user
+- [ ] 72913301 handler order: ZodError → 400 before Sentry's handler (unit part done in `errorWrapper.test.ts`)
 
 ## Later (needs Playwright)
 
@@ -64,3 +61,6 @@ Clerk token bugs.
 - Scope for now: step 1 only.
 - Racuni v1 (docx, `racuni.service`, `useRacunCalculations`) is out of scope: it gets replaced by v2.
 - Audit log is out of scope: it gets reworked.
+- 404/409 (90f3caef): covered by service `null` tests; route mapping not worth a harness.
+- remove-email (66a294c9): covered by typecheck since `validateRequestBody` types `req.body`.
+- CORS (7aa35062, d2f2a857): a server setup check in `docs/architecture.md`, not a test.
