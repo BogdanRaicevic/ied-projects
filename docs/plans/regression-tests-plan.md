@@ -42,7 +42,6 @@ delete an item when it's merged.
 
 - [x] 1963e0d6, 2c25dd46 CSV builders out of `SaveDataButton.tsx` → `ied-fe/src/utils/exportCsv.ts`
 - [ ] f72f3fbd `readDefaultStopaPdv` out of `StavkeSection.tsx`: null → 20, 0 → 0
-- [ ] 969ef107 Sentry options builder out of `instrument.ts`
 
 ## Later (needs Playwright)
 

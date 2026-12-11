@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { VALUTA_VALUES } from "../constants/racuni";
+import { DEFAULT_STOPA_PDV, VALUTA_VALUES } from "../constants/racuni";
 import { zDate } from "./date.zod";
 import { IzdavacRacuna, TipRacuna } from "./racuni.zod";
 
@@ -32,7 +32,7 @@ export const StavkaUslugaV2Zod = z.object({
   offlineKolicina: quantity.default(0),
   offlineCena: nonNegativeNumber.default(0),
   popust: percentage.default(0),
-  stopaPdv: nonNegativeNumber.default(20),
+  stopaPdv: nonNegativeNumber.default(DEFAULT_STOPA_PDV),
   avansBezPdv: nonNegativeNumber.default(0),
 });
 
@@ -43,7 +43,7 @@ export const StavkaProizvodV2Zod = z.object({
   kolicina: quantity.default(0),
   cena: nonNegativeNumber.default(0),
   popust: percentage.default(0),
-  stopaPdv: nonNegativeNumber.default(20),
+  stopaPdv: nonNegativeNumber.default(DEFAULT_STOPA_PDV),
   avansBezPdv: nonNegativeNumber.default(0),
 });
 
@@ -85,7 +85,7 @@ const BaseRacunV2Zod = z.object({
   tekuciRacun: z.string().min(1, "Tekući račun je obavezan"),
   pozivNaBroj: z.string().trim().min(1, "Poziv na broj je obavezan"),
   valuta: z.enum(VALUTA_VALUES).default("RSD"),
-  defaultStopaPdv: nonNegativeNumber.default(20),
+  defaultStopaPdv: nonNegativeNumber.default(DEFAULT_STOPA_PDV),
   primalacRacuna: PrimalacRacunaV2Zod,
 });
 
