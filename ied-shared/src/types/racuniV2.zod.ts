@@ -16,6 +16,12 @@ const requiredNullableNonNegativeNumber = (requiredMessage: string) =>
     .refine((value): value is number => value !== null, {
       message: requiredMessage,
     });
+// An emptied NumberField is null: the form holds number | null, parsed is number.
+const stopaPdv = nonNegativeNumber
+  .nullable()
+  .refine((value): value is number => value !== null, {
+    message: "Vrednost je obavezna",
+  });
 const percentage = z
   .number("Popust je obavezan")
   .min(0, "Popust mora biti između 0 i 100")
@@ -32,7 +38,7 @@ export const StavkaUslugaV2Zod = z.object({
   offlineKolicina: quantity.default(0),
   offlineCena: nonNegativeNumber.default(0),
   popust: percentage.default(0),
-  stopaPdv: nonNegativeNumber,
+  stopaPdv,
   avansBezPdv: nonNegativeNumber.default(0),
 });
 
@@ -43,7 +49,7 @@ export const StavkaProizvodV2Zod = z.object({
   kolicina: quantity.default(0),
   cena: nonNegativeNumber.default(0),
   popust: percentage.default(0),
-  stopaPdv: nonNegativeNumber,
+  stopaPdv,
   avansBezPdv: nonNegativeNumber.default(0),
 });
 
@@ -85,7 +91,7 @@ const BaseRacunV2Zod = z.object({
   tekuciRacun: z.string().min(1, "Tekući račun je obavezan"),
   pozivNaBroj: z.string().trim().min(1, "Poziv na broj je obavezan"),
   valuta: z.enum(VALUTA_VALUES).default("RSD"),
-  defaultStopaPdv: nonNegativeNumber,
+  defaultStopaPdv: stopaPdv,
   primalacRacuna: PrimalacRacunaV2Zod,
 });
 
