@@ -10,7 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { TipRacuna } from "ied-shared";
+import { DEFAULT_STOPA_PDV, TipRacuna } from "ied-shared";
 import { useFieldArray, useWatch } from "react-hook-form";
 import { useRacunV2Form } from "../hooks/useRacunV2Form";
 import {
@@ -49,10 +49,8 @@ export function StavkeSection() {
   ).length;
   const proizvodCount = fields.length - uslugaCount;
 
-  // Snapshot defaultStopaPdv at click time. Non-reactive on purpose — once a
-  // stavka is appended, its rate is independent (Story 5.2.5 / 5.3.3 expose
-  // a per-stavka rate input). Null while the field is empty → fall back to 20.
-  const readDefaultStopaPdv = (): number => getValues("defaultStopaPdv") ?? 20;
+  const readDefaultStopaPdv = (): number =>
+    getValues("defaultStopaPdv") ?? DEFAULT_STOPA_PDV;
 
   const handleAddUsluga = () => {
     append(getEmptyUslugaStavka(readDefaultStopaPdv()));

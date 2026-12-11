@@ -27,8 +27,11 @@
 3. `requireApiAuth` — 401 without a Clerk user
 4. Routers under `/api/*`
 5. Per route: optional `createAuditMiddleware(Model)` → `validateRequestBody(Schema)` → handler → service
-6. `zodErrorHandler` (ZodError → 400, kept out of Sentry), then
-   `Sentry.setupExpressErrorHandler`, then `errorWrapper`
+6. `zodErrorHandler` (ZodError → 400), then `errorWrapper` (rest → JSON)
+
+Sentry's `expressIntegration` captures where the error is thrown, before
+these handlers; its `shouldHandleError` in `src/instrument.ts` skips ZodErrors
+and errors with a status below 500.
 
 Error → status mapping: see "Rules" in `AGENTS.md`.
 
@@ -56,3 +59,26 @@ to each server in the `VPS_TARGETS` repo variable, check out the ref, run
 `scripts/deploy.sh`, pm2 restarts `BE` and `FE` (`ecosystem.config.js`).
 Each server keeps its own gitignored `.env`. Releases (version + changelog)
 are created by semantic-release on every push to `main`.
+
+### Server setup (new server, or after changing nginx / `.env`)
+
+- nginx: one HTTPS domain; `/api/` → `127.0.0.1:$BE_APP_PORT`, the rest →
+  `127.0.0.1:4173` (FE preview). `VITE_BE_URL` = that same domain, so the
+  browser makes no cross-origin calls.
+- nginx adds no `Access-Control-*` headers; the BE `cors` allowlist
+  (`FE_APP_URL` + `FE_APP_ALLOWED_PORTS`) owns them.
+- Firewall: only 22, 80, 443 open; BE and FE ports unreachable from outside.
+
+Check from your machine (`$DOMAIN`, `$SERVER_IP` of the server):
+
+```sh
+# unknown Origin gets no allow-origin header → prints nothing
+curl -si -X OPTIONS "https://$DOMAIN/api/firma" \
+  -H 'Origin: https://evil.example' -H 'Access-Control-Request-Method: GET' \
+  | grep -i '^access-control-allow-origin'
+# BE and FE ports closed → both fail to connect
+curl -m 5 "http://$SERVER_IP:$BE_APP_PORT/api/firma"
+curl -m 5 "http://$SERVER_IP:4173/"
+```
+
+On the server: `nginx -T | grep -i access-control` prints nothing.

@@ -75,14 +75,13 @@ Details: [docs/backend.md](docs/backend.md), [docs/frontend.md](docs/frontend.md
   `ponytail` skill before writing or reviewing code.
 - **Branch per task, one concern per PR.** For anything bigger than a small
   fix, propose a plan first and wait for approval.
-- **Do only what the task asks.** If you spot another problem (including
-  items in `docs/tech-debt.md`), mention it at the end — don't fix it in the
-  same change.
+- **Do only what the task asks.** If you spot another problem, mention it
+  at the end — don't fix it in the same change.
 - **Ask before deciding direction.** New dependency, new pattern or folder,
   changed API shape, changed data model, deleting a feature: stop, propose
   it with a recommendation, and wait. Don't pick silently.
-- **Follow the code around you** unless this file or `docs/tech-debt.md` says
-  that pattern is a known mistake.
+- **Follow the code around you** unless this file says that pattern is a
+  known mistake.
 - Changing an API response or a shared Zod schema means updating both BE and
   FE in the same change.
 
@@ -94,9 +93,9 @@ Details: [docs/backend.md](docs/backend.md), [docs/frontend.md](docs/frontend.md
   (`ied-be/src/utils/utils.ts`). There are tests for this; keep it that way.
 - Validate every request body with `validateRequestBody(Schema)` and every
   query with `const q = Schema.parse(req.query)` inside the handler (a
-  `ZodError` becomes a 400 in `zodErrorHandler`, before Sentry). Use the parsed
-  value only — never cast or re-parse `req.query`. Don't pass `req.body`
-  straight into Mongoose.
+  `ZodError` becomes a 400 in `zodErrorHandler` and stays out of Sentry).
+  Use the parsed value only — never cast or re-parse `req.query`. Don't pass
+  `req.body` straight into Mongoose.
 - Errors: services throw a plain `Error` with a message a developer can act
   on — it becomes a **500** and Sentry captures it. A `ZodError` becomes a
   400. For an expected outcome the FE must tell apart (not found, duplicate),
@@ -104,12 +103,12 @@ Details: [docs/backend.md](docs/backend.md), [docs/frontend.md](docs/frontend.md
   (`res.status(404)` / `409`).
 - Don't wrap route handlers in `try`/`catch` to call `next(error)`:
   Express 5 already passes thrown errors and rejected promises to the error
-  middleware (`zodErrorHandler`, Sentry, then `errorWrapper`). Catch only to recover or to
-  rethrow with context (`throw new Error("…", { cause })`); never catch and
-  answer a 500 yourself — that hides the error from Sentry.
-- Every `/api/*` route is behind `requireApiAuth` (Clerk), except the
-  leftover `/api/test` (tech debt). Don't mount routes before it in
-  `server.ts`.
+  middleware (`zodErrorHandler`, then `errorWrapper`; Sentry captures at the
+  throw site). Catch only to recover or to rethrow with context
+  (`throw new Error("…", { cause })`); never catch and answer a 500
+  yourself — that hides the error from Sentry.
+- Every `/api/*` route is behind `requireApiAuth` (Clerk). Don't mount
+  routes before it in `server.ts`.
 - Biome is the only formatter/linter. Run `biome:check` instead of formatting
   by hand.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `chore:` …) —
@@ -141,9 +140,3 @@ Project skills live in `.agents/skills/` (Claude reads them via symlinks in
 hydration, server actions or Next.js. This file and `docs/` win over a skill
 when they disagree — e.g. don't change the existing `QueryClient` defaults in
 `App.tsx` unless asked.
-
-## Known problems
-
-The codebase was built fast. [docs/tech-debt.md](docs/tech-debt.md) lists
-known issues and the intended direction. Don't copy a pattern listed there
-into new code, and don't fix items from it unless the task asks.
