@@ -1,3 +1,9 @@
+## [1.28.3](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.2...v1.28.3) (2026-12-11)
+
+### Bug Fixes
+
+* **ied-be:** exclude negated radno mesto from zaposleni export ([b0abfcc](https://github.com/BogdanRaicevic/ied-projects/commit/b0abfcccc7d47de6c0db373e66e1b7b9e1bcca7f))
+
 ## [1.28.2](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.1...v1.28.2) (2026-12-03)
 
 ### Bug Fixes
