@@ -1,5 +1,4 @@
 import { clerkMiddleware } from "@clerk/express";
-import * as Sentry from "@sentry/node";
 import cors from "cors";
 import express from "express";
 import { connectDB } from "./database/db";
@@ -46,8 +45,6 @@ app.use(
 
 app.use(express.json({ limit: "1mb" }));
 
-// Mounted before the auth gate below: intentionally unauthenticated.
-
 app.use(requireApiAuth);
 
 app.use("/api/firma", firmaRoutes);
@@ -68,9 +65,6 @@ app.use("/api/email-suppression", emailSuppressionRoutes);
 app.use("/api/tip-seminara", tipSeminaraRoutes);
 
 app.use(zodErrorHandler);
-
-Sentry.setupExpressErrorHandler(app);
-
 app.use(errorWrapper);
 
 async function initServer() {

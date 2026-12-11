@@ -42,7 +42,7 @@ describe("zodErrorHandler", () => {
     expect(json).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Validation failed" }),
     );
-    // Not passed on, so Sentry's error handler never sees it.
+    // Not passed on, so errorWrapper doesn't answer it as a 500.
     expect(next).not.toHaveBeenCalled();
     // Logged for pm2 without going through console.error (Sentry Logs).
     expect(console.info).toHaveBeenCalledWith(
@@ -53,7 +53,7 @@ describe("zodErrorHandler", () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it("passes any other error on to Sentry and errorWrapper", () => {
+  it("passes any other error on to errorWrapper", () => {
     const { res } = mockRes();
     const next = vi.fn();
     const error = new Error("service failed");

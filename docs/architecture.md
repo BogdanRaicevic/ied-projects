@@ -27,8 +27,11 @@
 3. `requireApiAuth` — 401 without a Clerk user
 4. Routers under `/api/*`
 5. Per route: optional `createAuditMiddleware(Model)` → `validateRequestBody(Schema)` → handler → service
-6. `zodErrorHandler` (ZodError → 400, kept out of Sentry), then
-   `Sentry.setupExpressErrorHandler`, then `errorWrapper`
+6. `zodErrorHandler` (ZodError → 400), then `errorWrapper` (rest → JSON)
+
+Sentry's `expressIntegration` captures where the error is thrown, before
+these handlers; its `shouldHandleError` in `src/instrument.ts` skips ZodErrors
+and errors with a status below 500.
 
 Error → status mapping: see "Rules" in `AGENTS.md`.
 

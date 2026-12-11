@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import { ZodError } from "zod";
 import { env } from "./utils/envVariables";
 import { redactRequestBody, redactSensitiveData } from "./utils/sentryRedact";
 
@@ -19,6 +20,12 @@ Sentry.init({
   integrations: [
     // send console.log, console.warn, and console.error calls as logs to Sentry
     Sentry.consoleLoggingIntegration({ levels: ["log", "warn", "error"] }),
+    // Captures where the error is thrown, before zodErrorHandler answers 400,
+    // and counts an error without a status as a 500.
+    Sentry.expressIntegration({
+      shouldHandleError: (error) =>
+        !(error instanceof ZodError) && Number(error.status ?? 500) >= 500,
+    }),
   ],
   beforeSend(event) {
     if (event.request?.data) {
