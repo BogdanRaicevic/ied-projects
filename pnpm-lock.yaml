@@ -208,8 +208,8 @@ catalogs:
       specifier: ^17.14.0
       version: 17.14.0
     mongoose:
-      specifier: ^9.13.1
-      version: 9.13.1
+      specifier: ^9.13.2
+      version: 9.13.4
     tsx:
       specifier: ^4.23.15
       version: 4.23.15
@@ -307,7 +307,7 @@ importers:
         version: link:../ied-shared
       mongoose:
         specifier: 'catalog:'
-        version: 9.13.1
+        version: 9.13.4
       node-cache:
         specifier: ^5.1.2
         version: 5.1.2
@@ -502,7 +502,7 @@ importers:
         version: link:../ied-shared
       mongoose:
         specifier: 'catalog:'
-        version: 9.13.1
+        version: 9.13.4
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -3445,8 +3445,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@9.13.1:
-    resolution: {integrity: sha512-P2rNBaSgGIYDrAQtN/4xmsSMFy00UKhWED5pTuhpSzknopozrtdgRu9KFrZZmxpFX7Z4f2Jl5nFoo8iHVBzE/A==}
+  mongoose@9.13.4:
+    resolution: {integrity: sha512-i7SGOvBc6eFxO/aDwNH8LpxFDXqcYPsmcQYuZ65xvYW2n5HILHGjj9HRICzqa5S7eHN3aPdmY1dDP3feGMHGdw==}
     engines: {node: '>=20.19.0'}
 
   mpath@0.9.0:
@@ -7369,7 +7369,7 @@ snapshots:
       bson: 7.3.2
       mongodb-connection-string-url: 7.0.2
 
-  mongoose@9.13.1:
+  mongoose@9.13.4:
     dependencies:
       '@standard-schema/spec': 1.1.0
       kareem: 3.4.1
