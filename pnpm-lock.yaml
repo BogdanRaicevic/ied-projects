@@ -249,7 +249,7 @@ importers:
         specifier: ^10.4.1
         version: 10.4.1
       fallow:
-        specifier: ^3.52.0
+        specifier: ^3.53.0
         version: 3.54.0
       pm2:
         specifier: ^7.1.4
