@@ -1,7 +1,10 @@
-import { type IzdavacRacuna, type RacunV2Form, TipRacuna } from "ied-shared";
+import {
+  DEFAULT_STOPA_PDV,
+  type IzdavacRacuna,
+  type RacunV2Form,
+  TipRacuna,
+} from "ied-shared";
 import type { RacunV2SeminariPrefill } from "./buildPrefillFromSeminari";
-
-const DEFAULT_STOPA_PDV = 20;
 
 const getCommonDefaults = (izdavacRacuna: IzdavacRacuna) => ({
   izdavacRacuna,

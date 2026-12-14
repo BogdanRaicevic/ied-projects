@@ -6,8 +6,8 @@ import { ZodError } from "zod";
 // Request data never goes in the first argument: console.* reads it as a
 // format string, so a %c in a URL there would swallow the next argument.
 
-// Registered before Sentry's error handler: a ZodError is bad client input,
-// not a server bug, so it must not become a Sentry issue.
+// A ZodError is bad client input, not a server bug: answer 400. Sentry skips
+// it through shouldHandleError in instrument.ts.
 export function zodErrorHandler(
   err: unknown,
   req: Request,

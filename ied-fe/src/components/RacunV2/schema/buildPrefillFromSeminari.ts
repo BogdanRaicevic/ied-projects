@@ -1,9 +1,10 @@
-import type {
-  FirmaType,
-  PrijavaZodType,
-  PrimalacFirmaV2Form,
-  SeminarZodType,
-  StavkaUslugaV2Form,
+import {
+  DEFAULT_STOPA_PDV,
+  type FirmaType,
+  type PrijavaZodType,
+  type PrimalacFirmaV2Form,
+  type SeminarZodType,
+  type StavkaUslugaV2Form,
 } from "ied-shared";
 import { getEmptyUslugaStavka } from "./stavkaDefaults";
 
@@ -18,13 +19,6 @@ export type RacunV2SeminariPrefill = {
   primalacRacuna: PrimalacFirmaV2Form;
   stavke: [StavkaUslugaV2Form];
 };
-
-/**
- * `defaultStopaPdv` mirrors the V2 form's own seeded default. Kept as a
- * named constant rather than a magic literal so the contract with
- * `getCommonDefaults` is explicit — if either changes, the other should too.
- */
-const PREFILL_STOPA_PDV = 20;
 
 /**
  * Builds the predracun-shaped prefill slice from Seminari navigation context.
@@ -78,7 +72,7 @@ export function buildPrefillFromSeminari({
     mesto: firma.mesto?.naziv_mesto ?? "",
   };
 
-  const baseStavka = getEmptyUslugaStavka(PREFILL_STOPA_PDV);
+  const baseStavka = getEmptyUslugaStavka(DEFAULT_STOPA_PDV);
   const stavka: StavkaUslugaV2Form = {
     ...baseStavka,
     seminar_id: seminar._id ?? "",
