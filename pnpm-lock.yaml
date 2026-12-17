@@ -208,7 +208,7 @@ catalogs:
       specifier: ^17.15.0
       version: 17.15.0
     mongoose:
-      specifier: ^9.13.2
+      specifier: ^9.13.4
       version: 9.13.4
     tsx:
       specifier: ^4.23.15
