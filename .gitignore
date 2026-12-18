@@ -148,3 +148,7 @@
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Impeccable personal consent and hook cache
+.impeccable/config.local.json
+.impeccable/hook.cache.json
