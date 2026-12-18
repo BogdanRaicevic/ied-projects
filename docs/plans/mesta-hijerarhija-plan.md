@@ -23,7 +23,7 @@ Open work only. Delete an item when it ships.
 - [x] `ied-shared`: `MESTO_TIP` constant, mesto Zod schema with `tip`, `parent`.
 - [x] BE model: `parent`, `tip`, optional `postanski_broj`.
 - [x] Migration: seed `tip` and `parent` from existing names (re-runnable).
-- [ ] BE: `expandMesta(ids)` → ids + all descendants; used in `firmaQueryBuilder`.
+- [x] BE: `expandMesta(ids)` → ids + all descendants; used in `firmaQueryBuilder`.
 - [ ] FE Pretrage autocomplete: group by parent, chip "Beograd (+12)".
 - [ ] BE CRUD routes for mesta (POST/PATCH/DELETE), guarded by admin check.
 - [ ] FE admin page for mesta (table + form with parent picker and tip).
