@@ -18,8 +18,8 @@ Open work only. Delete an item when it ships.
 
 ## Steps
 
-- [ ] `ied-shared`: `MESTO_TIP` constant, mesto Zod schema with `tip`, `parent`.
-- [ ] BE model: `parent`, `tip`, optional `postanski_broj`, index on `parent`.
+- [x] `ied-shared`: `MESTO_TIP` constant, mesto Zod schema with `tip`, `parent`.
+- [x] BE model: `parent`, `tip`, optional `postanski_broj`.
 - [ ] Migration: seed `tip` and `parent` from existing names (re-runnable).
 - [ ] BE: `expandMesta(ids)` → ids + all descendants; used in `firmaQueryBuilder`.
 - [ ] FE Pretrage autocomplete: group by parent, chip "Beograd (+12)".
