@@ -18,6 +18,8 @@ export const getMesta = async (): Promise<MestoFromDBType[]> => {
       _id: item._id.toString(),
       naziv_mesto: item.naziv_mesto,
       postanski_broj: item.postanski_broj,
+      tip: item.tip,
+      parent: item.parent?.toString() ?? null,
     }));
   } catch (error) {
     console.error("Error finding mesta", error);
