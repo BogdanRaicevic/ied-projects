@@ -5,7 +5,6 @@ import {
   createRadnoMesto,
   deleteRadnoMesto,
   getAllRadnaMesta,
-  getAllRadnaMestaNames,
   renameRadnoMesto,
 } from "../services/radno_mesto.service";
 
@@ -17,11 +16,6 @@ const ERRORS = {
   duplicate: [409, "Radno mesto sa tim nazivom već postoji"],
   invalid_zamena: [400, "Zamena mora biti drugo postojeće radno mesto"],
 } as const;
-
-router.get("/all-names", async (_req, res) => {
-  const result = await getAllRadnaMestaNames();
-  res.json(result || []);
-});
 
 router.get("/all", async (_req, res) => {
   const result = await getAllRadnaMesta();

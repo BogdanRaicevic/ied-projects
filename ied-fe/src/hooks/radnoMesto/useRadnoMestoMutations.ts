@@ -10,7 +10,7 @@ import {
 } from "../../api/radno_mesto.api";
 import { firmaKeys, pretrageKeys, radnoMestoKeys } from "../queryKeys";
 
-// Rename and delete rewrite zaposleni and saved pretrage too.
+// Delete moves zaposleni and saved pretrage to another radno mesto.
 const invalidateEverywhere = (queryClient: QueryClient) =>
   Promise.all(
     [radnoMestoKeys.all, firmaKeys.all, pretrageKeys.all].map((queryKey) =>
@@ -33,7 +33,8 @@ export const useRenameRadnoMesto = () => {
 
   return useMutation({
     mutationFn: renameRadnoMesto,
-    onSuccess: () => invalidateEverywhere(queryClient),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: radnoMestoKeys.all }),
   });
 };
 

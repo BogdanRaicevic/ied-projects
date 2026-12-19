@@ -11,6 +11,7 @@ import {
   useMaterialReactTable,
 } from "material-react-table";
 import { useMemo } from "react";
+import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import { zaposleniColumns } from "./zaposleniColumns";
 
@@ -32,13 +33,18 @@ export const ZaposleniTable: React.FC<ZaposleniTableProps> = ({
   deletingZaposleniId,
 }) => {
   const scrollbarProps = useTopScrollbar<ZaposleniType>();
+  const { data: radnaMesta } = useGetRadnaMesta();
 
   const table = useMaterialReactTable({
     columns: useMemo<MRT_ColumnDef<ZaposleniType>[]>(
-      () => zaposleniColumns,
-      [],
+      () =>
+        zaposleniColumns(
+          radnaMesta && new Map(radnaMesta.map((r) => [r._id, r.radno_mesto])),
+        ),
+      [radnaMesta],
     ),
-    data: zaposleni,
+    // biome-ignore lint/correctness/useExhaustiveDependencies: rows cache cell values, so rebuild them when radna mesta load or change
+    data: useMemo(() => [...zaposleni], [zaposleni, radnaMesta]),
     enableColumnOrdering: true,
     enableGlobalFilter: true,
     enableEditing: true,

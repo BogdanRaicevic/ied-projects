@@ -36,7 +36,6 @@ export const mestoKeys = {
 
 export const radnoMestoKeys = {
   all: ["radnaMesta"] as const,
-  names: () => [...radnoMestoKeys.all, "names"] as const,
 };
 
 export const tipSeminaraKeys = { all: ["tipoviSeminara"] as const };

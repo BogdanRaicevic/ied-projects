@@ -1,5 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, TextField, Typography } from "@mui/material";
+import {
+  Autocomplete,
+  Box,
+  Button,
+  TextField,
+  Typography,
+} from "@mui/material";
 import {
   MAILING_STATUS,
   ZaposleniSchema,
@@ -9,8 +15,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useEmailSuppression } from "../../hooks/firma/useEmailSuppression";
-import { useGetRadnaMestaNames } from "../../hooks/radnoMesto/useRadnoMestoQueries";
-import Single from "../Autocomplete/Single";
+import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
 import MailingListSwitch from "../MailingListSwitch";
 
 type ZaposleniFormProps = {
@@ -64,7 +69,7 @@ export function ZaposleniForm({
   };
 
   const { data: radnaMesta, isLoading: isRadnaMestaLoading } =
-    useGetRadnaMestaNames();
+    useGetRadnaMesta();
   const mailingStatus = watch("mailing_status") ?? MAILING_STATUS.SUBSCRIBED;
   const email = watch("e_mail");
 
@@ -151,14 +156,21 @@ export function ZaposleniForm({
             value="Učitavanje..."
           />
         ) : (
-          <Single
-            data={radnaMesta || []}
-            placeholder="Radno mesto"
-            preselected={zaposleni?.radno_mesto || ""}
-            onChange={(newValue) => {
-              setSelectedRadnoMesto(newValue);
+          <Autocomplete
+            disablePortal
+            options={radnaMesta || []}
+            getOptionLabel={(option) => option.radno_mesto}
+            isOptionEqualToValue={(option, value) => option._id === value._id}
+            renderInput={(params) => (
+              <TextField {...params} label="Radno mesto" />
+            )}
+            onChange={(_event, newValue) => {
+              setSelectedRadnoMesto(newValue?._id ?? "");
             }}
-          ></Single>
+            value={
+              radnaMesta?.find((rm) => rm._id === selectedRadnoMesto) ?? null
+            }
+          />
         )}
       </Box>
       <Button

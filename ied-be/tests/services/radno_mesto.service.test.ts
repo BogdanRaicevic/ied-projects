@@ -6,7 +6,7 @@ import { RadnoMesto } from "../../src/models/radno_mesto.model";
 import {
   createRadnoMesto,
   deleteRadnoMesto,
-  getAllRadnaMestaNames,
+  getAllRadnaMesta,
   renameRadnoMesto,
 } from "../../src/services/radno_mesto.service";
 import staticTestData from "../fixtures/staticTestData.json";
@@ -48,7 +48,7 @@ describe("radna_mesta.service", () => {
     });
 
     it("should return all radna_mesta sorted by radno_mesto", async () => {
-      const result = await getAllRadnaMestaNames();
+      const result = (await getAllRadnaMesta()).map((r) => r.radno_mesto);
 
       expect(result).toEqual(TEST_DATA_CONFIG.RADNA_MESTA.toSorted());
     });
