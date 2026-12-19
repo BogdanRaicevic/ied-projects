@@ -1,6 +1,22 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createRadnoMesto, renameRadnoMesto } from "../../api/radno_mesto.api";
+import {
+  type QueryClient,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  createRadnoMesto,
+  deleteRadnoMesto,
+  renameRadnoMesto,
+} from "../../api/radno_mesto.api";
 import { firmaKeys, pretrageKeys, radnoMestoKeys } from "../queryKeys";
+
+// Rename and delete rewrite zaposleni and saved pretrage too.
+const invalidateEverywhere = (queryClient: QueryClient) =>
+  Promise.all(
+    [radnoMestoKeys.all, firmaKeys.all, pretrageKeys.all].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  );
 
 export const useCreateRadnoMesto = () => {
   const queryClient = useQueryClient();
@@ -12,17 +28,20 @@ export const useCreateRadnoMesto = () => {
   });
 };
 
-// A rename rewrites zaposleni and saved pretrage too.
 export const useRenameRadnoMesto = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: renameRadnoMesto,
-    onSuccess: () =>
-      Promise.all(
-        [radnoMestoKeys.all, firmaKeys.all, pretrageKeys.all].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey }),
-        ),
-      ),
+    onSuccess: () => invalidateEverywhere(queryClient),
+  });
+};
+
+export const useDeleteRadnoMesto = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteRadnoMesto,
+    onSuccess: () => invalidateEverywhere(queryClient),
   });
 };
