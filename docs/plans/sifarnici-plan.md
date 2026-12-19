@@ -16,32 +16,32 @@ those records drop out of every search.
 
 - Edit and delete never orphan records: the change is applied to every record
   that uses the value.
-- Each entity has one **fallback row** (e.g. "Nije navedeno"), flagged
-  `sistemski: true`: cannot be renamed or deleted, searchable like any value.
-- Before edit or delete the FE asks `GET /:id/usage` →
-  `{ zaposleni: 1240, firme: 830, pretrage: 3 }` and shows it in the dialog.
-- **Edit (rename):** "Promena će se primeniti na 1240 zaposlenih i 3 sačuvane
-  pretrage." Confirm → lookup renamed and every record updated. Renaming to an
-  existing name → 409, use delete with zamena instead.
-- **Delete:** dialog shows the counts and forces a choice, no default:
+- Each entity has one **fallback value**: cannot be renamed or deleted,
+  searchable like any value. Radno mesto: "nema" (`RADNO_MESTO_FALLBACK`,
+  already the zaposleni default). Protected by name, no flag, no migration.
+- No unique index; the service rejects names that exist in another case.
+- No usage counts: edit and delete dialogs show a plain warning that the
+  change applies to every zaposleni and saved pretraga using the value.
+- **Edit (rename):** confirm → lookup renamed and every record updated.
+  Renaming to an existing name → 409, use delete with zamena instead.
+- **Delete:** dialog shows the warning and forces a choice, no default:
   - "Zameni sa…": every record moves to the chosen entry, then the row is
     deleted (swap / merge).
   - "Ukloni iz svih zapisa": every record moves to the fallback row, then the
     row is deleted.
-  - Unused entry (all counts 0): plain confirm.
 - BE: one `replaceEverywhere(old, new)` used by rename, swap and remove.
   Updates records first, the lookup last. No transactions: order and
   idempotency make a failed run safe to repeat.
-- BE shape per entity: `GET /`, `GET /:id/usage`, `POST /`, `PUT /:id`,
-  `DELETE /:id` (body `{ zamenaId?: string }`). Existing GETs stay.
+- BE shape per entity: `POST /`, `PUT /:id`,
+  `DELETE /:id?radnoMestoId=`. Existing GETs stay.
 - Build radno mesto fully first; extract shared table and dialogs when the 2nd
   entity lands. Mesto last, with its own plan (ObjectId + hierarchy).
 
 ## Open questions
 
 - Fallback label: reuse "nema" for radno mesto, or "Nije navedeno" everywhere?
-- Saved pretrage on "remove": replace with fallback (filter stays narrow) or
-  drop the value (filter gets wider)?
+- Saved pretrage on "remove": built as replace with fallback (filter stays
+  narrow). Confirm, or drop the value instead (filter gets wider)?
 - Shared `ConfirmDialog` + app-wide snackbar now (ui.md "not decided")?
 - Log bulk changes in the audit log?
 - Who may edit: any signed-in user, or a Clerk role?
@@ -50,8 +50,7 @@ those records drop out of every search.
 
 - [x] Nav item "Šifarnici" + page with a placeholder per entity
 - [x] Radno mesto: ied-shared schema (`trim().min(1).max(100)`)
-- [ ] Radno mesto: migration — trim + merge duplicates, fallback row, unique index
-- [ ] Radno mesto: BE usage / create / rename / delete + tests
+- [x] Radno mesto: BE create / rename / delete + tests
 - [ ] Radno mesto: FE table, edit and delete dialogs
 - [ ] Tip firme, delatnost, veličina, stanje (same string pattern)
 - [ ] Tip seminara (BE CRUD exists)
