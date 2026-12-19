@@ -1,3 +1,17 @@
+## [1.29.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.3...v1.29.0) (2026-12-19)
+
+### Features
+
+* add impeccable configuration files for personal consent and hook cache ([eb45ddc](https://github.com/BogdanRaicevic/ied-projects/commit/eb45ddce2e6a3f38613f1f98e6c2e5ca029030eb))
+* add migration for setting tip and parent for mesta entries ([140f48d](https://github.com/BogdanRaicevic/ied-projects/commit/140f48dfea523740dc571c04a97f822306251aa6))
+* implement expandMesta function and update firma query to include descendants ([2bac54d](https://github.com/BogdanRaicevic/ied-projects/commit/2bac54d424dbabafd88dd10e372d3b5621b506bf))
+* implement mesta hierarchy with MESTO_TIP constant and schema updates ([87eb531](https://github.com/BogdanRaicevic/ied-projects/commit/87eb5319a0fbfaa043ca42fd8b38ce52805ba4ad))
+* make mesta have a hierarchy and implement picker ([26bb096](https://github.com/BogdanRaicevic/ied-projects/commit/26bb096456263219669df1afacc392c9904280e5))
+
+### Bug Fixes
+
+* **ied-be:** keep ZodErrors out of Sentry's express integration ([1fca604](https://github.com/BogdanRaicevic/ied-projects/commit/1fca6049023a84fee4a134a0fc3a392667356086))
+
 ## [1.28.3](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.2...v1.28.3) (2026-12-11)
 
 ### Bug Fixes
