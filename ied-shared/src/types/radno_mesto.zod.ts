@@ -15,6 +15,7 @@ export const RadnoMestoFromDBSchema = RadnoMestoSchema.extend({
 export type RadnoMestoType = z.infer<typeof RadnoMestoSchema>;
 export type RadnoMestoFromDBType = z.infer<typeof RadnoMestoFromDBSchema>;
 
-export const DeleteRadnoMestoQuerySchema = z.object({
-  radnoMestoId: z.string().optional(),
+// Strict: an unknown key must not be read as "no zamena" and fall back.
+export const DeleteRadnoMestoQuerySchema = z.strictObject({
+  zamenaId: z.string().optional(),
 });
