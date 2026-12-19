@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 export const RadnoMestoSchema = z.object({
-  radno_mesto: z.string(),
+  radno_mesto: z
+    .string()
+    .trim()
+    .min(1, "Radno mesto je obavezno")
+    .max(100, "Radno mesto ne može biti duže od 100 karaktera"),
 });
 
 export const RadnoMestoFromDBSchema = RadnoMestoSchema.extend({

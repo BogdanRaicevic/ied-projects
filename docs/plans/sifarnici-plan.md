@@ -49,7 +49,7 @@ those records drop out of every search.
 ## Steps
 
 - [x] Nav item "Šifarnici" + page with a placeholder per entity
-- [ ] Radno mesto: ied-shared schema (`trim().min(1).max(100)`)
+- [x] Radno mesto: ied-shared schema (`trim().min(1).max(100)`)
 - [ ] Radno mesto: migration — trim + merge duplicates, fallback row, unique index
 - [ ] Radno mesto: BE usage / create / rename / delete + tests
 - [ ] Radno mesto: FE table, edit and delete dialogs
