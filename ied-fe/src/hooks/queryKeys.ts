@@ -32,7 +32,6 @@ export const auditLogKeys = {
 
 export const mestoKeys = {
   all: ["mesta"] as const,
-  names: () => [...mestoKeys.all, "names"] as const,
 };
 
 export const radnoMestoKeys = {
