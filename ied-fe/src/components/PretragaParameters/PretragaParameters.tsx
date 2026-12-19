@@ -6,12 +6,13 @@ import {
   MAILING_STATUS_LABEL,
   NEGACIJA,
   type ParametriPretrage,
+  type RadnoMestoFromDBType,
   type TipSeminaraFromDB,
 } from "ied-shared";
 import { useCallback, useEffect, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useGetMesta } from "../../hooks/mesto/useMestoQueries";
-import { useGetRadnaMestaNames } from "../../hooks/radnoMesto/useRadnoMestoQueries";
+import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
@@ -84,7 +85,8 @@ export default function PretragaParameters() {
   const { delatnosti, tipoviFirme, velicineFirme, stanjaFirme } =
     useFetchPretragaData();
 
-  const { data: radnaMesta } = useGetRadnaMestaNames();
+  const { data: radnaMesta, isLoading: isLoadingRadnaMesta } =
+    useGetRadnaMesta();
   const { data: mesta, isLoading: isLoadingMesta } = useGetMesta();
   const mestaItems = useMemo(
     () =>
@@ -181,12 +183,15 @@ export default function PretragaParameters() {
                   name="radnaMesta"
                   control={control}
                   render={({ field }) => (
-                    <AutocompleteMultiple
-                      data={radnaMesta}
-                      onCheckedChange={field.onChange}
-                      placeholder="Radno Mesto"
-                      id="radno-mesto"
-                      checkedValues={field.value || []}
+                    <MultiSelectAutocomplete<RadnoMestoFromDBType>
+                      labelKey="radno_mesto"
+                      options={radnaMesta || []}
+                      value={field.value || []}
+                      onChange={field.onChange}
+                      inputLabel="Radno Mesto"
+                      inputPlaceholder={
+                        isLoadingRadnaMesta ? "Učitavanje..." : ""
+                      }
                     />
                   )}
                 />

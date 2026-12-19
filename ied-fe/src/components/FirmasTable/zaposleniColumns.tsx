@@ -3,7 +3,10 @@ import { colors } from "@mui/material";
 import { ZaposleniSchema, type ZaposleniType } from "ied-shared";
 import type { MRT_ColumnDef } from "material-react-table";
 
-export const zaposleniColumns: MRT_ColumnDef<ZaposleniType>[] = [
+// radnaMesta: id → name; undefined while the list loads.
+export const zaposleniColumns = (
+  radnaMesta?: Map<string, string>,
+): MRT_ColumnDef<ZaposleniType>[] => [
   {
     header: "R. BR.",
     accessorKey: "rowNumber",
@@ -49,7 +52,9 @@ export const zaposleniColumns: MRT_ColumnDef<ZaposleniType>[] = [
   },
   {
     header: "Radna mesta",
-    accessorKey: "radno_mesto",
+    id: "radno_mesto",
+    accessorFn: (row) =>
+      radnaMesta ? (radnaMesta.get(row.radno_mesto ?? "") ?? "—") : "",
   },
   {
     header: "Komentari",
