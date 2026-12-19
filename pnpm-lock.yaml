@@ -288,8 +288,8 @@ importers:
         specifier: 'catalog:'
         version: 4.4.0
       docxtemplater:
-        specifier: ^3.71.1
-        version: 3.71.1
+        specifier: ^3.71.3
+        version: 3.71.3
       dotenv:
         specifier: 'catalog:'
         version: 18.0.10
@@ -2622,8 +2622,8 @@ packages:
     resolution: {integrity: sha512-WkrWp9GR4KXfKGYzOLmTuGVi1UWFfws377n9cc55/tb6DuqyF6pcQ5AbiHEshaDpY9v6oaSr2XCDidGmMwdzIA==}
     engines: {node: '>=8'}
 
-  docxtemplater@3.71.1:
-    resolution: {integrity: sha512-lXX1FNYwwe/md6WYmNE/1MRjbGN3h0SFdVxKQ3fiIRFvKp0TqgJinylu144iWwPJeALa36jmgGKxk54bGx7bSA==}
+  docxtemplater@3.71.3:
+    resolution: {integrity: sha512-oMt8mHdL16VtWFIUun2mPSDWYqtmyUM0Idpw58UkKHtRQM+qY1cKDShVsXMvdY5h8+S83IvoEHYEs/cLjCON7A==}
     engines: {node: '>=0.10'}
 
   dom-helpers@5.2.1:
@@ -6555,7 +6555,7 @@ snapshots:
     dependencies:
       path-type: 4.0.0
 
-  docxtemplater@3.71.1:
+  docxtemplater@3.71.3:
     dependencies:
       '@xmldom/xmldom': 0.9.12
 
