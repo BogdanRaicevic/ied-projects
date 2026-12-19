@@ -49,8 +49,8 @@ router.put("/:id", validateRequestBody(RadnoMestoSchema), async (req, res) => {
 });
 
 router.delete("/:id", async (req, res) => {
-  const { radnoMestoId } = DeleteRadnoMestoQuerySchema.parse(req.query);
-  const result = await deleteRadnoMesto(req.params.id, radnoMestoId);
+  const { zamenaId } = DeleteRadnoMestoQuerySchema.parse(req.query);
+  const result = await deleteRadnoMesto(req.params.id, zamenaId);
   if (result !== "deleted") {
     const [status, message] = ERRORS[result];
     res.status(status).json({ message });

@@ -89,18 +89,16 @@ export const renameRadnoMesto = async (
 // No zamena: records fall back to RADNO_MESTO_FALLBACK.
 export const deleteRadnoMesto = async (
   id: string,
-  radnoMestoId?: string,
+  zamenaId?: string,
 ): Promise<"deleted" | "not_found" | "protected" | "invalid_zamena"> => {
   const doc = await RadnoMesto.findById(id).lean();
   if (!doc) return "not_found";
   if (doc.radno_mesto === RADNO_MESTO_FALLBACK) return "protected";
 
   let zamena = RADNO_MESTO_FALLBACK;
-  if (radnoMestoId) {
+  if (zamenaId) {
     const zamenaDoc =
-      radnoMestoId === id
-        ? null
-        : await RadnoMesto.findById(radnoMestoId).lean();
+      zamenaId === id ? null : await RadnoMesto.findById(zamenaId).lean();
     if (!zamenaDoc) return "invalid_zamena";
     zamena = zamenaDoc.radno_mesto;
   } else {

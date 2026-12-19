@@ -34,15 +34,15 @@ export const renameRadnoMesto = async ({
   return response.data;
 };
 
-// No radnoMestoId: records fall back to RADNO_MESTO_FALLBACK.
+// No zamenaId: records fall back to RADNO_MESTO_FALLBACK.
 export const deleteRadnoMesto = async ({
   id,
-  radnoMestoId,
+  zamenaId,
 }: {
   id: string;
-  radnoMestoId?: string;
+  zamenaId?: string;
 }) => {
   await axiosInstanceWithAuth.delete(`/api/radna-mesta/${id}`, {
-    params: { radnoMestoId },
+    params: { zamenaId },
   });
 };

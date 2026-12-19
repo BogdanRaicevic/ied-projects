@@ -35,7 +35,7 @@ export default function RadnoMestoDeleteDialog({ radnoMesto, onClose }: Props) {
     remove.mutate(
       {
         id: radnoMesto._id,
-        radnoMestoId: choice === "zamena" ? zamena?._id : undefined,
+        zamenaId: choice === "zamena" ? zamena?._id : undefined,
       },
       { onSuccess: onClose },
     );

@@ -33,7 +33,7 @@ those records drop out of every search.
   Updates records first, the lookup last. No transactions: order and
   idempotency make a failed run safe to repeat.
 - BE shape per entity: `POST /`, `PUT /:id`,
-  `DELETE /:id?id=` (query `id` = replacement). Existing GETs stay.
+  `DELETE /:id?zamenaId=` (omitted = fallback; unknown keys → 400). Existing GETs stay.
 - Build radno mesto fully first; extract shared table and dialogs when the 2nd
   entity lands.
 - One PR per entity, each branched from `main` after the previous one merges.
@@ -70,8 +70,7 @@ those records drop out of every search.
 
 Used on `firma.tip_firme` and `pretrage.tipoviFirme`.
 - [ ] ied-shared: `TipFirmeSchema` like `RadnoMestoSchema`; one shared delete
-  query schema `{ id?: string }` (the replacement), radno mesto's
-  `radnoMestoId` renamed to `id`
+  query schema: radno mesto's strict `{ zamenaId?: string }`
 - [ ] BE: one lookup service factory: model, field name, fallback, and how to
   replace a value in firme and pretrage. Radno mesto moves onto it, its tests
   stay green unchanged.
@@ -107,7 +106,7 @@ BE CRUD exists (`/create`, `/update/:id`, `/delete/:id`), unique index exists.
 - [ ] BE: rename stays as is (no cascade, records hold the id); duplicate → 409
   instead of a Mongo error 500
 - [ ] BE: move routes to the shared shape (`POST /`, `PUT /:id`,
-  `DELETE /:id?id=`), keep `/all-tip-seminara` for current callers
+  `DELETE /:id?zamenaId=`), keep `/all-tip-seminara` for current callers
 - [ ] FE: tab uses the shared table and dialogs; rename warning not needed,
   delete dialog the same
 
