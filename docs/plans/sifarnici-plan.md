@@ -51,7 +51,8 @@ those records drop out of every search.
 - [x] Nav item "Šifarnici" + page with a placeholder per entity
 - [x] Radno mesto: ied-shared schema (`trim().min(1).max(100)`)
 - [x] Radno mesto: BE create / rename / delete + tests
-- [ ] Radno mesto: FE table, edit and delete dialogs
+- [x] Radno mesto: FE table, add and rename dialog
+- [ ] Radno mesto: FE delete dialog (zamena or fallback)
 - [ ] Tip firme, delatnost, veličina, stanje (same string pattern)
 - [ ] Tip seminara (BE CRUD exists)
 - [ ] Mesto
