@@ -18,6 +18,7 @@ export default function ApplicationNavBar() {
       condition: env.ffRacuniV2,
     },
     { text: "Evidencija Promena", linkPath: "/audit-log", condition: true },
+    { text: "Šifarnici", linkPath: "/sifarnici", condition: true },
   ];
 
   return (

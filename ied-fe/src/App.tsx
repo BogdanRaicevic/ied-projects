@@ -10,6 +10,7 @@ import { env } from "./utils/envVariables";
 // Each page becomes its own chunk, downloaded on first visit.
 const AuditLog = lazy(() => import("./pages/AuditLog"));
 const Firma = lazy(() => import("./pages/Firma"));
+const Lookups = lazy(() => import("./pages/Lookups"));
 const Pretrage = lazy(() => import("./pages/Pretrage"));
 const Racuni = lazy(() => import("./pages/Racuni"));
 const RacuniV2 = lazy(() => import("./pages/RacuniV2"));
@@ -52,6 +53,7 @@ function App() {
               <Route path="/firma/:id" element={<Firma />} />
               <Route path="/seminari" element={<Seminari />} />
               <Route path="/audit-log" element={<AuditLog />} />
+              <Route path="/sifarnici/:entity?" element={<Lookups />} />
             </Routes>
           </Suspense>
         </Show>
