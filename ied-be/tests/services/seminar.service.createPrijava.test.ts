@@ -24,7 +24,7 @@ describe("seminar.service createPrijava", () => {
           _id: zaposleniId,
           ime: "Marko",
           prezime: "Markovic",
-          radno_mesto: "Developer",
+          radno_mesto: new Types.ObjectId(),
         },
       ],
     });

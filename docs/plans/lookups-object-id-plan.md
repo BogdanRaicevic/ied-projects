@@ -32,11 +32,11 @@
 - [ ] Mongoose: `{ type: Schema.Types.ObjectId, ref: "<Lookup>" }`
 - [ ] ied-shared Zod: the field becomes an id string; the FE sends ids
 - [ ] BE search: `$in` / `$nin` on ids, cast with `Types.ObjectId`
-- [ ] BE reads: `populate` the name for the firma page, the zaposleni table and the Excel exports
-- [ ] BE seminar prijave (`seminar.service.ts:248`): populate the name
+- [ ] BE reads return the id only, no `populate` (decided: every lookup works this way)
+- [ ] Exports or seminar prijave that print the name (`seminar.service.ts:248`): look it up there
 - [ ] BE delete: move ids to the zamena or the fallback, then delete the row; reject an unknown id on writes (400)
 - [ ] BE rename: drop `replaceEverywhere`; only the row changes
-- [ ] FE: selects use `{ _id, name }`; tables show the populated name
+- [ ] FE: selects use `{ _id, name }`; tables map id → name from the cached lookup list, "—" if missing
 - [ ] Tests: migration on fixture data, search by id, rename without cascade, delete with zamena
 
 ## To decide

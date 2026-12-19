@@ -1,9 +1,12 @@
 import mongoose from "mongoose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Mesto } from "../../src/models/mesto.model";
+import { RadnoMesto } from "../../src/models/radno_mesto.model";
 import * as firmaService from "../../src/services/firma.service";
 
 const mestoId = new mongoose.Types.ObjectId();
+const developerId = new mongoose.Types.ObjectId();
+const direktorId = new mongoose.Types.ObjectId();
 
 describe("firma.service", () => {
   const sampleFirmaData = {
@@ -159,7 +162,7 @@ describe("firma.service", () => {
       const zaposleniData = {
         ime: "Petar",
         prezime: "Petrovic",
-        radno_mesto: "Developer",
+        radno_mesto: developerId.toString(),
         telefon: "064-123-456",
         e_mail: "petar@firma.rs",
       };
@@ -175,7 +178,7 @@ describe("firma.service", () => {
       expect(updated?.zaposleni[0]?.prezime).toBe("Petrovic");
     });
 
-    it("should set radno_mesto to 'nema' if empty string", async () => {
+    it("should set radno_mesto to the 'nema' row if empty string", async () => {
       const firma = await firmaService.create(sampleFirmaData);
 
       const zaposleniData = {
@@ -191,7 +194,8 @@ describe("firma.service", () => {
         zaposleniData as any,
       );
 
-      expect(updated?.zaposleni[0]?.radno_mesto).toBe("nema");
+      const nema = await RadnoMesto.findOne({ radno_mesto: "nema" });
+      expect(updated?.zaposleni[0]?.radno_mesto).toEqual(nema?._id);
     });
   });
 
@@ -204,13 +208,13 @@ describe("firma.service", () => {
           {
             ime: "Ana",
             prezime: "Anić",
-            radno_mesto: "Developer",
+            radno_mesto: developerId.toString(),
             e_mail: "ana@firma.rs",
           },
           {
             ime: "Bora",
             prezime: "Borić",
-            radno_mesto: "Direktor",
+            radno_mesto: direktorId.toString(),
             e_mail: "bora@firma.rs",
           },
         ],
@@ -230,7 +234,7 @@ describe("firma.service", () => {
         _id: ana._id,
         ime: "Ana",
         prezime: "Anić",
-        radno_mesto: "Developer",
+        radno_mesto: developerId,
         e_mail: "nova@firma.rs",
       });
     });
@@ -262,7 +266,7 @@ describe("firma.service", () => {
       const zaposleniData = {
         ime: "Jovan",
         prezime: "Jovanovic",
-        radno_mesto: "Manager",
+        radno_mesto: direktorId.toString(),
         telefon: "064-333-444",
         e_mail: "jovan@firma.rs",
       };

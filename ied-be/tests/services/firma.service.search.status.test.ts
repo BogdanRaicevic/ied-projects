@@ -1,7 +1,13 @@
 import { MAILING_STATUS, type ParametriPretrage } from "ied-shared";
+import { Types } from "mongoose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Firma } from "../../src/models/firma.model";
 import { search } from "../../src/services/firma.service";
+
+const DEV = new Types.ObjectId().toString();
+const OPS = new Types.ObjectId().toString();
+const DIREKTOR = new Types.ObjectId().toString();
+const RACUNOVODJA = new Types.ObjectId().toString();
 
 // Table search: a status filter only judges contacts that have an email, so
 // firme without any email always show.
@@ -20,7 +26,7 @@ describe("firma.service search by mailing_status", () => {
         zaposleni: [
           {
             ime: "Z",
-            radno_mesto: "Dev",
+            radno_mesto: DEV,
             mailing_status: MAILING_STATUS.UNSUBSCRIBED,
           },
         ],
@@ -35,7 +41,7 @@ describe("firma.service search by mailing_status", () => {
       {
         naziv_firme: "zapOnly",
         mailing_status: MAILING_STATUS.UNSUBSCRIBED,
-        zaposleni: [{ e_mail: "y@x.rs", radno_mesto: "Ops" }],
+        zaposleni: [{ e_mail: "y@x.rs", radno_mesto: OPS }],
       },
       // Same shape: the only zaposleni with an email is unsubscribed. The
       // stored status of the one without an email must not decide.
@@ -60,10 +66,10 @@ describe("firma.service search by mailing_status", () => {
         naziv_firme: "rm",
         e_mail: "rm@x.rs",
         zaposleni: [
-          { ime: "Dir", radno_mesto: "direktor" },
+          { ime: "Dir", radno_mesto: DIREKTOR },
           {
             ime: "Rac",
-            radno_mesto: "racunovodja",
+            radno_mesto: RACUNOVODJA,
             e_mail: "rac@x.rs",
             mailing_status: MAILING_STATUS.UNSUBSCRIBED,
           },
@@ -92,13 +98,13 @@ describe("firma.service search by mailing_status", () => {
   });
 
   it("the exemption only looks at zaposleni matching the other filters", async () => {
-    expect(await nazivi({ ...DEFAULT, radnaMesta: ["direktor"] })).toEqual([
+    expect(await nazivi({ ...DEFAULT, radnaMesta: [DIREKTOR] })).toEqual([
       "rm",
     ]);
   });
 
   it("other zaposleni filters still apply to zaposleni without email", async () => {
-    expect(await nazivi({ ...DEFAULT, radnaMesta: ["Dev"] })).toEqual([
+    expect(await nazivi({ ...DEFAULT, radnaMesta: [DEV] })).toEqual([
       "firmOnly",
     ]);
   });

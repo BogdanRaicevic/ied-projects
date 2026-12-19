@@ -24,6 +24,9 @@ const nazivi = async (params: ParametriPretrage) =>
 const imena = async (params: ParametriPretrage) =>
   (await exportSearchedZaposleniData(params)).map((z) => z.imePrezime).sort();
 
+const DEVELOPER = new Types.ObjectId().toString();
+const DIREKTOR = new Types.ObjectId().toString();
+
 describe("firma.service seminar and negation filters", () => {
   beforeAll(async () => {
     await Firma.create([
@@ -35,13 +38,13 @@ describe("firma.service seminar and negation filters", () => {
             _id: ANA,
             ime: "Ana",
             prezime: "A",
-            radno_mesto: "Developer",
+            radno_mesto: DEVELOPER,
             e_mail: "ana@x.rs",
           },
           {
             ime: "Aca",
             prezime: "A",
-            radno_mesto: "Direktor",
+            radno_mesto: DIREKTOR,
             e_mail: "aca@x.rs",
           },
         ],
@@ -54,7 +57,7 @@ describe("firma.service seminar and negation filters", () => {
             _id: BOJAN,
             ime: "Bojan",
             prezime: "B",
-            radno_mesto: "Developer",
+            radno_mesto: DEVELOPER,
             e_mail: "bojan@x.rs",
           },
         ],
@@ -67,10 +70,10 @@ describe("firma.service seminar and negation filters", () => {
             _id: GOCA,
             ime: "Goca",
             prezime: "G",
-            radno_mesto: "Direktor",
+            radno_mesto: DIREKTOR,
             e_mail: "goca@x.rs",
           },
-          { ime: "Gaga", radno_mesto: "Direktor", e_mail: "gaga@x.rs" },
+          { ime: "Gaga", radno_mesto: DIREKTOR, e_mail: "gaga@x.rs" },
         ],
       },
     ]);
@@ -114,7 +117,7 @@ describe("firma.service seminar and negation filters", () => {
     it("with NOT Developer returns firme that have at least one non-Developer", async () => {
       expect(
         await nazivi({
-          radnaMesta: ["Developer"],
+          radnaMesta: [DEVELOPER],
           negacije: [NEGACIJA.radnoMesto],
         }),
       ).toEqual(["Alfa", "Gama"]);
@@ -139,7 +142,7 @@ describe("firma.service seminar and negation filters", () => {
     });
 
     it("exports a zaposleni without prezime under the first name alone", async () => {
-      expect(await imena({ radnaMesta: ["Direktor"] })).toEqual([
+      expect(await imena({ radnaMesta: [DIREKTOR] })).toEqual([
         "Aca A",
         "Gaga",
         "Goca G",
@@ -149,7 +152,7 @@ describe("firma.service seminar and negation filters", () => {
     it("with NOT Developer exports no Developer, even from firme that also have other zaposleni", async () => {
       expect(
         await imena({
-          radnaMesta: ["Developer"],
+          radnaMesta: [DEVELOPER],
           negacije: [NEGACIJA.radnoMesto],
         }),
       ).toEqual(["Aca A", "Gaga", "Goca G"]);

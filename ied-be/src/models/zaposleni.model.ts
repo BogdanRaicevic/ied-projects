@@ -6,7 +6,7 @@ export type Zaposleni = {
   ID_kontakt_osoba: number;
   ime: string;
   prezime: string;
-  radno_mesto: string;
+  radno_mesto: Types.ObjectId;
   telefon: string;
   fax: string;
   e_mail: string;
@@ -24,7 +24,7 @@ export const zaposleniSchema = new Schema<Zaposleni>(
     ID_kontakt_osoba: Number,
     ime: String,
     prezime: String,
-    radno_mesto: { type: String, default: "nema" },
+    radno_mesto: { type: Schema.Types.ObjectId, ref: "RadnoMesto" },
     telefon: String,
     e_mail: String,
     komentar: String,

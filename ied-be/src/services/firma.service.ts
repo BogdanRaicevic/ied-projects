@@ -14,8 +14,10 @@ import { Firma, type FirmaType } from "../models/firma.model";
 import {
   createFirmaQuery,
   mailingStatusFilter,
+  toObjectIds,
 } from "../queryBuilders/firmaQueryBuilder";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
+import { getFallbackRadnoMestoId } from "./radno_mesto.service";
 import { getZaposleniIdsFromSeminars } from "./seminar.service";
 
 const statusForEmail = async (email?: string): Promise<MailingStatus> =>
@@ -59,6 +61,7 @@ export const create = async (
   firmaData.mailing_status = await statusForEmail(firmaData.e_mail);
   for (const z of firmaData.zaposleni ?? []) {
     z.mailing_status = await statusForEmail(z.e_mail);
+    z.radno_mesto ||= (await getFallbackRadnoMestoId()).toString();
   }
 
   const firma = new Firma(firmaData);
@@ -162,7 +165,9 @@ export const exportSearchedZaposleniData = async (
 
   if (queryParameters.negacije?.includes(NEGACIJA.radnoMesto)) {
     mongoQuery.zaposleni = {
-      $elemMatch: { radno_mesto: { $nin: queryParameters.radnaMesta } }, // TODO: investigate do i need ?? []
+      $elemMatch: {
+        radno_mesto: { $nin: toObjectIds(queryParameters.radnaMesta ?? []) },
+      },
     };
   }
 
@@ -196,7 +201,8 @@ export const exportSearchedZaposleniData = async (
         const isRadnoMestoNegated =
           queryParameters.negacije?.includes(NEGACIJA.radnoMesto) ?? false;
         const isRadnoMestoIncluded =
-          queryParameters.radnaMesta?.includes(z.radno_mesto) ?? false;
+          queryParameters.radnaMesta?.includes(z.radno_mesto?.toString()) ??
+          false;
         const hasNoRadnaMestaFilter =
           !queryParameters.radnaMesta ||
           queryParameters.radnaMesta.length === 0;
@@ -234,9 +240,7 @@ export const createZaposleni = async (
   zaposleniData: ZaposleniType,
 ) => {
   try {
-    if (zaposleniData.radno_mesto === "") {
-      zaposleniData.radno_mesto = "nema";
-    }
+    zaposleniData.radno_mesto ||= (await getFallbackRadnoMestoId()).toString();
 
     zaposleniData.mailing_status = await statusForEmail(zaposleniData.e_mail);
 
@@ -260,7 +264,7 @@ export const updateZaposleni = async (
 ) => {
   try {
     if (zaposleniData.radno_mesto === "") {
-      zaposleniData.radno_mesto = "nema";
+      zaposleniData.radno_mesto = (await getFallbackRadnoMestoId()).toString();
     }
 
     const { firmaKomentar, ...zaposleniUpdateData } = zaposleniData;
