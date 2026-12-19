@@ -1,8 +1,7 @@
 # Frontend (`ied-fe`)
 
 React + Vite + MUI (Emotion engine) + TanStack Query + react-hook-form +
-Zustand. Env: `VITE_BE_URL`, `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_FF_RACUNI_V2`,
-`VITE_FF_HIERARCHY_PICKER`
+Zustand. Env: `VITE_BE_URL`, `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_FF_RACUNI_V2`
 (`src/utils/envVariables.ts`).
 
 ## Layout
@@ -46,5 +45,3 @@ new code. `styled-components` is installed but unused.
 
 `VITE_FF_RACUNI_V2` gates the `/racuni-v2` route and nav item (`App.tsx`,
 `Navigation/ApplicationNavBar.tsx`).
-`VITE_FF_HIERARCHY_PICKER` adds `HierarchyPicker` under the old Pretrage mesta
-picker, bound to the same value (`PretragaParameters.tsx`).
