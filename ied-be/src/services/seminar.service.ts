@@ -13,11 +13,7 @@ import {
   type SeminarType,
 } from "./../models/seminar.model";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
-import {
-  escapeRegex,
-  toDateRangeFilter,
-  validateMongoId,
-} from "../utils/utils";
+import { escapeRegex, toDateRangeFilter } from "../utils/utils";
 
 export const createSeminar = async (
   seminarData: SeminarZodType,
@@ -31,8 +27,6 @@ export const updateSeminar = async (
   id: string,
   seminarData: SeminarZodType,
 ): Promise<SeminarType> => {
-  validateMongoId(id);
-
   const dataToUpdate = prepareSeminarData(seminarData);
 
   if (seminarData.tipSeminara === "" || seminarData.tipSeminara === undefined) {
@@ -71,8 +65,6 @@ export const searchSeminars = async (qq: ExtendedSearchSeminarType) => {
 };
 
 export const getSeminarById = async (id: string) => {
-  validateMongoId(id);
-
   return await Seminar.findById(id).lean();
 };
 
@@ -84,10 +76,6 @@ export const createPrijava = async (
   seminar_id: string,
   prijava: PrijavaZodType,
 ) => {
-  validateMongoId(seminar_id);
-  validateMongoId(prijava.zaposleni_id);
-  validateMongoId(prijava.firma_id);
-
   const transformedPrijava = transformPrijavaToDb(prijava as PrijavaZodType);
 
   const seminar = await Seminar.findById(seminar_id);
@@ -126,9 +114,6 @@ export const updatePrijava = async (
   if (!prijava._id) {
     throw new Error("Prijava ID is required for an update.");
   }
-  validateMongoId(seminar_id);
-  validateMongoId(prijava._id);
-
   const transformedPrijava = transformPrijavaToDb(prijava as PrijavaZodType);
 
   const updatedSeminar = await Seminar.findOneAndUpdate(
@@ -159,7 +144,6 @@ export const deletePrijava = async (
 };
 
 export const deleteSeminar = async (id: string) => {
-  validateMongoId(id);
   const seminar = await Seminar.findOneAndDelete({ _id: id }).lean();
 
   return seminar;

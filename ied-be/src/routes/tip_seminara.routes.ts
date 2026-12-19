@@ -7,7 +7,6 @@ import {
   getAllTipSeminara,
   updateTipSeminara,
 } from "../services/tip_seminara.service";
-import { validateMongoId } from "../utils/utils";
 
 const router = Router();
 
@@ -29,15 +28,12 @@ router.put(
   "/update/:id",
   validateRequestBody(TipSeminaraSchema),
   async (req, res) => {
-    validateMongoId(req.params.id);
-
     const result = await updateTipSeminara(req.params.id, req.body);
     res.status(200).json(result);
   },
 );
 
 router.delete("/delete/:id", async (req, res) => {
-  validateMongoId(req.params.id);
   await deleteTipSeminara(req.params.id);
   res.status(200).json({ message: "Tip seminara deleted successfully" });
 });
