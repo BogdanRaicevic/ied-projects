@@ -1,18 +1,9 @@
 import AddBoxIcon from "@mui/icons-material/AddBox";
 import SearchIcon from "@mui/icons-material/Search";
-import {
-  Autocomplete,
-  Badge,
-  Box,
-  Button,
-  Chip,
-  Grid,
-  TextField,
-} from "@mui/material";
+import { Badge, Box, Button, Grid, TextField } from "@mui/material";
 import {
   MAILING_STATUS,
   MAILING_STATUS_LABEL,
-  type MestoFromDBType,
   NEGACIJA,
   type ParametriPretrage,
   type TipSeminaraFromDB,
@@ -32,6 +23,7 @@ import { formatDatumi } from "../../utils/helpers";
 import AutocompleteMultiple from "../Autocomplete/Multiple";
 import MultiSelectAutocomplete from "../Autocomplete/MultiSelectAutocomplete";
 import CheckboxList from "../CheckboxList";
+import HierarchyPicker from "../HierarchyPicker/HierarchyPicker";
 import NegationCheckbox from "../NegationCheckbox";
 import { ExportButtons } from "./ExportButtons";
 
@@ -93,7 +85,16 @@ export default function PretragaParameters() {
     useFetchPretragaData();
 
   const { data: radnaMesta } = useGetRadnaMestaNames();
-  const { data: mesta } = useGetMesta();
+  const { data: mesta, isLoading: isLoadingMesta } = useGetMesta();
+  const mestaItems = useMemo(
+    () =>
+      (mesta ?? []).map((m) => ({
+        id: m._id,
+        label: m.naziv_mesto,
+        parentId: m.parent,
+      })),
+    [mesta],
+  );
 
   const { data: tipoviSeminara, isLoading: isLoadingTipoviSeminara } =
     useFetchTipoviSeminara();
@@ -275,51 +276,16 @@ export default function PretragaParameters() {
                 <Controller
                   name="mesta"
                   control={control}
-                  render={({ field }) => {
-                    const selectedIds = new Set(field.value ?? []);
-                    return (
-                      <Autocomplete
-                        multiple
-                        id="mesta"
-                        disableCloseOnSelect
-                        getOptionLabel={(option) => option.naziv_mesto}
-                        isOptionEqualToValue={(option, value) =>
-                          option._id === value._id
-                        }
-                        options={mesta || []}
-                        renderValue={(
-                          mestaObjects: readonly MestoFromDBType[],
-                        ) =>
-                          mestaObjects.map((mestoObject: MestoFromDBType) => {
-                            return (
-                              <Chip
-                                sx={{ m: 0.4 }}
-                                variant="outlined"
-                                onDelete={() =>
-                                  field.onChange(
-                                    field.value?.filter(
-                                      (v) => v !== mestoObject._id,
-                                    ),
-                                  )
-                                }
-                                label={mestoObject.naziv_mesto}
-                                key={mestoObject._id}
-                              />
-                            );
-                          })
-                        }
-                        renderInput={(params) => (
-                          <TextField {...params} placeholder="Mesta" />
-                        )}
-                        onChange={(_event, newValue) =>
-                          field.onChange(newValue.map((m) => m._id))
-                        }
-                        value={
-                          mesta?.filter((m) => selectedIds.has(m._id)) ?? []
-                        }
-                      />
-                    );
-                  }}
+                  render={({ field }) => (
+                    <HierarchyPicker
+                      id="mesta"
+                      items={mestaItems}
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                      placeholder="Mesta"
+                      loading={isLoadingMesta}
+                    />
+                  )}
                 />
               </Grid>
               <Grid px={2} size={2}>
