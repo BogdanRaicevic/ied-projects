@@ -1,3 +1,18 @@
+## [1.30.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.29.0...v1.30.0) (2026-12-19)
+
+### Features
+
+* add Šifarnici page with placeholder per lookup ([3d9f641](https://github.com/BogdanRaicevic/ied-projects/commit/3d9f6411d1224c90564e6e93b15c066404ba48cc))
+* **be:** radno mesto create, rename, delete with zamena ([94ce309](https://github.com/BogdanRaicevic/ied-projects/commit/94ce3097d28531d9615385dbc821cfe6c5db9b4d))
+* **fe:** delete radno mesto with zamena or fallback ([bd06403](https://github.com/BogdanRaicevic/ied-projects/commit/bd0640300e435d7f88351355a9087a5d89eb8e6f))
+* **fe:** radno mesto table with add and rename ([9fb6860](https://github.com/BogdanRaicevic/ied-projects/commit/9fb68607460c20706044fd530df03f6899c11709))
+* **shared:** validate radno mesto name ([a184d81](https://github.com/BogdanRaicevic/ied-projects/commit/a184d8181701e4f52e6a75c973fdfcd563fe7d1e))
+
+### Bug Fixes
+
+* **be:** keep saved pretrage when radno mesto is saved unchanged ([0562afa](https://github.com/BogdanRaicevic/ied-projects/commit/0562afacd45fb91cea91e874f33665a90cca8096))
+* reject unknown keys on radno mesto delete, rename replacement to zamenaId ([610905e](https://github.com/BogdanRaicevic/ied-projects/commit/610905e212930b104437865f2280fe4e5781ea3a))
+
 ## [1.29.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.28.3...v1.29.0) (2026-12-19)
 
 ### Features
