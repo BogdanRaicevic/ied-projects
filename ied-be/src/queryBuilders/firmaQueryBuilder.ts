@@ -8,7 +8,6 @@ import { type QueryFilter, Types } from "mongoose";
 import type { FirmaType } from "../models/firma.model";
 import { Seminar, type SeminarType } from "../models/seminar.model";
 import type { Zaposleni } from "../models/zaposleni.model";
-import { expandMesta } from "../services/mesto.service";
 import { escapeRegex } from "../utils/utils";
 
 // Statuses to filter by, or undefined when none or all are selected.
@@ -60,11 +59,9 @@ export const createFirmaQuery = async (
   }
 
   if (Array.isArray(params?.mesta) && params.mesta.length > 0) {
-    const mestaIds = await expandMesta(
-      params.mesta
-        .filter((id) => Types.ObjectId.isValid(id))
-        .map((id) => new Types.ObjectId(id)),
-    );
+    const mestaIds = params.mesta
+      .filter((id) => Types.ObjectId.isValid(id))
+      .map((id) => new Types.ObjectId(id));
     if (negateMesto) {
       query.mesto = { $nin: mestaIds };
     } else {

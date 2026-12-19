@@ -28,10 +28,12 @@ import {
   defaultPretrageParameters,
   usePretragaStore,
 } from "../../store/pretragaParameters.store";
+import { env } from "../../utils/envVariables";
 import { formatDatumi } from "../../utils/helpers";
 import AutocompleteMultiple from "../Autocomplete/Multiple";
 import MultiSelectAutocomplete from "../Autocomplete/MultiSelectAutocomplete";
 import CheckboxList from "../CheckboxList";
+import HierarchyPicker from "../HierarchyPicker/HierarchyPicker";
 import NegationCheckbox from "../NegationCheckbox";
 import { ExportButtons } from "./ExportButtons";
 
@@ -93,7 +95,16 @@ export default function PretragaParameters() {
     useFetchPretragaData();
 
   const { data: radnaMesta } = useGetRadnaMestaNames();
-  const { data: mesta } = useGetMesta();
+  const { data: mesta, isLoading: isLoadingMesta } = useGetMesta();
+  const mestaItems = useMemo(
+    () =>
+      (mesta ?? []).map((m) => ({
+        id: m._id,
+        label: m.naziv_mesto,
+        parentId: m.parent,
+      })),
+    [mesta],
+  );
 
   const { data: tipoviSeminara, isLoading: isLoadingTipoviSeminara } =
     useFetchTipoviSeminara();
@@ -338,6 +349,26 @@ export default function PretragaParameters() {
                 />
               </Grid>
             </Grid>
+            {env.ffHierarchyPicker && (
+              <Grid container alignItems="center">
+                <Grid size={10} sx={{ width: "75%" }}>
+                  <Controller
+                    name="mesta"
+                    control={control}
+                    render={({ field }) => (
+                      <HierarchyPicker
+                        id="mesta-new"
+                        items={mestaItems}
+                        value={field.value ?? []}
+                        onChange={field.onChange}
+                        placeholder="Mesta (novo)"
+                        loading={isLoadingMesta}
+                      />
+                    )}
+                  />
+                </Grid>
+              </Grid>
+            )}
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
                 <Controller
