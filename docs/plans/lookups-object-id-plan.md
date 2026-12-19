@@ -21,6 +21,7 @@
 2. Radno mesto to `_id` (builds the shared pieces).
 3. Tip firme, delatnost, veličina firme, stanje firme: one PR each, copying 2.
 4. Tip seminara: only the delete-with-zamena part (it's already `_id`).
+5. Mesto: reads switch to id only, done together with the mesto hierarchy work (see below).
 
 ## Per lookup
 
@@ -39,9 +40,21 @@
 - [ ] FE: selects use `{ _id, name }`; tables map id → name from the cached lookup list, "—" if missing
 - [ ] Tests: migration on fixture data, search by id, rename without cascade, delete with zamena
 
-## To decide
+## Later: mesto reads by id only
 
-- Fallback: stays protected by name ("nema"), or the migration stores its id in a constant? -> I beleve it should be <nema> or there should already be some sort of fallback value
-- Old names differing only in case ("direktor" vs "Direktor"): merge into one row (recommended)? -> Yes merge
-- Deploy: the migration and the new BE must go out together; the old FE breaks until it is redeployed. -> Yes, but that is my wory not yours
-- Release reminder: like izdavači, each server DB runs the migration before deploy. -> yes
+- Today `firma.mesto` is populated as `{ _id, naziv_mesto, postanski_broj }`
+  (`firma.service.ts` `findFirmaById` and `search`), and the form sends that object back.
+- Change: return and accept the id only; `FirmaSchema.mesto` → `z.string().optional()`.
+- FE: the firma table and `FirmaForm` map id → name with `useGetMesta()`, "—" if missing.
+- The seminar report (`seminar.service.ts:193`) builds the name in the BE: keep its populate or look it up there.
+- Check first: how many mesta production has (the FE loads them all to show names).
+
+## Decided
+
+- Fallback stays protected by name ("nema"): each server DB has its own `_id`.
+- Names with no lookup row get a row; case/space variants merge into one.
+- Reads return the id only; the FE maps id → name (no `populate`).
+
+## Deploy
+
+- The migration, BE and FE go out together; each server DB runs the migration before deploy (like izdavači).
