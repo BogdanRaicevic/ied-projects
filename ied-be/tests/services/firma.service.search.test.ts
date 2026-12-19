@@ -28,6 +28,10 @@ const countFirmeWithZaposleni = (statusi: string[]) =>
     f.zaposleni.some((z) => statusi.includes(z.mailing_status)),
   ).length;
 
+const developerId = staticTestData.radnaMesta.find(
+  (r) => r.radno_mesto === "Developer",
+)!._id;
+
 describe("firma.service search", () => {
   const beogradMestoId = staticTestData.mesta.find(
     (m) => m.naziv_mesto === "Beograd",
@@ -152,7 +156,7 @@ describe("firma.service search", () => {
 
     it("should filter by RADNA MESTA", async () => {
       const queryParameters: ParametriPretrage = {
-        radnaMesta: ["Developer"],
+        radnaMesta: [developerId],
       };
 
       const result = await firmaService.search(queryParameters);
@@ -163,7 +167,7 @@ describe("firma.service search", () => {
 
     it("should find firmas where zaposleni match criteria", async () => {
       const queryParameters: ParametriPretrage = {
-        radnaMesta: ["Developer"],
+        radnaMesta: [developerId],
         imePrezime: "Al",
       };
 
@@ -173,7 +177,7 @@ describe("firma.service search", () => {
       const expectedCount = staticTestData.firme.filter((firma) =>
         firma.zaposleni?.some(
           (z) =>
-            z.radno_mesto === "Developer" &&
+            z.radno_mesto === developerId &&
             (z.ime.startsWith("Al") || z.prezime.startsWith("Al")),
         ),
       ).length;

@@ -17,6 +17,11 @@ export const mailingStatusFilter = (selected?: MailingStatus[]) =>
     ? selected
     : undefined;
 
+export const toObjectIds = (ids: string[]) =>
+  ids
+    .filter((id) => Types.ObjectId.isValid(id))
+    .map((id) => new Types.ObjectId(id));
+
 const NO_EMAIL = [null, ""];
 const HAS_EMAIL = { e_mail: { $nin: NO_EMAIL } };
 
@@ -59,9 +64,7 @@ export const createFirmaQuery = async (
   }
 
   if (Array.isArray(params?.mesta) && params.mesta.length > 0) {
-    const mestaIds = params.mesta
-      .filter((id) => Types.ObjectId.isValid(id))
-      .map((id) => new Types.ObjectId(id));
+    const mestaIds = toObjectIds(params.mesta);
     if (negateMesto) {
       query.mesto = { $nin: mestaIds };
     } else {
@@ -146,10 +149,11 @@ export const createFirmaQuery = async (
   const zaposleniQuery: QueryFilter<Zaposleni> = {};
 
   if (Array.isArray(params?.radnaMesta) && params.radnaMesta.length > 0) {
+    const radnaMestaIds = toObjectIds(params.radnaMesta);
     if (negateRadnoMesto) {
-      zaposleniQuery.radno_mesto = { $nin: params.radnaMesta };
+      zaposleniQuery.radno_mesto = { $nin: radnaMestaIds };
     } else {
-      zaposleniQuery.radno_mesto = { $in: params.radnaMesta };
+      zaposleniQuery.radno_mesto = { $in: radnaMestaIds };
     }
   }
 

@@ -47,7 +47,7 @@ const isTaken = async (radno_mesto: string, exceptId?: string) =>
   );
 
 // Records first, lookup last: a run that fails halfway is safe to repeat.
-const replaceEverywhere = async (from: string, to: string) => {
+const replaceEverywhere = async (from: Types.ObjectId, to: Types.ObjectId) => {
   await Firma.updateMany(
     { "zaposleni.radno_mesto": from },
     { $set: { "zaposleni.$[z].radno_mesto": to } },
@@ -63,6 +63,15 @@ const replaceEverywhere = async (from: string, to: string) => {
   );
 };
 
+export const getFallbackRadnoMestoId = async (): Promise<Types.ObjectId> =>
+  (
+    await RadnoMesto.findOneAndUpdate(
+      { radno_mesto: RADNO_MESTO_FALLBACK },
+      {},
+      { upsert: true, returnDocument: "after" },
+    )
+  )._id;
+
 export const createRadnoMesto = async (
   data: RadnoMestoType,
 ): Promise<RadnoMestoFromDBType | "duplicate"> => {
@@ -77,11 +86,8 @@ export const renameRadnoMesto = async (
   const doc = await RadnoMesto.findById(id);
   if (!doc) return "not_found";
   if (doc.radno_mesto === RADNO_MESTO_FALLBACK) return "protected";
-  // replaceEverywhere would $pull the name from saved pretrage.
-  if (doc.radno_mesto === data.radno_mesto) return toDTO(doc);
   if (await isTaken(data.radno_mesto, id)) return "duplicate";
 
-  await replaceEverywhere(doc.radno_mesto, data.radno_mesto);
   doc.radno_mesto = data.radno_mesto;
   return toDTO(await doc.save());
 };
@@ -95,21 +101,17 @@ export const deleteRadnoMesto = async (
   if (!doc) return "not_found";
   if (doc.radno_mesto === RADNO_MESTO_FALLBACK) return "protected";
 
-  let zamena = RADNO_MESTO_FALLBACK;
+  let zamena: Types.ObjectId;
   if (zamenaId) {
     const zamenaDoc =
       zamenaId === id ? null : await RadnoMesto.findById(zamenaId).lean();
     if (!zamenaDoc) return "invalid_zamena";
-    zamena = zamenaDoc.radno_mesto;
+    zamena = zamenaDoc._id;
   } else {
-    await RadnoMesto.updateOne(
-      { radno_mesto: RADNO_MESTO_FALLBACK },
-      { $setOnInsert: { radno_mesto: RADNO_MESTO_FALLBACK } },
-      { upsert: true },
-    );
+    zamena = await getFallbackRadnoMestoId();
   }
 
-  await replaceEverywhere(doc.radno_mesto, zamena);
+  await replaceEverywhere(doc._id, zamena);
   await RadnoMesto.deleteOne({ _id: id });
   return "deleted";
 };

@@ -30,7 +30,16 @@ export const savePretraga = async (
       queryParameters.mesta?.map((mesto) => new Types.ObjectId(mesto)) ?? [];
     pretragaData.delatnosti = queryParameters.delatnosti;
     pretragaData.velicineFirme = queryParameters.velicineFirme;
-    pretragaData.radnaMesta = queryParameters.radnaMesta;
+    const invalidRadnaMesta = queryParameters.radnaMesta?.filter(
+      (radnoMesto) => !Types.ObjectId.isValid(radnoMesto),
+    );
+    if (invalidRadnaMesta?.length) {
+      throw new Error(
+        `Invalid radnaMesta IDs: ${invalidRadnaMesta.join(", ")}`,
+      );
+    }
+    pretragaData.radnaMesta =
+      queryParameters.radnaMesta?.map((id) => new Types.ObjectId(id)) ?? [];
     pretragaData.tipoviFirme = queryParameters.tipoviFirme;
 
     pretragaData.imeFirme = queryParameters.imeFirme;

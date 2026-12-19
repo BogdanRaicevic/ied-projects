@@ -16,22 +16,30 @@ const seed = async (names: string[]) => {
   const docs = await RadnoMesto.insertMany(
     names.map((radno_mesto) => ({ radno_mesto })),
   );
+  const ids = docs.map((d) => d._id.toString());
   const firma = await Firma.create({
     naziv_firme: `Firma ${names[0]}`,
-    zaposleni: [...names, names[0]].map((radno_mesto) => ({ radno_mesto })),
+    zaposleni: [...ids, ids[0]].map((radno_mesto) => ({ radno_mesto })),
   });
   const pretraga = await Pretrage.create({
     nazivPretrage: `Pretraga ${names[0]}`,
-    radnaMesta: names,
+    radnaMesta: ids,
   });
-  return { ids: docs.map((d) => d._id.toString()), firma, pretraga };
+  return { ids, firma, pretraga };
 };
 
 const zaposleniOf = async (firmaId: unknown) =>
-  (await Firma.findById(firmaId).lean())?.zaposleni.map((z) => z.radno_mesto);
+  (await Firma.findById(firmaId).lean())?.zaposleni.map((z) =>
+    z.radno_mesto.toString(),
+  );
 
 const radnaMestaOf = async (pretragaId: unknown) =>
-  (await Pretrage.findById(pretragaId).lean())?.radnaMesta;
+  (await Pretrage.findById(pretragaId).lean())?.radnaMesta.map(String);
+
+const fallbackId = async () =>
+  (
+    await RadnoMesto.findOne({ radno_mesto: RADNO_MESTO_FALLBACK })
+  )?._id.toString();
 
 describe("radna_mesta.service", () => {
   describe("getAllRadnaMesta", () => {
@@ -57,20 +65,14 @@ describe("radna_mesta.service", () => {
   });
 
   describe("renameRadnoMesto", () => {
-    it("renames the value in zaposleni and saved pretrage", async () => {
+    it("renames only the lookup row; records keep the id", async () => {
       const { ids, firma, pretraga } = await seed(["Rename A", "Rename B"]);
 
-      await renameRadnoMesto(ids[0]!, { radno_mesto: "Rename C" });
-
-      expect(await zaposleniOf(firma._id)).toEqual([
-        "Rename C",
-        "Rename B",
-        "Rename C",
-      ]);
-      expect(await radnaMestaOf(pretraga._id)).toEqual([
-        "Rename B",
-        "Rename C",
-      ]);
+      expect(
+        await renameRadnoMesto(ids[0]!, { radno_mesto: "Rename C" }),
+      ).toEqual({ _id: ids[0], radno_mesto: "Rename C" });
+      expect(await zaposleniOf(firma._id)).toEqual([ids[0], ids[1], ids[0]]);
+      expect(await radnaMestaOf(pretraga._id)).toEqual(ids);
     });
 
     it("allows changing only the case of its own name", async () => {
@@ -79,15 +81,6 @@ describe("radna_mesta.service", () => {
       expect(
         await renameRadnoMesto(ids[0]!, { radno_mesto: "CASE A" }),
       ).toEqual({ _id: ids[0], radno_mesto: "CASE A" });
-    });
-
-    it("keeps saved pretrage when saved with an unchanged name", async () => {
-      const { ids, pretraga } = await seed(["Same A"]);
-
-      expect(
-        await renameRadnoMesto(ids[0]!, { radno_mesto: "Same A" }),
-      ).toEqual({ _id: ids[0], radno_mesto: "Same A" });
-      expect(await radnaMestaOf(pretraga._id)).toEqual(["Same A"]);
     });
 
     it("rejects a name another radno mesto has", async () => {
@@ -105,12 +98,8 @@ describe("radna_mesta.service", () => {
 
       expect(await deleteRadnoMesto(ids[0]!, ids[1])).toBe("deleted");
 
-      expect(await zaposleniOf(firma._id)).toEqual([
-        "Swap B",
-        "Swap B",
-        "Swap B",
-      ]);
-      expect(await radnaMestaOf(pretraga._id)).toEqual(["Swap B"]);
+      expect(await zaposleniOf(firma._id)).toEqual([ids[1], ids[1], ids[1]]);
+      expect(await radnaMestaOf(pretraga._id)).toEqual([ids[1]]);
       expect(await RadnoMesto.findById(ids[0])).toBeNull();
     });
 
@@ -120,20 +109,16 @@ describe("radna_mesta.service", () => {
 
       expect(await deleteRadnoMesto(ids[0]!)).toBe("deleted");
 
-      expect(await zaposleniOf(firma._id)).toEqual([
-        RADNO_MESTO_FALLBACK,
-        RADNO_MESTO_FALLBACK,
-      ]);
-      expect(
-        await RadnoMesto.exists({ radno_mesto: RADNO_MESTO_FALLBACK }),
-      ).not.toBeNull();
+      const fallback = await fallbackId();
+      expect(fallback).toBeDefined();
+      expect(await zaposleniOf(firma._id)).toEqual([fallback, fallback]);
     });
 
     it("rejects itself as zamena and leaves records untouched", async () => {
       const { ids, firma } = await seed(["Self A"]);
 
       expect(await deleteRadnoMesto(ids[0]!, ids[0])).toBe("invalid_zamena");
-      expect(await zaposleniOf(firma._id)).toEqual(["Self A", "Self A"]);
+      expect(await zaposleniOf(firma._id)).toEqual([ids[0], ids[0]]);
     });
 
     it("protects the fallback from delete and rename", async () => {

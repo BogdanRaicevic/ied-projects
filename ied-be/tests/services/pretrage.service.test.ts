@@ -15,7 +15,7 @@ const sve: Required<ParametriPretrage> = {
   mesta: [new Types.ObjectId().toString()],
   delatnosti: ["IT"],
   tipoviFirme: ["DOO"],
-  radnaMesta: ["Developer"],
+  radnaMesta: [new Types.ObjectId().toString()],
   velicineFirme: ["mala"],
   negacije: [NEGACIJA.radnoMesto],
   stanjaFirme: ["aktivna"],

@@ -101,7 +101,6 @@ function generateZaposleni(overrides: any = {}) {
     _id: deterministicObjectId(),
     ime: faker.person.firstName(),
     prezime: faker.person.lastName(),
-    radno_mesto: faker.helpers.arrayElement(TEST_DATA_CONFIG.RADNA_MESTA),
     telefon: faker.phone.number({ style: "human" }),
     e_mail: faker.internet.email().toLowerCase(),
     mailing_status: faker.datatype.boolean()
@@ -279,7 +278,9 @@ export async function seedTestDatabase(): Promise<SeededData> {
 
     let updatedFirma = firma;
     for (let j = 0; j < zaposleniCount; j++) {
-      const zaposleniData = generateZaposleni();
+      const zaposleniData = generateZaposleni({
+        radno_mesto: faker.helpers.arrayElement(seededData.radnaMesta)._id,
+      });
       updatedFirma = (await firmaService.createZaposleni(
         firma._id.toString(),
         zaposleniData as any,

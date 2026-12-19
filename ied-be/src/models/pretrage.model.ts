@@ -12,7 +12,7 @@ export type PretrageType = {
   mesta: Types.ObjectId[];
   delatnosti: string[];
   tipoviFirme: string[];
-  radnaMesta: string[];
+  radnaMesta: Types.ObjectId[];
   velicineFirme: string[];
   negacije: NegacijaType[];
   imeFirme: string;
@@ -36,7 +36,7 @@ const pretrageSchema = new Schema<PretrageType>(
     mesta: [{ type: Schema.Types.ObjectId, ref: "Mesto" }],
     delatnosti: [{ type: String, ref: "Delatnost" }],
     tipoviFirme: [{ type: String, ref: "TipFirme" }],
-    radnaMesta: [{ type: String, ref: "RadnaMesta" }],
+    radnaMesta: [{ type: Schema.Types.ObjectId, ref: "RadnoMesto" }],
     velicineFirme: [{ type: String, ref: "VelicineFirmi" }],
     negacije: [{ type: String, enum: Object.values(NEGACIJA) }],
     imeFirme: { type: String },
