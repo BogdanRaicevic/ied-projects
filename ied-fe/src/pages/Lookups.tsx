@@ -1,5 +1,6 @@
 import { Alert, Box, Tab, Tabs } from "@mui/material";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import RadnoMestoTable from "../components/Lookups/RadnoMestoTable";
 import PageTitle from "../components/PageTitle";
 
 const lookups = [
@@ -36,7 +37,11 @@ export default function Lookups() {
           ))}
         </Tabs>
         <Box sx={{ flexGrow: 1 }}>
-          <Alert severity="info">{current.label}: u pripremi.</Alert>
+          {current.path === "radna-mesta" ? (
+            <RadnoMestoTable />
+          ) : (
+            <Alert severity="info">{current.label}: u pripremi.</Alert>
+          )}
         </Box>
       </Box>
     </Box>
