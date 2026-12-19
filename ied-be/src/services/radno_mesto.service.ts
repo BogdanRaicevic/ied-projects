@@ -77,6 +77,8 @@ export const renameRadnoMesto = async (
   const doc = await RadnoMesto.findById(id);
   if (!doc) return "not_found";
   if (doc.radno_mesto === RADNO_MESTO_FALLBACK) return "protected";
+  // replaceEverywhere would $pull the name from saved pretrage.
+  if (doc.radno_mesto === data.radno_mesto) return toDTO(doc);
   if (await isTaken(data.radno_mesto, id)) return "duplicate";
 
   await replaceEverywhere(doc.radno_mesto, data.radno_mesto);

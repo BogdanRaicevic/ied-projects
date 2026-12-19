@@ -81,6 +81,15 @@ describe("radna_mesta.service", () => {
       ).toEqual({ _id: ids[0], radno_mesto: "CASE A" });
     });
 
+    it("keeps saved pretrage when saved with an unchanged name", async () => {
+      const { ids, pretraga } = await seed(["Same A"]);
+
+      expect(
+        await renameRadnoMesto(ids[0]!, { radno_mesto: "Same A" }),
+      ).toEqual({ _id: ids[0], radno_mesto: "Same A" });
+      expect(await radnaMestaOf(pretraga._id)).toEqual(["Same A"]);
+    });
+
     it("rejects a name another radno mesto has", async () => {
       const { ids } = await seed(["Taken A", "Taken B"]);
 
