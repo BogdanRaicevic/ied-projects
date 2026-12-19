@@ -4,6 +4,7 @@ export * from "./constants/firma";
 export * from "./constants/mailingStatus";
 export * from "./constants/mesto";
 export * from "./constants/racuni";
+export * from "./constants/radnoMesto";
 export * from "./types/audit_log.zod";
 export * from "./types/date.zod";
 export * from "./types/diff";

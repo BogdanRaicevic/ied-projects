@@ -14,3 +14,7 @@ export const RadnoMestoFromDBSchema = RadnoMestoSchema.extend({
 
 export type RadnoMestoType = z.infer<typeof RadnoMestoSchema>;
 export type RadnoMestoFromDBType = z.infer<typeof RadnoMestoFromDBSchema>;
+
+export const DeleteRadnoMestoQuerySchema = z.object({
+  radnoMestoId: z.string().optional(),
+});
