@@ -4,13 +4,12 @@ One admin screen to add, rename and delete lookup values: radno mesto, tip
 firme, delatnost, mesto, tip seminara, veličina firme, stanje firme.
 Page `/sifarnici/:entity`. Open work only. Delete an item when it ships.
 
-## Why edit and delete are dangerous
+## Records hold the lookup `_id`
 
-Most lookups are copied **as strings** into the records that use them:
-`firma.zaposleni[].radno_mesto`, `firma.delatnost / stanje_firme / tip_firme /
-velicina_firme`, `pretrage.radnaMesta[]`. Only `mesto` is an ObjectId ref (and
-hierarchical). Renaming or deleting only the lookup leaves orphan strings, and
-those records drop out of every search.
+Each lookup moves from names to `_id` refs first
+([lookups-object-id-plan.md](lookups-object-id-plan.md)); radno mesto is done.
+Then rename touches only the lookup row; delete still moves every record to
+the zamena or the fallback.
 
 ## Decided
 
@@ -22,14 +21,14 @@ those records drop out of every search.
 - No unique index; the service rejects names that exist in another case.
 - No usage counts: edit and delete dialogs show a plain warning that the
   change applies to every zaposleni and saved pretraga using the value.
-- **Edit (rename):** confirm → lookup renamed and every record updated.
+- **Edit (rename):** confirm → only the lookup row is renamed.
   Renaming to an existing name → 409, use delete with zamena instead.
 - **Delete:** dialog shows the warning and forces a choice, no default:
   - "Zameni sa…": every record moves to the chosen entry, then the row is
     deleted (swap / merge).
   - "Ukloni iz svih zapisa": every record moves to the fallback row, then the
     row is deleted.
-- BE: one `replaceEverywhere(old, new)` used by rename, swap and remove.
+- BE: one `replaceEverywhere(oldId, newId)` used by swap and remove.
   Updates records first, the lookup last. No transactions: order and
   idempotency make a failed run safe to repeat.
 - BE shape per entity: `POST /`, `PUT /:id`,
@@ -56,29 +55,25 @@ those records drop out of every search.
 
 ## Steps
 
-### PR: radno mesto (`feat/sifarnici`, ready)
+### Open from the radno mesto PR
 
-- [x] Nav item "Šifarnici" + page with a placeholder per entity
-- [x] Radno mesto: ied-shared schema (`trim().min(1).max(100)`)
-- [x] Radno mesto: BE create / rename / delete + tests
-- [x] Radno mesto: FE table, add and rename dialog
-- [x] Radno mesto: FE delete dialog (zamena or fallback)
 - [ ] Remove the Mesta tab (on hold)
-- [ ] Try add, rename, swap and remove once in the app, then merge
 
 ### PR: shared pieces + tip firme
 
-Used on `firma.tip_firme` and `pretrage.tipoviFirme`.
+Used on `firma.tip_firme` and `pretrage.tipoviFirme`. Tip firme moves to `_id`
+first (lookups-object-id-plan.md), so the factories work on ids.
+
 - [ ] ied-shared: `TipFirmeSchema` like `RadnoMestoSchema`; one shared delete
-  query schema: radno mesto's strict `{ zamenaId?: string }`
+      query schema: radno mesto's strict `{ zamenaId?: string }`
 - [ ] BE: one lookup service factory: model, field name, fallback, and how to
-  replace a value in firme and pretrage. Radno mesto moves onto it, its tests
-  stay green unchanged.
+      replace a value in firme and pretrage. Radno mesto moves onto it, its tests
+      stay green unchanged.
 - [ ] BE: one router factory with the same POST / PUT / DELETE and error map;
-  keep `GET /` (names) for current callers, add `GET /all` with `_id`
-- [ ] BE tests for tip firme: rename and swap reach firma and pretrage
+      plus `GET /all` with `_id`
+- [ ] BE tests for tip firme: swap and remove reach firma and pretrage
 - [ ] FE: `LookupTable`, `LookupDialog`, `LookupDeleteDialog` taking a config
-  (label, api path, field, fallback, query keys); radno mesto moves onto them
+      (label, api path, field, fallback, query keys); radno mesto moves onto them
 - [ ] FE: tip firme tab uses them
 
 ### PR: delatnost
@@ -99,16 +94,17 @@ it. Firma schema caps it at 50 characters: use `max(50)` in its schema.
 
 `seminar.tipSeminara` (optional), `pretrage.tipoviSeminara`, both ObjectId.
 BE CRUD exists (`/create`, `/update/:id`, `/delete/:id`), unique index exists.
+
 - [ ] BE: delete today just removes the row and leaves seminari pointing at a
-  missing id. Add zamena: move seminari and pretrage to the new id. Remove:
-  unset `tipSeminara` on seminari, pull the id from pretrage (no fallback row
-  needed, the field is optional). Tests for both.
+      missing id. Add zamena: move seminari and pretrage to the new id. Remove:
+      unset `tipSeminara` on seminari, pull the id from pretrage (no fallback row
+      needed, the field is optional). Tests for both.
 - [ ] BE: rename stays as is (no cascade, records hold the id); duplicate → 409
-  instead of a Mongo error 500
+      instead of a Mongo error 500
 - [ ] BE: move routes to the shared shape (`POST /`, `PUT /:id`,
-  `DELETE /:id?zamenaId=`), keep `/all-tip-seminara` for current callers
+      `DELETE /:id?zamenaId=`), keep `/all-tip-seminara` for current callers
 - [ ] FE: tab uses the shared table and dialogs; rename warning not needed,
-  delete dialog the same
+      delete dialog the same
 
 ### Later
 

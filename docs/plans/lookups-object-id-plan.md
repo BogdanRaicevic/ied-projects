@@ -17,11 +17,43 @@
 
 ## Order: one PR per lookup, radno mesto first
 
-1. Current PR ships as-is (create, rename with cascade, delete with zamena).
-2. Radno mesto to `_id` (builds the shared pieces).
+1. Radno mesto Šifarnici PR (merged).
+2. Radno mesto to `_id`.
 3. Tip firme, delatnost, veličina firme, stanje firme: one PR each, copying 2.
 4. Tip seminara: only the delete-with-zamena part (it's already `_id`).
 5. Mesto: reads switch to id only, done together with the mesto hierarchy work (see below).
+
+## Progress
+
+- [x] Radno mesto on `feat/radno-mesto-object-id`: migration `9ab47642`, BE `34250750`, FE `83d0aeaf`
+  - [ ] Reject an unknown or malformed radno mesto id on writes (400): zaposleni create/update,
+        firma create with zaposleni, pretraga save. Today: malformed → 500, unknown → saved as is.
+  - [x] Manual check on a migrated local DB: Šifarnici rename and delete, zaposleni table, search
+- [ ] Tip firme
+- [ ] Delatnost
+- [ ] Veličina firme
+- [ ] Stanje firme
+
+## How to repeat (radno mesto is the reference)
+
+- Read the three radno mesto commits above first; copy their shape.
+- Firma-level lookups (`tip_firme`, `delatnost`, `velicina_firme`, `stanje_firme`) sit on
+  `firma` itself, not in `zaposleni[]`: plain `updateMany`, no `arrayFilters`.
+- Decide first for firma-level lookups: an empty value today means "none", not "nema".
+  Migrate empty → fallback row, or leave it unset? (open question in `sifarnici-plan.md`)
+- Migration: verify with a scratch script on mongodb-memory-server (resolve it from
+  `ied-be`), messy fixtures, run twice, compare. The migrator has no tests.
+- Test fixture `ied-be/tests/fixtures/staticTestData.json`: map names to the fixture's own
+  lookup `_id`s, then `biome format --write` the file so only those values change.
+- Tests that create firme with literal names need ids (`new Types.ObjectId()` consts).
+- `biome check --write` on `ied-be` rewrites `tests/utils/sertifikatFileName.test.ts` and
+  `validateRequestBody.test.ts`: revert those, they are not part of the change.
+- FE tables showing a name for an id: material-react-table caches cell values per row, so
+  rebuild `data` when the lookup list changes (see `ZaposleniTable.tsx`).
+- FE multi-selects over `{ _id, name }`: `MultiSelectAutocomplete`; single select: MUI
+  `Autocomplete` like mesto in `FirmaForm`.
+- Remove the names-only GET endpoint and its FE hook once nothing uses it.
+- Never run the app against an unmigrated DB: saving writes ids into string data.
 
 ## Per lookup
 
