@@ -8,7 +8,6 @@ import {
   getAllRadnaMestaNames,
   renameRadnoMesto,
 } from "../services/radno_mesto.service";
-import { validateMongoId } from "../utils/utils";
 
 const router = Router();
 
@@ -40,7 +39,6 @@ router.post("/", validateRequestBody(RadnoMestoSchema), async (req, res) => {
 });
 
 router.put("/:id", validateRequestBody(RadnoMestoSchema), async (req, res) => {
-  validateMongoId(req.params.id);
   const result = await renameRadnoMesto(req.params.id, req.body);
   if (typeof result === "string") {
     const [status, message] = ERRORS[result];
@@ -51,9 +49,7 @@ router.put("/:id", validateRequestBody(RadnoMestoSchema), async (req, res) => {
 });
 
 router.delete("/:id", async (req, res) => {
-  validateMongoId(req.params.id);
   const { radnoMestoId } = DeleteRadnoMestoQuerySchema.parse(req.query);
-  if (radnoMestoId) validateMongoId(radnoMestoId);
   const result = await deleteRadnoMesto(req.params.id, radnoMestoId);
   if (result !== "deleted") {
     const [status, message] = ERRORS[result];

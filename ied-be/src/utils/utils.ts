@@ -1,16 +1,9 @@
 import { clerkClient, getAuth } from "@clerk/express";
 import type { Request } from "express";
-import mongoose from "mongoose";
 import NodeCache from "node-cache";
 
 // biome-ignore lint/suspicious:noExplicitAny: This is global ANY that will be removed later in a refactor
 export type TODO_ANY = any;
-
-export const validateMongoId = (id: string) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new Error(`Invalid ID: ${id}`);
-  }
-};
 
 // Every partial-match search filter builds a $regex straight from user
 // input; without escaping, metacharacters (parens, dots, +, etc.) either

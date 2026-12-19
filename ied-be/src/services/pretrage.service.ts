@@ -1,7 +1,6 @@
 import type { ParametriPretrage } from "ied-shared";
 import { Types } from "mongoose";
 import { Pretrage, type PretrageType } from "../models/pretrage.model";
-import { validateMongoId } from "../utils/utils";
 
 export const getAllPretrage = async () => {
   try {
@@ -79,7 +78,6 @@ export const savePretraga = async (
 
 export const deletePretraga = async (id: string) => {
   try {
-    validateMongoId(id);
     await Pretrage.findByIdAndDelete(id);
   } catch (error) {
     console.error("Error deleting pretraga", error);
