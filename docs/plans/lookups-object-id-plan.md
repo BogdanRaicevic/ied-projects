@@ -45,7 +45,7 @@
   - [x] BE: ids in model, search, saved pretrage, seminar firma search; unknown id or "" on
         firma writes → "nema"; seminar report shows the name; `GET /api/delatnost`
         returns `{ _id, delatnost }`
-  - [ ] FE: firma form, both search forms, firma table use ids
+  - [x] FE: firma form and both search forms use ids (the firma table has no delatnost column)
 - [ ] Veličina firme
 - [ ] Stanje firme
 
