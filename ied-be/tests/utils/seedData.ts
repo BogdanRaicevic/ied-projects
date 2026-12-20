@@ -125,7 +125,6 @@ function generateFirma(mesta: MestoType[], overrides: any = {}) {
     PIB,
     telefon,
     e_mail,
-    tip_firme: faker.helpers.arrayElement(TEST_DATA_CONFIG.TIP_FIRME),
     delatnost: faker.helpers.arrayElement(TEST_DATA_CONFIG.DELATNOSTI),
     velicina_firme: faker.helpers.arrayElement(TEST_DATA_CONFIG.VELICINA_FIRME),
     stanje_firme: faker.helpers.arrayElement(TEST_DATA_CONFIG.STANJE_FIRME),
@@ -267,7 +266,9 @@ export async function seedTestDatabase(): Promise<SeededData> {
 
   // 2. Create Firmas with Zaposleni
   for (let i = 0; i < TEST_DATA_CONFIG.FIRMAS_COUNT; i++) {
-    const firmaData = generateFirma(seededData.mesta);
+    const firmaData = generateFirma(seededData.mesta, {
+      tip_firme: faker.helpers.arrayElement(seededData.tipoviFirme)._id,
+    });
     const firma = await firmaService.create(firmaData);
 
     // Add random number of zaposleni

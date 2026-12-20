@@ -2,11 +2,13 @@ import mongoose from "mongoose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Mesto } from "../../src/models/mesto.model";
 import { RadnoMesto } from "../../src/models/radno_mesto.model";
+import { TipFirme } from "../../src/models/tip_firme.model";
 import * as firmaService from "../../src/services/firma.service";
 
 const mestoId = new mongoose.Types.ObjectId();
 const developerId = new mongoose.Types.ObjectId();
 const direktorId = new mongoose.Types.ObjectId();
+const dooId = new mongoose.Types.ObjectId();
 
 describe("firma.service", () => {
   const sampleFirmaData = {
@@ -21,7 +23,7 @@ describe("firma.service", () => {
       naziv_mesto: "Beograd",
       postanski_broj: "11000",
     },
-    tip_firme: "DOO",
+    tip_firme: dooId.toString(),
     delatnost: "IT",
     velicina_firme: "mala",
     stanje_firme: "aktivna",
@@ -37,6 +39,7 @@ describe("firma.service", () => {
       { _id: developerId, radno_mesto: "Developer" },
       { _id: direktorId, radno_mesto: "Direktor" },
     ]);
+    await TipFirme.create({ _id: dooId, tip_firme: "DOO" });
   });
 
   describe("create", () => {
@@ -63,6 +66,25 @@ describe("firma.service", () => {
       const found = await firmaService.findFirmaById(created._id.toString());
       expect(found).toBeDefined();
       expect(found?.naziv_firme).toBe(sampleFirmaData.naziv_firme);
+    });
+
+    it("stores the 'nema' tip firme when it is empty or no longer exists", async () => {
+      const deletedId = new mongoose.Types.ObjectId().toString();
+
+      const withDoo = await firmaService.create(sampleFirmaData);
+      const empty = await firmaService.create({
+        ...sampleFirmaData,
+        tip_firme: "",
+      });
+      const deleted = await firmaService.create({
+        ...sampleFirmaData,
+        tip_firme: deletedId,
+      });
+
+      const nema = await TipFirme.findOne({ tip_firme: "nema" });
+      expect(withDoo.tip_firme).toEqual(dooId);
+      expect(empty.tip_firme).toEqual(nema?._id);
+      expect(deleted.tip_firme).toEqual(nema?._id);
     });
   });
 
@@ -111,6 +133,19 @@ describe("firma.service", () => {
       expect(updated?.telefon).toBe("011-999-999");
       // Other fields should remain unchanged
       expect(updated?.e_mail).toBe(sampleFirmaData.e_mail);
+      expect(updated?.tip_firme).toEqual(dooId);
+    });
+
+    it("stores the 'nema' tip firme for a tip firme that no longer exists", async () => {
+      const created = await firmaService.create(sampleFirmaData);
+
+      const updated = await firmaService.updateFirmaById(
+        created._id.toString(),
+        { tip_firme: new mongoose.Types.ObjectId().toString() },
+      );
+
+      const nema = await TipFirme.findOne({ tip_firme: "nema" });
+      expect(updated?.tip_firme).toEqual(nema?._id);
     });
 
     it("should return null for non-existent id", async () => {

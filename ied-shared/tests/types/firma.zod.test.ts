@@ -41,3 +41,13 @@ describe("ZaposleniSchema radno_mesto", () => {
     ).toBe(false);
   });
 });
+
+describe("FirmaSchema tip_firme", () => {
+  it.each(["65a1f0c2e4b0a1b2c3d4e5f6", ""])("accepts %j", (tip_firme) => {
+    expect(FirmaSchema.safeParse({ tip_firme }).success).toBe(true);
+  });
+
+  it("rejects a name saved before the switch to ids", () => {
+    expect(FirmaSchema.safeParse({ tip_firme: "DOO" }).success).toBe(false);
+  });
+});

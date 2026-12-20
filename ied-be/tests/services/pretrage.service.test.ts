@@ -14,7 +14,7 @@ const sve: Required<ParametriPretrage> = {
   email: "info@alfa.rs",
   mesta: [new Types.ObjectId().toString()],
   delatnosti: ["IT"],
-  tipoviFirme: ["DOO"],
+  tipoviFirme: [new Types.ObjectId().toString()],
   radnaMesta: [new Types.ObjectId().toString()],
   velicineFirme: ["mala"],
   negacije: [NEGACIJA.radnoMesto],

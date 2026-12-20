@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { zDate, zOptionalDate } from "./date.zod";
+import { zObjectId } from "./objectId.zod";
 
 export const PrijavaSchema = z.object({
   _id: z.string().optional(),
@@ -72,9 +73,9 @@ export type ExtendedSearchSeminarType = z.infer<
 export const FirmaSeminarSearchParamsSchema = z.object({
   nazivFirme: z.string().default(""),
   nazivSeminara: z.string().default(""),
-  tipFirme: z.array(z.string()).default([]),
+  tipFirme: z.array(zObjectId).default([]),
   delatnost: z.array(z.string()).default([]),
-  radnaMesta: z.array(z.string()).default([]),
+  radnaMesta: z.array(zObjectId).default([]),
   velicineFirme: z.array(z.string()).default([]),
   predavac: z.string().default(""),
   datumOd: zOptionalDate(),

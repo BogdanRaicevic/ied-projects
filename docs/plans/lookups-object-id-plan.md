@@ -34,7 +34,9 @@
   - [x] Manual check on a migrated local DB: Šifarnici rename and delete, zaposleni table, search
 - [ ] Tip firme on `feat/tip-firme-object-id`
   - [x] Migration `202612201200_tip_firme_to_object_id.ts`: empty or missing → new row "nema"
-  - [ ] BE
+  - [x] BE: ids in model, search, saved pretrage, seminar firma search; unknown id or "" on
+        firma writes → "nema" (`resolveTipFirmeId`); seminar report shows the name;
+        `GET /api/tip-firme` → `GET /api/tip-firme/all` with `_id`
   - [ ] FE
 - [ ] Delatnost
 - [ ] Veličina firme

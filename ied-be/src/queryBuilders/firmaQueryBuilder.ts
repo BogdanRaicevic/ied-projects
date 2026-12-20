@@ -71,10 +71,11 @@ export const createFirmaQuery = async (
   }
 
   if (Array.isArray(params?.tipoviFirme) && params.tipoviFirme.length > 0) {
+    const tipoviFirmeIds = toObjectIds(params.tipoviFirme);
     if (negateTipFirme) {
-      query.tip_firme = { $nin: params.tipoviFirme };
+      query.tip_firme = { $nin: tipoviFirmeIds };
     } else {
-      query.tip_firme = { $in: params.tipoviFirme };
+      query.tip_firme = { $in: tipoviFirmeIds };
     }
   }
 
