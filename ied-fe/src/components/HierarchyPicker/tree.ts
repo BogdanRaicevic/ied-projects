@@ -162,3 +162,9 @@ export const chipNodes = (tree: Tree, value: string[]) => {
     return node.parentId && picked.has(node.parentId) ? [] : [node];
   });
 };
+
+/** "Srbija › Beogradski region › Beograd" */
+export const pathOf = (tree: Tree, node: TreeNode) =>
+  [...node.ancestors.map((a) => tree.byId.get(a)?.label), node.label].join(
+    " › ",
+  );
