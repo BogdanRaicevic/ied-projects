@@ -2,6 +2,8 @@ import z from "zod";
 import { NEGACIJA } from "../constants/firma";
 import { MAILING_STATUS } from "../constants/mailingStatus";
 
+const objectId = z.string().regex(/^[0-9a-f]{24}$/i, "Invalid id");
+
 export const ParametriPretrageSchema = z
   .object({
     imeFirme: z.string(),
@@ -10,7 +12,7 @@ export const ParametriPretrageSchema = z
     mesta: z.array(z.string()),
     delatnosti: z.array(z.string()),
     tipoviFirme: z.array(z.string()),
-    radnaMesta: z.array(z.string()),
+    radnaMesta: z.array(objectId),
     velicineFirme: z.array(z.string()),
     negacije: z.array(z.enum(NEGACIJA)),
     stanjaFirme: z.array(z.string()),
