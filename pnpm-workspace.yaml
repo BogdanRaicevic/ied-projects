@@ -31,3 +31,10 @@ overrides:
   # conventionalcommits@10 preset needs. Alternative: replace semantic-release
   # with release-please and drop the override with it.
   "@semantic-release/release-notes-generator>conventional-changelog-writer": ^9.3.0
+permissions:
+  fallow:
+    skills: [fallow, fallow-setup]
+skills:
+  dirs:
+    - .claude/skills
+    - .agents/skills
