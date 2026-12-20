@@ -44,9 +44,22 @@
 - [ ] Veličina firme
 - [ ] Stanje firme
 
-## How to repeat (radno mesto is the reference)
+## How to repeat (radno mesto and tip firme are the reference)
 
-- Read the three radno mesto commits above first; copy their shape.
+- Read the radno mesto commits above first; copy their shape. Firma-level lookups copy tip
+  firme: migration `fc718865`, BE `a13bb22d`, FE `a3a0da35`, Šifarnici BE `1a309d4c`,
+  Šifarnici FE `65db2454`, review fixes `9edeac7b`.
+- Šifarnici: copy the radno mesto service, routes, table and dialogs for the new lookup.
+  Never move finished lookups onto shared code in the same PR.
+- Also switch the seminar firma search (`FirmaSeminarSearchParamsSchema`, `buildFirmaQuery`
+  in `seminar.service.ts`) and its report, which prints the name (populate it there).
+- Migration: a blank lookup row (`"  "`) is a duplicate to delete; kept, it captures firme
+  with an empty value instead of the fallback. Put one in the scratch fixtures.
+- Delete: compare the zamena with `_id.equals()`, not strings: `zObjectId` accepts uppercase.
+- FE mutations that move or rename records: `invalidateQueries({ queryKey, refetchType: "all" })`;
+  `refetchOnMount` is off, so cached firma pages and seminar reports stay stale otherwise.
+  Rename also refreshes `seminarKeys.all` when the seminar report prints the name.
+- `GET /api/<lookup>` may keep its path; it returns `{ _id, <field> }[]`.
 - Firma-level lookups (`tip_firme`, `delatnost`, `velicina_firme`, `stanje_firme`) sit on
   `firma` itself, not in `zaposleni[]`: plain `updateMany`, no `arrayFilters`.
 - Firma-level lookups: an empty or missing value migrates to a fallback row "nema" (created
@@ -105,6 +118,19 @@
 - Firma-level lookups get a "nema" row too; empty values migrate to it (one kind of empty).
 - Names with no lookup row get a row; case/space variants merge into one.
 - Reads return the id only; the FE maps id → name (no `populate`).
+- Not fixed, by decision (CodeRabbit on PR #1350 raises them every time): no unique index, so
+  concurrent create/rename can duplicate a name; no transactions, so overlapping deletes or a
+  firma save during a delete can leave a dangling id; saved pretrage may keep deleted ids;
+  any signed-in user may edit (open in sifarnici-plan.md); the migration is one-way, so an
+  app rollback needs a DB restore. CodeQL "query from user-controlled sources" on lookup
+  services is a false positive (Zod-checked strings): dismiss it.
+
+## Follow-ups
+
+- Radno mesto: same two bugs as tip firme had: delete compares zamena as strings, and its
+  mutations invalidate without `refetchType: "all"`.
+- `MultiSelectAutocomplete` hides selected ids that are no longer in the options, but the
+  search still sends them (a deleted lookup stays as an invisible filter).
 
 ## Deploy
 
