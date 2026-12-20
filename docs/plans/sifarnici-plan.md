@@ -18,6 +18,8 @@ the zamena or the fallback.
 - Each entity has one **fallback value**: cannot be renamed or deleted,
   searchable like any value. Radno mesto: "nema" (`RADNO_MESTO_FALLBACK`,
   already the zaposleni default). Protected by name, no flag, no migration.
+  Tip firme, delatnost, veličina, stanje: a new "nema" row; the migration moves
+  empty values to it, and "remove" writes it.
 - No unique index; the service rejects names that exist in another case.
 - No usage counts: edit and delete dialogs show a plain warning that the
   change applies to every zaposleni and saved pretraga using the value.
@@ -43,10 +45,6 @@ the zamena or the fallback.
 
 ## Open questions
 
-- Fallback for tip firme, delatnost, veličina, stanje: firms without a value
-  today have the field empty, not "nema". On "remove": write "nema" (searchable,
-  but two kinds of empty) or unset the field (one kind of empty, not
-  searchable until search supports "empty")?
 - Saved pretrage on "remove": built as replace with fallback (filter stays
   narrow). Confirm, or drop the value instead (filter gets wider)?
 - Shared `ConfirmDialog` + app-wide snackbar now (ui.md "not decided")?

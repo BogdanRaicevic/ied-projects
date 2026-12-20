@@ -31,9 +31,11 @@
         (`resolveRadnoMestoId`); unknown ids in saved pretrage are harmless, left as is
   - [x] Old browser state: `loadFromStorage` drops stored filters that fail `ParametriPretrageSchema`
   - [x] Migration names the fallback row exactly "nema" (BE finds it by exact name)
-  - [ ] Merge PR #1348
   - [x] Manual check on a migrated local DB: Šifarnici rename and delete, zaposleni table, search
-- [ ] Tip firme
+- [ ] Tip firme on `feat/tip-firme-object-id`
+  - [x] Migration `202612201200_tip_firme_to_object_id.ts`: empty or missing → new row "nema"
+  - [ ] BE
+  - [ ] FE
 - [ ] Delatnost
 - [ ] Veličina firme
 - [ ] Stanje firme
@@ -43,8 +45,8 @@
 - Read the three radno mesto commits above first; copy their shape.
 - Firma-level lookups (`tip_firme`, `delatnost`, `velicina_firme`, `stanje_firme`) sit on
   `firma` itself, not in `zaposleni[]`: plain `updateMany`, no `arrayFilters`.
-- Decide first for firma-level lookups: an empty value today means "none", not "nema".
-  Migrate empty → fallback row, or leave it unset? (open question in `sifarnici-plan.md`)
+- Firma-level lookups: an empty or missing value migrates to a fallback row "nema" (created
+  if missing), like radno mesto. Delete with "remove" also writes "nema".
 - Migration: verify with a scratch script on mongodb-memory-server (resolve it from
   `ied-be`), messy fixtures, run twice, compare. The migrator has no tests.
 - Test fixture `ied-be/tests/fixtures/staticTestData.json`: map names to the fixture's own
@@ -96,6 +98,7 @@
 ## Decided
 
 - Fallback stays protected by name ("nema"): each server DB has its own `_id`.
+- Firma-level lookups get a "nema" row too; empty values migrate to it (one kind of empty).
 - Names with no lookup row get a row; case/space variants merge into one.
 - Reads return the id only; the FE maps id → name (no `populate`).
 
