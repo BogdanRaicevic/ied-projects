@@ -4,7 +4,9 @@ import { colors, Icon, Link } from "@mui/material";
 import { FirmaSchema, type FirmaType } from "ied-shared";
 import type { MRT_ColumnDef } from "material-react-table";
 
-export const firmaColumns: MRT_ColumnDef<FirmaType>[] = [
+export const firmaColumns = (
+  tipoviFirme?: Map<string, string>,
+): MRT_ColumnDef<FirmaType>[] => [
   {
     header: "R. BR.",
     accessorKey: "rowNumber",
@@ -92,7 +94,9 @@ export const firmaColumns: MRT_ColumnDef<FirmaType>[] = [
   },
   {
     header: "Tip firme",
-    accessorKey: "tip_firme",
+    id: "tip_firme",
+    accessorFn: (row) =>
+      tipoviFirme ? (tipoviFirme.get(row.tip_firme ?? "") ?? "—") : "",
   },
   {
     header: "Velicina firme",

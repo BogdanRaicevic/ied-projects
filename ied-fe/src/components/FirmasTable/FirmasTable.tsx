@@ -7,6 +7,7 @@ import {
 } from "material-react-table";
 import { useMemo } from "react";
 import { useFirmaPretrage } from "../../hooks/firma/useFirmaQueries";
+import { useFetchPretragaData } from "../../hooks/useFetchData";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import { usePretragaStore } from "../../store/pretragaParameters.store";
 import { firmaColumns } from "./firmaColumns";
@@ -22,10 +23,18 @@ export const FirmasTable = () => {
   );
 
   const scrollbarProps = useTopScrollbar<FirmaType>();
+  const { tipoviFirme } = useFetchPretragaData();
 
   const table = useMaterialReactTable({
-    columns: useMemo<MRT_ColumnDef<FirmaType>[]>(() => firmaColumns, []),
-    data: res?.firmas ?? [],
+    columns: useMemo<MRT_ColumnDef<FirmaType>[]>(
+      () =>
+        firmaColumns(
+          tipoviFirme && new Map(tipoviFirme.map((t) => [t._id, t.tip_firme])),
+        ),
+      [tipoviFirme],
+    ),
+    // biome-ignore lint/correctness/useExhaustiveDependencies: rows cache cell values, so rebuild them when tipovi firme load or change
+    data: useMemo(() => [...(res?.firmas ?? [])], [res, tipoviFirme]),
     enableColumnFilterModes: true,
     enableColumnOrdering: true,
     enableColumnPinning: true,

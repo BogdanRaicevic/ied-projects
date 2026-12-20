@@ -7,6 +7,7 @@ import {
   NEGACIJA,
   type ParametriPretrage,
   type RadnoMestoFromDBType,
+  type TipFirmeFromDBType,
   type TipSeminaraFromDB,
 } from "ied-shared";
 import { useCallback, useEffect, useMemo } from "react";
@@ -218,12 +219,13 @@ export default function PretragaParameters() {
                   name="tipoviFirme"
                   control={control}
                   render={({ field }) => (
-                    <AutocompleteMultiple
-                      data={tipoviFirme}
-                      onCheckedChange={field.onChange}
-                      placeholder="Tip Firme"
-                      id="tip-firme"
-                      checkedValues={field.value || []}
+                    <MultiSelectAutocomplete<TipFirmeFromDBType>
+                      labelKey="tip_firme"
+                      options={tipoviFirme || []}
+                      value={field.value || []}
+                      onChange={field.onChange}
+                      inputLabel="Tip Firme"
+                      inputPlaceholder=""
                     />
                   )}
                 />

@@ -36,8 +36,10 @@
   - [x] Migration `202612201200_tip_firme_to_object_id.ts`: empty or missing → new row "nema"
   - [x] BE: ids in model, search, saved pretrage, seminar firma search; unknown id or "" on
         firma writes → "nema" (`resolveTipFirmeId`); seminar report shows the name;
-        `GET /api/tip-firme` → `GET /api/tip-firme/all` with `_id`
-  - [ ] FE
+        `GET /api/tip-firme` returns `{ _id, tip_firme }`
+  - [x] FE: firma form, both search forms and the firma table use ids; table shows "—" for a
+        missing id
+  - [ ] Manual check on a migrated local DB
 - [ ] Delatnost
 - [ ] Veličina firme
 - [ ] Stanje firme
