@@ -16,3 +16,7 @@ export const getMesta = async (): Promise<MestoFromDBType[]> => {
     throw error;
   }
 };
+
+// "" or a row deleted while the form was open → no mesto.
+export const resolveMestoId = async (id?: string | null) =>
+  id && (await Mesto.exists({ _id: id })) ? id : null;

@@ -25,10 +25,12 @@ import { IzdavacRacunaSection } from "../components/Racun/components/IzdavacRacu
 import { useRacunCalculations } from "../components/Racun/hooks/useRacunCalculations";
 import { PretrageRacuna } from "../components/Racun/PretrageRacuna";
 import { useRacunStore } from "../components/Racun/store/useRacunStore";
+import { useGetMesta } from "../hooks/mesto/useMestoQueries";
 import handlePromiseError from "../utils/helpers";
 
 export default function Racuni() {
   const [firma, setFirma] = useState<FirmaType | null>(null);
+  const { data: mesta } = useGetMesta();
   const [seminar, setSeminar] = useState<SeminarZodType | null>(null);
   const [apiError, setApiError] = useState<string | null>(null); // Keep this for persistent errors if needed
   const [alertOpen, setAlertOpen] = useState(false);
@@ -133,7 +135,7 @@ export default function Racuni() {
   const firmaAdresa = firma?.adresa;
   const firmaPIB = firma?.PIB;
   const firmaMesto =
-    typeof firma?.mesto === "object" ? firma.mesto.naziv_mesto : "";
+    mesta?.find((m) => m._id === firma?.mesto)?.naziv_mesto ?? "";
   const firmaMaticniBroj = firma?.maticni_broj;
 
   const onlineCount =

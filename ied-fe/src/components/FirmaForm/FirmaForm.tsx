@@ -526,11 +526,10 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
             isOptionEqualToValue={(option, value) => option._id === value._id}
             renderInput={(params) => <TextField {...params} label="Mesto" />}
             onChange={(_event, newValue) => {
-              setValue("mesto", newValue ?? undefined);
+              setValue("mesto", newValue?._id ?? "");
             }}
             value={
-              mesta?.find((option) => option._id === watch("mesto")?._id) ??
-              null
+              mesta?.find((option) => option._id === watch("mesto")) ?? null
             }
           />
         </Grid>

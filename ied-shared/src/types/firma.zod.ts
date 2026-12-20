@@ -61,13 +61,8 @@ export const FirmaSchema = z.object({
   // New contacts are subscribed (they asked us to); the BE still derives it
   // from the email (suppression list) and ignores the client's value.
   mailing_status: z.enum(MAILING_STATUS).default(MAILING_STATUS.SUBSCRIBED),
-  mesto: z
-    .object({
-      _id: z.string(),
-      naziv_mesto: z.string(),
-      postanski_broj: z.string().optional(),
-    })
-    .optional(),
+  // "" or null = none.
+  mesto: zObjectId.or(z.literal("")).nullish(),
   last_contacted: z.array(LastContactedFromDB).optional(),
 });
 
