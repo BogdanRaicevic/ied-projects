@@ -1,3 +1,12 @@
+## [1.33.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.32.0...v1.33.0) (2026-12-20)
+
+### Features
+
+* **api:** update routes to remove '/all' suffix for mesta, radna mesta, and tip seminara ([42100ac](https://github.com/BogdanRaicevic/ied-projects/commit/42100ac70f37016ce12fbeac18baa10e80f0f9da))
+* **be:** add, rename and delete tip seminara with "nema" fallback ([dd49902](https://github.com/BogdanRaicevic/ied-projects/commit/dd4990295282cc604f183d61ab928fa618bd1b6e))
+* **fe:** Šifarnici tab to add, rename and delete tip seminara ([4e9f1b6](https://github.com/BogdanRaicevic/ied-projects/commit/4e9f1b6fc2489fc112e41c9082044a31532025e3))
+* **migrator:** move seminari without tip seminara to "nema" ([88522c6](https://github.com/BogdanRaicevic/ied-projects/commit/88522c64685366e70d332318c0e83fef8ba3e45f))
+
 ## [1.32.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.31.0...v1.32.0) (2026-12-20)
 
 ### Features
