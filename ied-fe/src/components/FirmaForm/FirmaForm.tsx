@@ -241,12 +241,28 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
       );
     }
 
+    if (item.key === "tip_firme") {
+      return (
+        <Autocomplete
+          options={tipoviFirme || []}
+          getOptionLabel={(option) => option.tip_firme}
+          disablePortal
+          isOptionEqualToValue={(option, value) => option._id === value._id}
+          renderInput={(params) => <TextField {...params} label={item.label} />}
+          onChange={(_event, newValue) => {
+            setValue("tip_firme", newValue?._id ?? "");
+          }}
+          value={
+            tipoviFirme?.find((option) => option._id === watch("tip_firme")) ??
+            null
+          }
+        />
+      );
+    }
+
     if (item.inputType === InputTypesSchema.enum.Select) {
       let optionsData: string[] = [];
       switch (item.key) {
-        case "tip_firme":
-          optionsData = tipoviFirme;
-          break;
         case "velicina_firme":
           optionsData = velicineFirme;
           break;

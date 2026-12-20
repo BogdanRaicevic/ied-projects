@@ -2,7 +2,11 @@ import { UnfoldLess } from "@mui/icons-material";
 import { Box, Button, FormControl, Grid, TextField } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
 import { addMonths } from "date-fns";
-import type { FirmaSeminarSearchParams, TipSeminaraFromDB } from "ied-shared";
+import type {
+  FirmaSeminarSearchParams,
+  TipFirmeFromDBType,
+  TipSeminaraFromDB,
+} from "ied-shared";
 import { Controller, useForm } from "react-hook-form";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
@@ -56,12 +60,13 @@ export default function ParametriPretrageFirmaSeminar({
               name="tipFirme"
               control={control}
               render={({ field }) => (
-                <AutocompleteMultiple
-                  placeholder="Tip Firme"
-                  data={tipoviFirme}
-                  checkedValues={field.value}
-                  onCheckedChange={field.onChange}
-                  id={"tip-firme"}
+                <MultiSelectAutocomplete<TipFirmeFromDBType>
+                  labelKey="tip_firme"
+                  options={tipoviFirme || []}
+                  value={field.value}
+                  onChange={field.onChange}
+                  inputLabel="Tip Firme"
+                  inputPlaceholder=""
                 />
               )}
             />
