@@ -4,9 +4,7 @@ import axiosInstanceWithAuth from "./interceptors/auth";
 export const fetchAllTipoviSeminara = async (): Promise<
   TipSeminaraFromDB[]
 > => {
-  const response = await axiosInstanceWithAuth.get(
-    `/api/tip-seminara/all-tip-seminara`,
-  );
+  const response = await axiosInstanceWithAuth.get(`/api/tip-seminara`);
   return response.data;
 };
 

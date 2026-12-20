@@ -17,7 +17,7 @@ const ERRORS = {
   invalid_zamena: [400, "Zamena mora biti drugi postojeći tip seminara"],
 } as const;
 
-router.get("/all-tip-seminara", async (_req, res) => {
+router.get("/", async (_req, res) => {
   const result = await getAllTipSeminara();
   res.json(result || []);
 });
