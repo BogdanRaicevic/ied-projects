@@ -17,7 +17,7 @@ const ERRORS = {
   invalid_zamena: [400, "Zamena mora biti drugo postojeće radno mesto"],
 } as const;
 
-router.get("/all", async (_req, res) => {
+router.get("/", async (_req, res) => {
   const result = await getAllRadnaMesta();
   res.json(result || []);
 });

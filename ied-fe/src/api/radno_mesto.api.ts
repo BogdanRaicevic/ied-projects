@@ -2,7 +2,7 @@ import type { RadnoMestoFromDBType, RadnoMestoType } from "ied-shared";
 import axiosInstanceWithAuth from "./interceptors/auth";
 
 export const fetchAllRadnaMesta = async (): Promise<RadnoMestoFromDBType[]> => {
-  const response = await axiosInstanceWithAuth.get(`/api/radna-mesta/all`);
+  const response = await axiosInstanceWithAuth.get(`/api/radna-mesta`);
   return response.data;
 };
 
