@@ -39,8 +39,9 @@ the zamena or the fallback.
   onto shared code.
 - One PR per entity, each branched from `main` after the previous one merges.
 - Tip seminara is stored by ObjectId (`seminar.tipSeminara`,
-  `pretrage.tipoviSeminara`): rename touches only the lookup; delete still
-  needs zamena or remove, or seminari point at a missing id.
+  `pretrage.tipoviSeminara`): rename touches only the lookup. It gets a "nema"
+  row like tip firme: seminari without a tip (missing, null, blank, deleted id)
+  migrate to it, "remove" and unknown ids on seminar writes store it.
 - Mesto is on hold: ObjectId + hierarchy, needs its own plan.
 
 ## Open questions
@@ -84,21 +85,19 @@ the radno mesto files; radno mesto stays untouched.
 `firma.stanje_firme`, `pretrage.stanjaFirme`. Service has no sort today; add
 it. Firma schema caps it at 50 characters: use `max(50)` in its schema.
 
-### PR: tip seminara
+### PR: tip seminara (on `feat/sifarnici-tip-seminara`)
 
-`seminar.tipSeminara` (optional), `pretrage.tipoviSeminara`, both ObjectId.
-BE CRUD exists (`/create`, `/update/:id`, `/delete/:id`), unique index exists.
+`seminar.tipSeminara`, `pretrage.tipoviSeminara`, both ObjectId already.
+Copies the tip firme files; tip firme stays untouched.
 
-- [ ] BE: delete today just removes the row and leaves seminari pointing at a
-      missing id. Add zamena: move seminari and pretrage to the new id. Remove:
-      unset `tipSeminara` on seminari, pull the id from pretrage (no fallback row
-      needed, the field is optional). Tests for both.
-- [ ] BE: rename stays as is (no cascade, records hold the id); duplicate → 409
-      instead of a Mongo error 500
-- [ ] BE: move routes to the shared shape (`POST /`, `PUT /:id`,
-      `DELETE /:id?zamenaId=`), keep `/all-tip-seminara` for current callers
-- [ ] FE: tab uses the shared table and dialogs; rename warning not needed,
-      delete dialog the same
+- [x] Migration `202612201300_tip_seminara_nema.ts`: "nema" row; missing, null,
+      blank or deleted id on seminari → "nema"
+- [ ] BE: `POST /`, `PUT /:id`, `DELETE /:id?zamenaId=` (omitted = "nema"),
+      keep `/all-tip-seminara`; duplicate (any case) → 409, "nema" protected;
+      unknown id or empty on seminar writes → "nema" (`resolveTipSeminaraId`)
+- [ ] FE: tip seminara tab: table, add/rename dialog, delete dialog; rename and
+      delete refresh tipovi seminara, seminari and pretrage
+- [ ] Manual check: add, rename, delete with zamena and with "nema"
 
 ### Later
 
