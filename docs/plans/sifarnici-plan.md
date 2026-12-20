@@ -92,7 +92,7 @@ Copies the tip firme files; tip firme stays untouched.
 
 - [x] Migration `202612201300_tip_seminara_nema.ts`: "nema" row; missing, null,
       blank or deleted id on seminari → "nema"
-- [ ] BE: `POST /`, `PUT /:id`, `DELETE /:id?zamenaId=` (omitted = "nema"),
+- [x] BE: `POST /`, `PUT /:id`, `DELETE /:id?zamenaId=` (omitted = "nema"),
       keep `/all-tip-seminara`; duplicate (any case) → 409, "nema" protected;
       unknown id or empty on seminar writes → "nema" (`resolveTipSeminaraId`)
 - [ ] FE: tip seminara tab: table, add/rename dialog, delete dialog; rename and

@@ -14,11 +14,12 @@ import {
 } from "./../models/seminar.model";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
 import { escapeRegex, toDateRangeFilter } from "../utils/utils";
+import { resolveTipSeminaraId } from "./tip_seminara.service";
 
 export const createSeminar = async (
   seminarData: SeminarZodType,
 ): Promise<SeminarType> => {
-  const dataToSave = prepareSeminarData(seminarData);
+  const dataToSave = await prepareSeminarData(seminarData);
   const seminar = new Seminar(dataToSave);
   return (await seminar.save()).toObject();
 };
@@ -27,11 +28,7 @@ export const updateSeminar = async (
   id: string,
   seminarData: SeminarZodType,
 ): Promise<SeminarType> => {
-  const dataToUpdate = prepareSeminarData(seminarData);
-
-  if (seminarData.tipSeminara === "" || seminarData.tipSeminara === undefined) {
-    dataToUpdate.tipSeminara = null;
-  }
+  const dataToUpdate = await prepareSeminarData(seminarData);
 
   const updatedSeminar = await Seminar.findByIdAndUpdate(id, dataToUpdate, {
     returnDocument: "after",
@@ -286,7 +283,7 @@ const transformPrijavaToDb = (prijava: PrijavaZodType): PrijavaType => {
   } as PrijavaType;
 };
 
-const prepareSeminarData = (seminarData: SeminarZodType) => {
+const prepareSeminarData = async (seminarData: SeminarZodType) => {
   const { tipSeminara, ...rest } = seminarData;
 
   const transformedPrijave = (seminarData.prijave || []).map((prijava) =>
@@ -296,11 +293,8 @@ const prepareSeminarData = (seminarData: SeminarZodType) => {
   const data: any = {
     ...rest,
     prijave: transformedPrijave,
+    tipSeminara: await resolveTipSeminaraId(tipSeminara),
   };
-
-  if (tipSeminara) {
-    data.tipSeminara = Types.ObjectId.createFromHexString(tipSeminara);
-  }
 
   return data;
 };

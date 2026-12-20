@@ -6,6 +6,7 @@ export * from "./constants/mesto";
 export * from "./constants/racuni";
 export * from "./constants/radnoMesto";
 export * from "./constants/tipFirme";
+export * from "./constants/tipSeminara";
 export * from "./types/audit_log.zod";
 export * from "./types/date.zod";
 export * from "./types/diff";
