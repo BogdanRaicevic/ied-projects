@@ -40,7 +40,11 @@
   - [x] FE: firma form, both search forms and the firma table use ids; table shows "—" for a
         missing id
   - [ ] Manual check on a migrated local DB
-- [ ] Delatnost
+- [ ] Delatnost on `feat/delatnost-object-id`
+  - [x] Migration `202612201400_delatnost_to_object_id.ts` (tip firme copy): empty or missing → "nema"
+  - [ ] BE: ids in model, search, saved pretrage, seminar firma search; unknown id or "" on
+        firma writes → "nema"; seminar report shows the name
+  - [ ] FE: firma form, both search forms, firma table use ids
 - [ ] Veličina firme
 - [ ] Stanje firme
 

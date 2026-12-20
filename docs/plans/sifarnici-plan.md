@@ -69,11 +69,17 @@ the radno mesto files; radno mesto stays untouched.
       firme and pretrage, rename touches only the row, "nema" is protected
 - [x] FE: tip firme tab: table, add/rename dialog, delete dialog; delete refreshes
       tipovi firmi, firme, pretrage and seminari (the firma report shows the name)
+- [x] Manual check: add, rename, delete with zamena and with "nema"
+
+### PR: delatnost (on `feat/delatnost-object-id`)
+
+`firma.delatnost`, `pretrage.delatnosti`: names today, ids after the migration
+([lookups-object-id-plan.md](lookups-object-id-plan.md)). Then copy the tip firme
+Šifarnici files; tip firme stays untouched.
+
+- [ ] BE: create, rename, delete with zamena or "nema" on `/api/delatnost`
+- [ ] FE: delatnosti tab: table, add/rename dialog, delete dialog
 - [ ] Manual check: add, rename, delete with zamena and with "nema"
-
-### PR: delatnost
-
-`firma.delatnost`, `pretrage.delatnosti`. Schema, factory config, one test, tab.
 
 ### PR: veličina firme
 
@@ -98,7 +104,7 @@ Copies the tip firme files; tip firme stays untouched.
 - [x] FE: tip seminara tab: table, add/rename dialog, delete dialog; rename
       refreshes tipovi seminara (screens map id → name from it), delete also
       seminari, firme and pretrage
-- [ ] Manual check: add, rename, delete with zamena and with "nema"
+- [x] Manual check: add, rename, delete with zamena and with "nema"
 
 ### Later
 
