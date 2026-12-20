@@ -50,6 +50,11 @@
   - [x] Migration `202612201500_mesta_merge_duplicates.ts`: case duplicates merge, blank rows deleted
   - [x] Reads by id only: no populate in `firma.service`; `FirmaSchema.mesto` is an id, "" or null;
         "" or unknown id on writes → null (`resolveMestoId`); invoice prefills look the name up
+- [ ] Mesto Šifarnici on `feat/mesta-sifarnik` (decided: no "nema" row; name unique under the
+      same parent; parent ranks above child; delete with children → 409; "Grad, Selo" names
+      stay; regions and Srbija are added by hand)
+  - [x] BE: POST, PUT, DELETE `/api/mesto` (`?zamenaId=`; without it firme lose the mesto)
+  - [ ] FE: tree table, dialog with parent picker, delete dialog
 - [ ] Veličina firme
 - [ ] Stanje firme
 
