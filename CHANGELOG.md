@@ -1,3 +1,13 @@
+## [1.34.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.33.0...v1.34.0) (2026-12-20)
+
+### Features
+
+* **be:** add, rename and delete delatnost ([f7cc8e0](https://github.com/BogdanRaicevic/ied-projects/commit/f7cc8e05baed5905a81ff83f9e859b78e186c170))
+* **be:** store and query delatnost by ObjectId ([e598486](https://github.com/BogdanRaicevic/ied-projects/commit/e598486abbc10f26e258467dceb2679182d5ca0d))
+* **fe:** select and show delatnost by id ([2ffedf5](https://github.com/BogdanRaicevic/ied-projects/commit/2ffedf5d51de30902e8cf619ae51ac2997e673a0))
+* **fe:** Šifarnici tab to add, rename and delete delatnost ([f53aae6](https://github.com/BogdanRaicevic/ied-projects/commit/f53aae672525c380d7ba8142d6c9fa9175e2bb2b))
+* **migrator:** store delatnost as ObjectId in firme and pretrage ([7d8ffa0](https://github.com/BogdanRaicevic/ied-projects/commit/7d8ffa0d8061226518a4a30e57cc47218c6a2856))
+
 ## [1.33.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.32.0...v1.33.0) (2026-12-20)
 
 ### Features
