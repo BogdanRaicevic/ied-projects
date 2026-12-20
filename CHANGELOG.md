@@ -1,3 +1,18 @@
+## [1.32.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.31.0...v1.32.0) (2026-12-20)
+
+### Features
+
+* **be:** add, rename and delete tip firme ([e794ce1](https://github.com/BogdanRaicevic/ied-projects/commit/e794ce107f5ab30c1f1d74aa2de2b19d45dcb37e))
+* **be:** store and query tip firme by ObjectId ([50e0a10](https://github.com/BogdanRaicevic/ied-projects/commit/50e0a1025f8ac923229273880610960c66ed3fac))
+* **fe:** select and show tip firme by id ([e2671de](https://github.com/BogdanRaicevic/ied-projects/commit/e2671de1ddfe6f60044e87ec53ffc68c6683b2ad))
+* **fe:** Šifarnici tab to add, rename and delete tip firme ([5247985](https://github.com/BogdanRaicevic/ied-projects/commit/52479859f9cbb32a8108ab981a4204bc8957bf6e))
+* **migrator:** store tip firme as ObjectId in firme and pretrage ([ea556f8](https://github.com/BogdanRaicevic/ied-projects/commit/ea556f8c9e697e0a7d83bb135284aad0fbaa597b))
+* update pnpm workspace configuration and add .gitignore for skills ([61aa59e](https://github.com/BogdanRaicevic/ied-projects/commit/61aa59eff49427387c001a5bf277016ee8579f5d))
+
+### Bug Fixes
+
+* **be:** improve zamena validation to reject itself as zamena when id is upper case ([d312aee](https://github.com/BogdanRaicevic/ied-projects/commit/d312aee41ffb251e8012a041c42190ee247478fc))
+
 ## [1.31.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.30.0...v1.31.0) (2026-12-20)
 
 ### Features
