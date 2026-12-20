@@ -95,8 +95,9 @@ Copies the tip firme files; tip firme stays untouched.
 - [x] BE: `POST /`, `PUT /:id`, `DELETE /:id?zamenaId=` (omitted = "nema"),
       keep `/all-tip-seminara`; duplicate (any case) → 409, "nema" protected;
       unknown id or empty on seminar writes → "nema" (`resolveTipSeminaraId`)
-- [ ] FE: tip seminara tab: table, add/rename dialog, delete dialog; rename and
-      delete refresh tipovi seminara, seminari and pretrage
+- [x] FE: tip seminara tab: table, add/rename dialog, delete dialog; rename
+      refreshes tipovi seminara (screens map id → name from it), delete also
+      seminari, firme and pretrage
 - [ ] Manual check: add, rename, delete with zamena and with "nema"
 
 ### Later
