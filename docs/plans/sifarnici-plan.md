@@ -35,8 +35,8 @@ the zamena or the fallback.
   idempotency make a failed run safe to repeat.
 - BE shape per entity: `POST /`, `PUT /:id`,
   `DELETE /:id?zamenaId=` (omitted = fallback; unknown keys → 400). Existing GETs stay.
-- Build radno mesto fully first; extract shared table and dialogs when the 2nd
-  entity lands.
+- Each entity copies the radno mesto files; finished entities are not refactored
+  onto shared code.
 - One PR per entity, each branched from `main` after the previous one merges.
 - Tip seminara is stored by ObjectId (`seminar.tipSeminara`,
   `pretrage.tipoviSeminara`): rename touches only the lookup; delete still
@@ -57,22 +57,16 @@ the zamena or the fallback.
 
 - [ ] Remove the Mesta tab (on hold)
 
-### PR: shared pieces + tip firme
+### PR: tip firme (on `feat/tip-firme-object-id`)
 
-Used on `firma.tip_firme` and `pretrage.tipoviFirme`. Tip firme moves to `_id`
-first (lookups-object-id-plan.md), so the factories work on ids.
+Used on `firma.tip_firme` and `pretrage.tipoviFirme`, both `_id` now. Copies
+the radno mesto files; radno mesto stays untouched.
 
-- [ ] ied-shared: `TipFirmeSchema` like `RadnoMestoSchema`; one shared delete
-      query schema: radno mesto's strict `{ zamenaId?: string }`
-- [ ] BE: one lookup service factory: model, field name, fallback, and how to
-      replace a value in firme and pretrage. Radno mesto moves onto it, its tests
-      stay green unchanged.
-- [ ] BE: one router factory with the same POST / PUT / DELETE and error map;
-      plus `GET /all` with `_id`
-- [ ] BE tests for tip firme: swap and remove reach firma and pretrage
-- [ ] FE: `LookupTable`, `LookupDialog`, `LookupDeleteDialog` taking a config
-      (label, api path, field, fallback, query keys); radno mesto moves onto them
-- [ ] FE: tip firme tab uses them
+- [x] ied-shared: `TipFirmeSchema`, strict `DeleteTipFirmeQuerySchema` (`zamenaId` is `zObjectId`)
+- [x] BE: create, rename, delete with zamena or "nema" on `/api/tip-firme`
+      (`POST /`, `PUT /:id`, `DELETE /:id?zamenaId=`); tests: swap and remove reach
+      firme and pretrage, rename touches only the row, "nema" is protected
+- [ ] FE: tip firme tab: table, add/rename dialog, delete dialog
 
 ### PR: delatnost
 

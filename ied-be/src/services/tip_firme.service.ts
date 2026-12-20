@@ -1,5 +1,11 @@
-import { TIP_FIRME_FALLBACK, type TipFirmeFromDBType } from "ied-shared";
+import {
+  TIP_FIRME_FALLBACK,
+  type TipFirmeFromDBType,
+  type TipFirmeType,
+} from "ied-shared";
 import type { Types } from "mongoose";
+import { Firma } from "../models/firma.model";
+import { Pretrage } from "../models/pretrage.model";
 import { TipFirme } from "../models/tip_firme.model";
 
 export const getAllTipoviFirme = async (): Promise<TipFirmeFromDBType[]> => {
@@ -13,6 +19,34 @@ export const getAllTipoviFirme = async (): Promise<TipFirmeFromDBType[]> => {
     console.error("Error finding tip_firme", error);
     throw error;
   }
+};
+
+const CASE_INSENSITIVE = { locale: "en", strength: 2 };
+
+const toDTO = (doc: { _id: Types.ObjectId; tip_firme: string }) => ({
+  _id: doc._id.toString(),
+  tip_firme: doc.tip_firme,
+});
+
+const isTaken = async (tip_firme: string, exceptId?: string) =>
+  Boolean(
+    await TipFirme.exists({
+      tip_firme,
+      ...(exceptId && { _id: { $ne: exceptId } }),
+    }).collation(CASE_INSENSITIVE),
+  );
+
+// Records first, lookup last: a run that fails halfway is safe to repeat.
+const replaceEverywhere = async (from: Types.ObjectId, to: Types.ObjectId) => {
+  await Firma.updateMany({ tip_firme: from }, { $set: { tip_firme: to } });
+  await Pretrage.updateMany(
+    { tipoviFirme: from },
+    { $addToSet: { tipoviFirme: to } },
+  );
+  await Pretrage.updateMany(
+    { tipoviFirme: from },
+    { $pull: { tipoviFirme: from } },
+  );
 };
 
 export const getFallbackTipFirmeId = async (): Promise<Types.ObjectId> =>
@@ -29,3 +63,47 @@ export const resolveTipFirmeId = async (id?: string): Promise<string> =>
   id && (await TipFirme.exists({ _id: id }))
     ? id
     : (await getFallbackTipFirmeId()).toString();
+
+export const createTipFirme = async (
+  data: TipFirmeType,
+): Promise<TipFirmeFromDBType | "duplicate"> => {
+  if (await isTaken(data.tip_firme)) return "duplicate";
+  return toDTO(await TipFirme.create(data));
+};
+
+export const renameTipFirme = async (
+  id: string,
+  data: TipFirmeType,
+): Promise<TipFirmeFromDBType | "not_found" | "protected" | "duplicate"> => {
+  const doc = await TipFirme.findById(id);
+  if (!doc) return "not_found";
+  if (doc.tip_firme === TIP_FIRME_FALLBACK) return "protected";
+  if (await isTaken(data.tip_firme, id)) return "duplicate";
+
+  doc.tip_firme = data.tip_firme;
+  return toDTO(await doc.save());
+};
+
+// No zamena: firme and saved pretrage fall back to TIP_FIRME_FALLBACK.
+export const deleteTipFirme = async (
+  id: string,
+  zamenaId?: string,
+): Promise<"deleted" | "not_found" | "protected" | "invalid_zamena"> => {
+  const doc = await TipFirme.findById(id).lean();
+  if (!doc) return "not_found";
+  if (doc.tip_firme === TIP_FIRME_FALLBACK) return "protected";
+
+  let zamena: Types.ObjectId;
+  if (zamenaId) {
+    const zamenaDoc =
+      zamenaId === id ? null : await TipFirme.findById(zamenaId).lean();
+    if (!zamenaDoc) return "invalid_zamena";
+    zamena = zamenaDoc._id;
+  } else {
+    zamena = await getFallbackTipFirmeId();
+  }
+
+  await replaceEverywhere(doc._id, zamena);
+  await TipFirme.deleteOne({ _id: id });
+  return "deleted";
+};
