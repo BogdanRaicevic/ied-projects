@@ -1,4 +1,5 @@
 export * from "./calculations/racuniV2";
+export * from "./constants/delatnost";
 export * from "./constants/email";
 export * from "./constants/firma";
 export * from "./constants/mailingStatus";
@@ -9,6 +10,7 @@ export * from "./constants/tipFirme";
 export * from "./constants/tipSeminara";
 export * from "./types/audit_log.zod";
 export * from "./types/date.zod";
+export * from "./types/delatnost.zod";
 export * from "./types/diff";
 export * from "./types/firma.zod";
 export * from "./types/izdavac.zod";

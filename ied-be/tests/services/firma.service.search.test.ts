@@ -32,6 +32,9 @@ const developerId = staticTestData.radnaMesta.find(
   (r) => r.radno_mesto === "Developer",
 )!._id;
 
+const delatnostId = (name: string) =>
+  staticTestData.delatnosti.find((d) => d.delatnost === name)!._id;
+
 const tipFirmeId = (name: string) =>
   staticTestData.tipoviFirme.find((t) => t.tip_firme === name)!._id;
 
@@ -65,7 +68,9 @@ describe("firma.service search", () => {
     });
 
     it("should filter by DELATNOSTI", async () => {
-      const queryParameters: ParametriPretrage = { delatnosti: ["IT"] };
+      const queryParameters: ParametriPretrage = {
+        delatnosti: [delatnostId("IT")],
+      };
       const result = await firmaService.search(queryParameters);
 
       expect(result.totalDocuments).toBeGreaterThan(0);
@@ -195,7 +200,7 @@ describe("firma.service search", () => {
     it("should combine multiple filters", async () => {
       const queryParameters: ParametriPretrage = {
         mesta: [beogradMestoId],
-        delatnosti: ["IT"],
+        delatnosti: [delatnostId("IT")],
         tipoviFirme: [tipFirmeId("JP")],
       };
 

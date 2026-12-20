@@ -74,7 +74,7 @@ export const FirmaSeminarSearchParamsSchema = z.object({
   nazivFirme: z.string().default(""),
   nazivSeminara: z.string().default(""),
   tipFirme: z.array(zObjectId).default([]),
-  delatnost: z.array(z.string()).default([]),
+  delatnost: z.array(zObjectId).default([]),
   radnaMesta: z.array(zObjectId).default([]),
   velicineFirme: z.array(z.string()).default([]),
   predavac: z.string().default(""),

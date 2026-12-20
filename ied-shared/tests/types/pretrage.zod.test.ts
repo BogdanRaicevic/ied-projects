@@ -10,7 +10,7 @@ describe("ParametriPretrageSchema", () => {
     ).toBe(true);
   });
 
-  it.each(["mesta", "tipoviFirme", "tipoviSeminara", "seminari"])(
+  it.each(["mesta", "delatnosti", "tipoviFirme", "tipoviSeminara", "seminari"])(
     "rejects a %s value that is not an id",
     (field) => {
       expect(

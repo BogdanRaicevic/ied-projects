@@ -13,8 +13,13 @@ describe("delatnost.service", () => {
     it("should return all delatnosti sorted by delatnost", async () => {
       const result = await getAllDelatnosti();
 
-      expect(result.length).toBe(TEST_DATA_CONFIG.DELATNOSTI.length);
-      expect(result).toEqual(TEST_DATA_CONFIG.DELATNOSTI.toSorted());
+      expect(result.map((d) => d.delatnost)).toEqual(
+        TEST_DATA_CONFIG.DELATNOSTI.toSorted(),
+      );
+      expect(result[0]).toEqual({
+        _id: expect.any(String),
+        delatnost: expect.any(String),
+      });
     });
   });
 });

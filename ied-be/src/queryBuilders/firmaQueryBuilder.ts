@@ -54,10 +54,11 @@ export const createFirmaQuery = async (
   }
 
   if (Array.isArray(params?.delatnosti) && params.delatnosti.length > 0) {
+    const delatnostiIds = toObjectIds(params.delatnosti);
     if (negateDelatnost) {
-      query.delatnost = { $nin: params.delatnosti };
+      query.delatnost = { $nin: delatnostiIds };
     } else {
-      query.delatnost = { $in: params.delatnosti };
+      query.delatnost = { $in: delatnostiIds };
     }
   }
 

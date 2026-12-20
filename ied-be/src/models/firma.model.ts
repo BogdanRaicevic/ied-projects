@@ -16,7 +16,7 @@ type FirmaType = {
   e_mail: string;
   faks: string;
   tip_firme: Types.ObjectId;
-  delatnost: string;
+  delatnost: Types.ObjectId;
   ucesce_na_seminarima: number;
   komentar: string;
   provereno: number;
@@ -44,7 +44,7 @@ const firmaSchema = new Schema<FirmaType>(
     velicina_firme: String,
     faks: String,
     tip_firme: { type: Schema.Types.ObjectId, ref: "TipFirme" },
-    delatnost: String,
+    delatnost: { type: Schema.Types.ObjectId, ref: "Delatnost" },
     ucesce_na_seminarima: Number,
     komentar: String,
     provereno: Number,
