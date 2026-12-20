@@ -17,7 +17,7 @@ import {
   toObjectIds,
 } from "../queryBuilders/firmaQueryBuilder";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
-import { getFallbackRadnoMestoId } from "./radno_mesto.service";
+import { resolveRadnoMestoId } from "./radno_mesto.service";
 import { getZaposleniIdsFromSeminars } from "./seminar.service";
 
 const statusForEmail = async (email?: string): Promise<MailingStatus> =>
@@ -61,7 +61,7 @@ export const create = async (
   firmaData.mailing_status = await statusForEmail(firmaData.e_mail);
   for (const z of firmaData.zaposleni ?? []) {
     z.mailing_status = await statusForEmail(z.e_mail);
-    z.radno_mesto ||= (await getFallbackRadnoMestoId()).toString();
+    z.radno_mesto = await resolveRadnoMestoId(z.radno_mesto);
   }
 
   const firma = new Firma(firmaData);
@@ -240,7 +240,9 @@ export const createZaposleni = async (
   zaposleniData: ZaposleniType,
 ) => {
   try {
-    zaposleniData.radno_mesto ||= (await getFallbackRadnoMestoId()).toString();
+    zaposleniData.radno_mesto = await resolveRadnoMestoId(
+      zaposleniData.radno_mesto,
+    );
 
     zaposleniData.mailing_status = await statusForEmail(zaposleniData.e_mail);
 
@@ -263,8 +265,11 @@ export const updateZaposleni = async (
   zaposleniData: Partial<ZaposleniType> & { firmaKomentar?: string },
 ) => {
   try {
-    if (zaposleniData.radno_mesto === "") {
-      zaposleniData.radno_mesto = (await getFallbackRadnoMestoId()).toString();
+    // Partial update: komentar-only dialogs send no radno_mesto.
+    if (zaposleniData.radno_mesto !== undefined) {
+      zaposleniData.radno_mesto = await resolveRadnoMestoId(
+        zaposleniData.radno_mesto,
+      );
     }
 
     const { firmaKomentar, ...zaposleniUpdateData } = zaposleniData;

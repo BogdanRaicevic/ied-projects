@@ -33,6 +33,10 @@ describe("firma.service", () => {
       naziv_mesto: "Beograd",
       postanski_broj: "11000",
     });
+    await RadnoMesto.insertMany([
+      { _id: developerId, radno_mesto: "Developer" },
+      { _id: direktorId, radno_mesto: "Direktor" },
+    ]);
   });
 
   describe("create", () => {

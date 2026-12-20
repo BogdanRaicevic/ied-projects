@@ -62,6 +62,12 @@ export const getFallbackRadnoMestoId = async (): Promise<Types.ObjectId> =>
     )
   )._id;
 
+// A form opened before its radno mesto was deleted can still send the old id.
+export const resolveRadnoMestoId = async (id?: string): Promise<string> =>
+  id && (await RadnoMesto.exists({ _id: id }))
+    ? id
+    : (await getFallbackRadnoMestoId()).toString();
+
 export const createRadnoMesto = async (
   data: RadnoMestoType,
 ): Promise<RadnoMestoFromDBType | "duplicate"> => {
