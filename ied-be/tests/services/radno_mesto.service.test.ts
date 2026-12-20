@@ -1,8 +1,12 @@
-import { RADNO_MESTO_FALLBACK } from "ied-shared";
+import { MAILING_STATUS, RADNO_MESTO_FALLBACK } from "ied-shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Firma } from "../../src/models/firma.model";
 import { Pretrage } from "../../src/models/pretrage.model";
 import { RadnoMesto } from "../../src/models/radno_mesto.model";
+import {
+  createZaposleni,
+  updateZaposleni,
+} from "../../src/services/firma.service";
 import {
   createRadnoMesto,
   deleteRadnoMesto,
@@ -133,6 +137,30 @@ describe("radna_mesta.service", () => {
       expect(await renameRadnoMesto(id, { radno_mesto: "Nešto" })).toBe(
         "protected",
       );
+    });
+  });
+
+  describe("zaposleni writes after a delete", () => {
+    it("store the fallback instead of a deleted radno mesto id", async () => {
+      const { ids, firma } = await seed(["Stale A", "Stale B"]);
+      await deleteRadnoMesto(ids[0]!, ids[1]);
+      const firmaId = firma._id.toString();
+      const zaposleniId = firma.zaposleni[1]!._id!.toString();
+
+      await updateZaposleni(firmaId, zaposleniId, { radno_mesto: ids[0] });
+      await createZaposleni(firmaId, {
+        ime: "Novi",
+        radno_mesto: ids[0],
+        mailing_status: MAILING_STATUS.SUBSCRIBED,
+      });
+
+      const fallback = await fallbackId();
+      expect(await zaposleniOf(firma._id)).toEqual([
+        ids[1],
+        fallback,
+        ids[1],
+        fallback,
+      ]);
     });
   });
 });
