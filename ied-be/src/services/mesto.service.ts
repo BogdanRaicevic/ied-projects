@@ -46,7 +46,8 @@ const isTaken = async (data: MestoType, exceptId?: string) =>
   );
 
 // The parent must rank above the row. Ranks strictly fall down the tree, so
-// this also rules out the row itself and its descendants (no cycles).
+// this rules out its descendants; updateMesto rules out the row itself, whose
+// stored tip may still rank above the new one.
 const parentFits = async (data: MestoType) =>
   !data.parent ||
   Boolean(
@@ -73,6 +74,7 @@ export const updateMesto = async (
 > => {
   const doc = await Mesto.findById(id);
   if (!doc) return "not_found";
+  if (data.parent && doc._id.equals(data.parent)) return "invalid_parent";
   if (!(await parentFits(data))) return "invalid_parent";
   const childAtOrAbove = await Mesto.exists({
     parent: doc._id,

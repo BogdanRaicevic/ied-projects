@@ -151,6 +151,19 @@ describe("mesta.service", () => {
       ).toBe("invalid_parent");
     });
 
+    it("rejects itself as parent while lowering its own tip", async () => {
+      const grad = await Mesto.create({ naziv_mesto: "Lone", tip: "grad" });
+      const id = grad._id.toString();
+
+      expect(
+        await updateMesto(id, {
+          naziv_mesto: "Lone",
+          tip: "mesto",
+          parent: id.toUpperCase(),
+        }),
+      ).toBe("invalid_parent");
+    });
+
     it("rejects a tip that would not rank above its children", async () => {
       const { grad } = await seed("Demote");
 

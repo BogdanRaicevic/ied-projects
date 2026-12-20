@@ -2,8 +2,8 @@ import type { Connection, Types } from "mongoose";
 
 // Rows with the same parent and the same name (trimmed, case-insensitive)
 // merge into the oldest: children, firmas.mesto and pretrage.mesta move to it,
-// it keeps the highest tip and a poštanski broj. Blank rows are deleted and
-// their references cleared. Re-run safe: a second run finds nothing to merge.
+// it keeps the highest tip and a poštanski broj. Names are trimmed. Blank rows
+// are deleted and their references cleared. Re-run safe: a second run finds nothing to merge.
 const TIP_RANK = ["drzava", "region", "grad", "mesto"];
 
 export const up = async (db: Connection) => {
@@ -46,6 +46,11 @@ export const up = async (db: Connection) => {
       );
       console.log(`[MIGRATION] Deleted ${blank.length} blank mesta.`);
     }
+
+    // The app compares names as stored, so " Beograd " would not match "Beograd".
+    await mesta.updateMany({ naziv_mesto: { $regex: /^\s|\s$/ } }, [
+      { $set: { naziv_mesto: { $trim: { input: "$naziv_mesto" } } } },
+    ]);
 
     // Merging two parents can make their children duplicates: repeat until stable.
     for (;;) {
