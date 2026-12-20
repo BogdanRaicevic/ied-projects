@@ -130,6 +130,16 @@ describe("tip_firme.service", () => {
       expect(await tipoviOf(firmaIds)).toEqual([ids[0], ids[0]]);
     });
 
+    it("rejects itself as zamena when the id comes in upper case", async () => {
+      const { ids, firmaIds, pretraga } = await seed(["Upper A"]);
+
+      expect(await deleteTipFirme(ids[0]!, ids[0]!.toUpperCase())).toBe(
+        "invalid_zamena",
+      );
+      expect(await tipoviOf(firmaIds)).toEqual([ids[0], ids[0]]);
+      expect(await tipoviFirmeOf(pretraga._id)).toEqual(ids);
+    });
+
     it("protects the fallback from delete and rename", async () => {
       const fallback = await TipFirme.findOneAndUpdate(
         { tip_firme: TIP_FIRME_FALLBACK },
