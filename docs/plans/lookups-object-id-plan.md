@@ -46,6 +46,10 @@
         firma writes → "nema"; seminar report shows the name; `GET /api/delatnost`
         returns `{ _id, delatnost }`
   - [x] FE: firma form and both search forms use ids (the firma table has no delatnost column)
+- [ ] Mesto on `fix/mesta-cleanup`
+  - [x] Migration `202612201500_mesta_merge_duplicates.ts`: case duplicates merge, blank rows deleted
+  - [x] Reads by id only: no populate in `firma.service`; `FirmaSchema.mesto` is an id, "" or null;
+        "" or unknown id on writes → null (`resolveMestoId`); invoice prefills look the name up
 - [ ] Veličina firme
 - [ ] Stanje firme
 

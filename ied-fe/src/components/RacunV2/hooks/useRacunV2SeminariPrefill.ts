@@ -2,6 +2,7 @@ import type { PrijavaZodType } from "ied-shared";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { fetchSingleFirma } from "../../../api/firma.api";
+import { fetchAllMesta } from "../../../api/mesto.api";
 import { fetchSeminarById } from "../../../api/seminari.api";
 import {
   buildPrefillFromSeminari,
@@ -93,9 +94,10 @@ export function useRacunV2SeminariPrefill(): SeminariPrefillResult {
 
     (async () => {
       try {
-        const [firma, seminar] = await Promise.all([
+        const [firma, seminar, mesta] = await Promise.all([
           fetchSingleFirma(firmaId),
           fetchSeminarById(seminarId),
+          fetchAllMesta(),
         ]);
         if (cancelled) return;
         setPrefill(
@@ -103,6 +105,7 @@ export function useRacunV2SeminariPrefill(): SeminariPrefillResult {
             firma,
             seminar,
             prijave: navState.prijave,
+            mesta,
           }),
         );
       } catch (error) {

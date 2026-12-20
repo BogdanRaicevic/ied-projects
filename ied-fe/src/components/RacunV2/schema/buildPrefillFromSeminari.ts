@@ -1,6 +1,7 @@
 import {
   DEFAULT_STOPA_PDV,
   type FirmaType,
+  type MestoFromDBType,
   type PrijavaZodType,
   type PrimalacFirmaV2Form,
   type SeminarZodType,
@@ -32,8 +33,8 @@ export type RacunV2SeminariPrefill = {
  * - `firma.naziv_firme` → `primalacRacuna.naziv`
  * - `firma.PIB` → `primalacRacuna.pib` (capitalization differs between models)
  * - `firma.maticni_broj` → `primalacRacuna.maticniBroj`
- * - `firma.mesto.naziv_mesto` → `primalacRacuna.mesto` (V1 stored an object,
- *   V2 stores the flat city name; matches DOCX rendering needs)
+ * - `firma.mesto` (an id) → `primalacRacuna.mesto`, the name from `mesta`
+ *   (V2 stores the flat city name; matches DOCX rendering needs)
  * - `seminar.naziv` → `stavke[0].naziv`, `seminar.datum` → `stavke[0].datum`,
  *   etc.
  * - `prijave.filter(prisustvo === "online").length` → `stavke[0].onlineKolicina`
@@ -50,10 +51,12 @@ export function buildPrefillFromSeminari({
   firma,
   seminar,
   prijave,
+  mesta,
 }: {
   firma: FirmaType;
   seminar: SeminarZodType;
   prijave: PrijavaZodType[];
+  mesta: MestoFromDBType[];
 }): RacunV2SeminariPrefill {
   const onlineKolicina = prijave.filter(
     (prijava) => prijava.prisustvo === "online",
@@ -69,7 +72,7 @@ export function buildPrefillFromSeminari({
     pib: firma.PIB ?? "",
     maticniBroj: firma.maticni_broj ?? "",
     adresa: firma.adresa ?? "",
-    mesto: firma.mesto?.naziv_mesto ?? "",
+    mesto: mesta.find((m) => m._id === firma.mesto)?.naziv_mesto ?? "",
   };
 
   const baseStavka = getEmptyUslugaStavka(DEFAULT_STOPA_PDV);

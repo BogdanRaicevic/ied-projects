@@ -19,12 +19,7 @@ describe("firma.service", () => {
     PIB: "123456789",
     telefon: "011-123-456",
     e_mail: "test@firma.rs",
-    // The shape the FE sends; Mongoose stores it as a reference to mestoId.
-    mesto: {
-      _id: mestoId.toString(),
-      naziv_mesto: "Beograd",
-      postanski_broj: "11000",
-    },
+    mesto: mestoId.toString(),
     tip_firme: dooId.toString(),
     delatnost: itId.toString(),
     velicina_firme: "mala",
@@ -56,11 +51,20 @@ describe("firma.service", () => {
       expect(result._id).toBeDefined();
     });
 
-    it("should create a firma with mesto", async () => {
-      const result = await firmaService.create(sampleFirmaData);
+    it("stores no mesto when it is empty or no longer exists", async () => {
+      const withBeograd = await firmaService.create(sampleFirmaData);
+      const empty = await firmaService.create({
+        ...sampleFirmaData,
+        mesto: "",
+      });
+      const deleted = await firmaService.create({
+        ...sampleFirmaData,
+        mesto: new mongoose.Types.ObjectId().toString(),
+      });
 
-      expect(result).toBeDefined();
-      expect(result.mesto).toBeDefined();
+      expect(withBeograd.mesto).toEqual(mestoId);
+      expect(empty.mesto).toBeNull();
+      expect(deleted.mesto).toBeNull();
     });
 
     it("should persist firma to database", async () => {
@@ -117,15 +121,11 @@ describe("firma.service", () => {
       expect(found?.naziv_firme).toBe(sampleFirmaData.naziv_firme);
     });
 
-    it("should populate mesto when finding by id", async () => {
+    it("returns the mesto id, not the populated row", async () => {
       const created = await firmaService.create(sampleFirmaData);
       const found = await firmaService.findFirmaById(created._id.toString());
 
-      expect(found).toBeDefined();
-      expect(found?.mesto).toMatchObject({
-        naziv_mesto: "Beograd",
-        postanski_broj: "11000",
-      });
+      expect(found?.mesto).toEqual(mestoId);
     });
 
     it("should return null for non-existent id", async () => {
@@ -155,6 +155,18 @@ describe("firma.service", () => {
       expect(updated?.e_mail).toBe(sampleFirmaData.e_mail);
       expect(updated?.tip_firme).toEqual(dooId);
       expect(updated?.delatnost).toEqual(itId);
+      expect(updated?.mesto).toEqual(mestoId);
+    });
+
+    it("clears mesto when it is sent empty", async () => {
+      const created = await firmaService.create(sampleFirmaData);
+
+      const updated = await firmaService.updateFirmaById(
+        created._id.toString(),
+        { mesto: "" },
+      );
+
+      expect(updated?.mesto).toBeNull();
     });
 
     it("stores the 'nema' tip firme for a tip firme that no longer exists", async () => {

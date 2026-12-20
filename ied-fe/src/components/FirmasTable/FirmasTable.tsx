@@ -7,6 +7,7 @@ import {
 } from "material-react-table";
 import { useMemo } from "react";
 import { useFirmaPretrage } from "../../hooks/firma/useFirmaQueries";
+import { useGetMesta } from "../../hooks/mesto/useMestoQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import { usePretragaStore } from "../../store/pretragaParameters.store";
@@ -24,17 +25,19 @@ export const FirmasTable = () => {
 
   const scrollbarProps = useTopScrollbar<FirmaType>();
   const { tipoviFirme } = useFetchPretragaData();
+  const { data: mesta } = useGetMesta();
 
   const table = useMaterialReactTable({
     columns: useMemo<MRT_ColumnDef<FirmaType>[]>(
       () =>
         firmaColumns(
           tipoviFirme && new Map(tipoviFirme.map((t) => [t._id, t.tip_firme])),
+          mesta && new Map(mesta.map((m) => [m._id, m.naziv_mesto])),
         ),
-      [tipoviFirme],
+      [tipoviFirme, mesta],
     ),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: rows cache cell values, so rebuild them when tipovi firme load or change
-    data: useMemo(() => [...(res?.firmas ?? [])], [res, tipoviFirme]),
+    // biome-ignore lint/correctness/useExhaustiveDependencies: rows cache cell values, so rebuild them when tipovi firme or mesta load or change
+    data: useMemo(() => [...(res?.firmas ?? [])], [res, tipoviFirme, mesta]),
     enableColumnFilterModes: true,
     enableColumnOrdering: true,
     enableColumnPinning: true,

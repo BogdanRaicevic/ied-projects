@@ -6,6 +6,7 @@ import type { MRT_ColumnDef } from "material-react-table";
 
 export const firmaColumns = (
   tipoviFirme?: Map<string, string>,
+  mesta?: Map<string, string>,
 ): MRT_ColumnDef<FirmaType>[] => [
   {
     header: "R. BR.",
@@ -76,13 +77,8 @@ export const firmaColumns = (
   },
   {
     header: "Mesto",
-    accessorKey: "mesto",
-    Cell: ({ row }: { row: { original: FirmaType } }) => {
-      const mesto = row.original.mesto;
-      return typeof mesto === "object" && mesto !== null
-        ? mesto.naziv_mesto
-        : "";
-    },
+    id: "mesto",
+    accessorFn: (row) => (mesta ? (mesta.get(row.mesto ?? "") ?? "—") : ""),
   },
   {
     header: "Postanski broj",

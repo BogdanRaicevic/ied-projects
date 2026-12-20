@@ -18,6 +18,7 @@ import {
 } from "../queryBuilders/firmaQueryBuilder";
 import { resolveDelatnostId } from "./delatnost.service";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
+import { resolveMestoId } from "./mesto.service";
 import { resolveRadnoMestoId } from "./radno_mesto.service";
 import { getZaposleniIdsFromSeminars } from "./seminar.service";
 import { resolveTipFirmeId } from "./tip_firme.service";
@@ -42,9 +43,7 @@ const syncMailingStatus = async (
 
 export const findFirmaById = async (id: string): Promise<FirmaType | null> => {
   try {
-    return await Firma.findById(id)
-      .populate("mesto", "naziv_mesto postanski_broj")
-      .lean();
+    return await Firma.findById(id).lean();
   } catch (error) {
     console.error("Error finding firma by id:", error);
     throw error;
@@ -63,6 +62,7 @@ export const create = async (
   firmaData.mailing_status = await statusForEmail(firmaData.e_mail);
   firmaData.tip_firme = await resolveTipFirmeId(firmaData.tip_firme);
   firmaData.delatnost = await resolveDelatnostId(firmaData.delatnost);
+  firmaData.mesto = await resolveMestoId(firmaData.mesto);
   for (const z of firmaData.zaposleni ?? []) {
     z.mailing_status = await statusForEmail(z.e_mail);
     z.radno_mesto = await resolveRadnoMestoId(z.radno_mesto);
@@ -91,6 +91,9 @@ export const updateFirmaById = async (
     if (firmaData.delatnost !== undefined) {
       firmaData.delatnost = await resolveDelatnostId(firmaData.delatnost);
     }
+    if (firmaData.mesto !== undefined) {
+      firmaData.mesto = await resolveMestoId(firmaData.mesto);
+    }
 
     return await Firma.findOneAndUpdate(
       { _id: id },
@@ -115,7 +118,6 @@ export const search = async (
 
   return {
     firmas: await Firma.find(mongoQuery, { zaposleni: 0 })
-      .populate("mesto", "naziv_mesto postanski_broj")
       .sort({ naziv_firme: 1 })
       .skip(skip)
       .limit(pageSize),
