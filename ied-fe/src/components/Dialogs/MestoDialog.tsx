@@ -77,16 +77,18 @@ export default function MestoDialog({
     },
   });
 
-  // Only rows that rank above the chosen tip; that leaves out the row itself
-  // and everything under it.
+  // Only rows that rank above the chosen tip (that leaves out everything under
+  // it), and never the row itself.
   const tip = watch("tip");
   const parentOptions = useMemo(() => {
     const above = new Set(TIPOVI.slice(0, TIPOVI.indexOf(tip)));
     const tipOf = new Map(mesta.map((m) => [m._id, m.tip]));
-    return visibleRows(tree, () => true).filter((node) =>
-      above.has(tipOf.get(node.id) ?? MESTO_TIP.mesto),
+    return visibleRows(tree, () => true).filter(
+      (node) =>
+        node.id !== mesto?._id &&
+        above.has(tipOf.get(node.id) ?? MESTO_TIP.mesto),
     );
-  }, [tree, mesta, tip]);
+  }, [tree, mesta, tip, mesto]);
 
   const onSubmit = handleSubmit((data) =>
     mesto
