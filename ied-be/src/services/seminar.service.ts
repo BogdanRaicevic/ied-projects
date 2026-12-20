@@ -179,7 +179,7 @@ export const searchFirmaSeminars = async (
     naziv_firme: string;
     e_mail: string;
     mesto: { _id: Types.ObjectId; naziv_mesto: string } | null;
-    tip_firme: string;
+    tip_firme: { tip_firme: string } | null;
     delatnost: string;
   };
   const allMatchingFirmas = (await Firma.find(firmaQuery, {
@@ -191,6 +191,7 @@ export const searchFirmaSeminars = async (
     delatnost: 1,
   })
     .populate("mesto", "naziv_mesto")
+    .populate("tip_firme", "tip_firme")
     .lean()) as unknown as FirmaProjection[];
 
   if (allMatchingFirmas.length === 0) {
@@ -245,7 +246,7 @@ export const searchFirmaSeminars = async (
         naziv: firma.naziv_firme,
         email: firma.e_mail,
         mesto: firma.mesto?.naziv_mesto ?? "",
-        tipFirme: firma.tip_firme,
+        tipFirme: firma.tip_firme?.tip_firme ?? "",
         delatnost: firma.delatnost,
         brojSeminara: aggData.seminars.length,
         totalUcesnici: aggData.totalUcesnici,

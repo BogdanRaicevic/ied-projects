@@ -32,6 +32,9 @@ const developerId = staticTestData.radnaMesta.find(
   (r) => r.radno_mesto === "Developer",
 )!._id;
 
+const tipFirmeId = (name: string) =>
+  staticTestData.tipoviFirme.find((t) => t.tip_firme === name)!._id;
+
 describe("firma.service search", () => {
   const beogradMestoId = staticTestData.mesta.find(
     (m) => m.naziv_mesto === "Beograd",
@@ -70,7 +73,9 @@ describe("firma.service search", () => {
     });
 
     it("should filter by TIPOVI FIRME", async () => {
-      const queryParameters: ParametriPretrage = { tipoviFirme: ["DOO"] };
+      const queryParameters: ParametriPretrage = {
+        tipoviFirme: [tipFirmeId("DOO")],
+      };
       const result = await firmaService.search(queryParameters);
 
       expect(result.totalDocuments).toBeGreaterThan(0);
@@ -191,7 +196,7 @@ describe("firma.service search", () => {
       const queryParameters: ParametriPretrage = {
         mesta: [beogradMestoId],
         delatnosti: ["IT"],
-        tipoviFirme: ["JP"],
+        tipoviFirme: [tipFirmeId("JP")],
       };
 
       const result = await firmaService.search(queryParameters);
@@ -202,7 +207,7 @@ describe("firma.service search", () => {
       const seminarId = staticTestData.seminari[0]!._id.toString();
       const queryParameters: ParametriPretrage = {
         seminari: [seminarId],
-        tipoviFirme: ["DOO", "AD"],
+        tipoviFirme: [tipFirmeId("DOO"), tipFirmeId("AD")],
         stanjaFirme: ["aktivna"],
       };
 

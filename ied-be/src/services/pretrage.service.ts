@@ -26,7 +26,8 @@ export const savePretraga = async (
     pretragaData.velicineFirme = queryParameters.velicineFirme;
     pretragaData.radnaMesta =
       queryParameters.radnaMesta?.map((id) => new Types.ObjectId(id)) ?? [];
-    pretragaData.tipoviFirme = queryParameters.tipoviFirme;
+    pretragaData.tipoviFirme =
+      queryParameters.tipoviFirme?.map((id) => new Types.ObjectId(id)) ?? [];
 
     pretragaData.imeFirme = queryParameters.imeFirme;
     pretragaData.email = queryParameters.email;

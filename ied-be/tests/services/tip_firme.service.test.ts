@@ -13,7 +13,13 @@ describe("tip_firme.service", () => {
       const result = await getAllTipoviFirme();
 
       expect(result).toHaveLength(TEST_DATA_CONFIG.TIP_FIRME.length);
-      expect(result).toEqual(TEST_DATA_CONFIG.TIP_FIRME.toSorted());
+      expect(result.map((t) => t.tip_firme)).toEqual(
+        TEST_DATA_CONFIG.TIP_FIRME.toSorted(),
+      );
+      expect(result[0]).toEqual({
+        _id: expect.any(String),
+        tip_firme: expect.any(String),
+      });
     });
   });
 });
