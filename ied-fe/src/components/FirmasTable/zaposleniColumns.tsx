@@ -37,7 +37,7 @@ export const zaposleniColumns = (
     },
     muiTableBodyCellProps: ({ cell }) => {
       const email = cell.getValue<string>();
-      const isValid = ZaposleniSchema.shape.e_mail.safeParse(email).success;
+      const isValid = ZaposleniSchema.shape.e_mail.validate(email);
 
       return {
         sx: {

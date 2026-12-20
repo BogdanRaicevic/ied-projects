@@ -64,50 +64,6 @@ describe("pretrage.service", () => {
       expect(await Pretrage.countDocuments()).toBe(ukupno + 1);
       expect(await ucitaj("prva")).toMatchObject({ imeFirme: "prva" });
     });
-
-    it("should throw an error for invalid mesta IDs", async () => {
-      const invalidMestoId = "invalid-mesto-id";
-      const validTipSeminaraId = new Types.ObjectId().toString();
-
-      const queryParams = {
-        mesta: [invalidMestoId],
-        tipoviSeminara: [validTipSeminaraId],
-      };
-      const pretraga = { naziv: "Test Pretraga" };
-
-      await expect(savePretraga(queryParams as any, pretraga)).rejects.toThrow(
-        `Invalid mesta IDs: ${invalidMestoId}`,
-      );
-    });
-
-    it("should throw an error for invalid tipoviSeminara IDs", async () => {
-      const validMestoId = new Types.ObjectId().toString();
-      const invalidTipSeminaraId = "invalid-tip-seminara-id";
-
-      const queryParams = {
-        mesta: [validMestoId],
-        tipoviSeminara: [invalidTipSeminaraId],
-      };
-      const pretraga = { naziv: "Test Pretraga" };
-
-      await expect(savePretraga(queryParams as any, pretraga)).rejects.toThrow(
-        `Invalid tipoviSeminara IDs: ${invalidTipSeminaraId}`,
-      );
-    });
-
-    it("should throw an error if multiple invalid IDs are provided", async () => {
-      const invalidMestoId1 = "invalid-mesto-1";
-      const invalidMestoId2 = "invalid-mesto-2";
-
-      const queryParams = {
-        mesta: [invalidMestoId1, invalidMestoId2],
-      };
-      const pretraga = { naziv: "Test Pretraga" };
-
-      await expect(savePretraga(queryParams as any, pretraga)).rejects.toThrow(
-        `Invalid mesta IDs: ${invalidMestoId1}, ${invalidMestoId2}`,
-      );
-    });
   });
 
   describe("deletePretraga", () => {

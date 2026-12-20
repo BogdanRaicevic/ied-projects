@@ -10,6 +10,15 @@ describe("ParametriPretrageSchema", () => {
     ).toBe(true);
   });
 
+  it.each(["mesta", "tipoviSeminara", "seminari"])(
+    "rejects a %s value that is not an id",
+    (field) => {
+      expect(
+        ParametriPretrageSchema.safeParse({ [field]: ["not-an-id"] }).success,
+      ).toBe(false);
+    },
+  );
+
   it("rejects radna mesta names saved before the switch to ids", () => {
     expect(
       ParametriPretrageSchema.safeParse({ radnaMesta: ["Direktor"] }).success,

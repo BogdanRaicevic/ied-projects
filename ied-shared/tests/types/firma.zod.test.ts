@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FirmaSchema } from "../../src/types/firma.zod";
+import { FirmaSchema, ZaposleniSchema } from "../../src/types/firma.zod";
 import { ContactTypes } from "../../src/types/last_contacted.zod";
 
 describe("FirmaSchema", () => {
@@ -27,5 +27,17 @@ describe("FirmaSchema", () => {
     expect(firma.last_contacted?.[0]?.date).toEqual(
       new Date("2026-03-05T10:00:00.000Z"),
     );
+  });
+});
+
+describe("ZaposleniSchema radno_mesto", () => {
+  it.each(["65a1f0c2e4b0a1b2c3d4e5f6", ""])("accepts %j", (radno_mesto) => {
+    expect(ZaposleniSchema.safeParse({ radno_mesto }).success).toBe(true);
+  });
+
+  it("rejects a value that is not an id", () => {
+    expect(
+      ZaposleniSchema.safeParse({ radno_mesto: "not-an-id" }).success,
+    ).toBe(false);
   });
 });

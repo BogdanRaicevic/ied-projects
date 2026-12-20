@@ -12,6 +12,7 @@ export * from "./types/firma.zod";
 export * from "./types/izdavac.zod";
 export * from "./types/last_contacted.zod";
 export * from "./types/mesto.zod";
+export * from "./types/objectId.zod";
 export * from "./types/pretrage.zod";
 export * from "./types/racuni.zod";
 export * from "./types/racuniV2.zod";
