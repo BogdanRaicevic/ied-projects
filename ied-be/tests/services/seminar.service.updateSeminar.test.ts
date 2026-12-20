@@ -1,4 +1,4 @@
-import { SeminarSchema } from "ied-shared";
+import { SeminarSchema, TIP_SEMINARA_FALLBACK } from "ied-shared";
 import { Types } from "mongoose";
 import { describe, expect, it } from "vitest";
 import { Firma } from "../../src/models/firma.model";
@@ -54,10 +54,13 @@ describe("seminar.service createSeminar / updateSeminar", () => {
     expect(firmas.map((f) => f._id)).toEqual([firmaId]);
   });
 
-  it("saves a seminar without a tip, and clearing the tip stores null", async () => {
+  it('stores "nema" when the tip is empty or deleted', async () => {
     const tip = await TipSeminara.create({ tipSeminara: "Obuka" });
     const seminar = await createSeminar(SeminarSchema.parse({ naziv: "S3" }));
-    expect(seminar.tipSeminara).toBeUndefined();
+    const nema = await TipSeminara.findOne({
+      tipSeminara: TIP_SEMINARA_FALLBACK,
+    });
+    expect(seminar.tipSeminara).toEqual(nema?._id);
 
     await updateSeminar(
       seminar._id.toString(),
@@ -67,7 +70,13 @@ describe("seminar.service createSeminar / updateSeminar", () => {
       seminar._id.toString(),
       SeminarSchema.parse({ naziv: "S3", tipSeminara: "" }),
     );
+    expect(cleared.tipSeminara).toEqual(nema?._id);
 
-    expect(cleared.tipSeminara).toBeNull();
+    await tip.deleteOne();
+    const stale = await updateSeminar(
+      seminar._id.toString(),
+      SeminarSchema.parse({ naziv: "S3", tipSeminara: tip._id.toString() }),
+    );
+    expect(stale.tipSeminara).toEqual(nema?._id);
   });
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zObjectId } from "./objectId.zod";
 
 export const TipSeminaraSchema = z.object({
   tipSeminara: z
@@ -14,3 +15,8 @@ export const TipSeminaraFromDBSchema = TipSeminaraSchema.extend({
 
 export type TipSeminara = z.infer<typeof TipSeminaraSchema>;
 export type TipSeminaraFromDB = z.infer<typeof TipSeminaraFromDBSchema>;
+
+// Strict: an unknown key must not be read as "no zamena" and fall back.
+export const DeleteTipSeminaraQuerySchema = z.strictObject({
+  zamenaId: zObjectId.optional(),
+});

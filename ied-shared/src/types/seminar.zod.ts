@@ -37,7 +37,7 @@ export const SeminarSchema = z.object({
   datumi: z.array(zDate()).default(() => [new Date()]),
   detalji: z.string().optional(),
   prijave: z.array(PrijavaSchema).default([]),
-  tipSeminara: z.string().nullable().optional(),
+  tipSeminara: zObjectId.or(z.literal("")).nullable().optional(),
 });
 
 export const SeminarSearchResultsSchema = z.object({

@@ -1,12 +1,14 @@
-import type {
-  TipSeminaraFromDB,
-  TipSeminara as TipSeminaraType,
+import {
+  TIP_SEMINARA_FALLBACK,
+  type TipSeminaraFromDB,
+  type TipSeminara as TipSeminaraType,
 } from "ied-shared";
+import type { Types } from "mongoose";
+import { Pretrage } from "../models/pretrage.model";
+import { Seminar } from "../models/seminar.model";
 import { TipSeminara } from "../models/tip_seminara.model";
 
-export const getAllTipSeminara = async (): Promise<
-  { _id: string; tipSeminara: string }[]
-> => {
+export const getAllTipSeminara = async (): Promise<TipSeminaraFromDB[]> => {
   try {
     const result = await TipSeminara.find({}).sort({ tipSeminara: 1 }).lean();
     return result.map((item) => ({
@@ -19,49 +21,94 @@ export const getAllTipSeminara = async (): Promise<
   }
 };
 
+const CASE_INSENSITIVE = { locale: "en", strength: 2 };
+
+const toDTO = (doc: { _id: Types.ObjectId; tipSeminara: string }) => ({
+  _id: doc._id.toString(),
+  tipSeminara: doc.tipSeminara,
+});
+
+const isTaken = async (tipSeminara: string, exceptId?: string) =>
+  Boolean(
+    await TipSeminara.exists({
+      tipSeminara,
+      ...(exceptId && { _id: { $ne: exceptId } }),
+    }).collation(CASE_INSENSITIVE),
+  );
+
+// Records first, lookup last: a run that fails halfway is safe to repeat.
+const replaceEverywhere = async (from: Types.ObjectId, to: Types.ObjectId) => {
+  await Seminar.updateMany(
+    { tipSeminara: from },
+    { $set: { tipSeminara: to } },
+  );
+  await Pretrage.updateMany(
+    { tipoviSeminara: from },
+    { $addToSet: { tipoviSeminara: to } },
+  );
+  await Pretrage.updateMany(
+    { tipoviSeminara: from },
+    { $pull: { tipoviSeminara: from } },
+  );
+};
+
+export const getFallbackTipSeminaraId = async (): Promise<Types.ObjectId> =>
+  (
+    await TipSeminara.findOneAndUpdate(
+      { tipSeminara: TIP_SEMINARA_FALLBACK },
+      {},
+      { upsert: true, returnDocument: "after" },
+    )
+  )._id;
+
+// A form opened before its tip seminara was deleted can still send the old id.
+export const resolveTipSeminaraId = async (
+  id?: string | null,
+): Promise<string> =>
+  id && (await TipSeminara.exists({ _id: id }))
+    ? id
+    : (await getFallbackTipSeminaraId()).toString();
+
 export const createTipSeminara = async (
   data: TipSeminaraType,
-): Promise<TipSeminaraFromDB> => {
-  try {
-    const result = await TipSeminara.create(data);
-    return {
-      _id: result._id.toString(),
-      tipSeminara: result.tipSeminara,
-    };
-  } catch (error) {
-    console.error("Error creating tipSeminara", error);
-    throw error;
-  }
+): Promise<TipSeminaraFromDB | "duplicate"> => {
+  if (await isTaken(data.tipSeminara)) return "duplicate";
+  return toDTO(await TipSeminara.create(data));
 };
 
-export const updateTipSeminara = async (
+export const renameTipSeminara = async (
   id: string,
   data: TipSeminaraType,
-): Promise<TipSeminaraFromDB> => {
-  try {
-    const result = await TipSeminara.findByIdAndUpdate(id, data, {
-      returnDocument: "after",
-      runValidators: true,
-    }).lean();
+): Promise<TipSeminaraFromDB | "not_found" | "protected" | "duplicate"> => {
+  const doc = await TipSeminara.findById(id);
+  if (!doc) return "not_found";
+  if (doc.tipSeminara === TIP_SEMINARA_FALLBACK) return "protected";
+  if (await isTaken(data.tipSeminara, id)) return "duplicate";
 
-    if (!result) {
-      throw new Error("Tip seminara not found");
-    }
-    return {
-      _id: result._id.toString(),
-      tipSeminara: result.tipSeminara,
-    };
-  } catch (error) {
-    console.error("Error updating tipSeminara", error);
-    throw error;
-  }
+  doc.tipSeminara = data.tipSeminara;
+  return toDTO(await doc.save());
 };
 
-export const deleteTipSeminara = async (id: string) => {
-  try {
-    await TipSeminara.findByIdAndDelete(id);
-  } catch (error) {
-    console.error("Error deleting tipSeminara", error);
-    throw error;
+// No zamena: seminari and saved pretrage fall back to TIP_SEMINARA_FALLBACK.
+export const deleteTipSeminara = async (
+  id: string,
+  zamenaId?: string,
+): Promise<"deleted" | "not_found" | "protected" | "invalid_zamena"> => {
+  const doc = await TipSeminara.findById(id).lean();
+  if (!doc) return "not_found";
+  if (doc.tipSeminara === TIP_SEMINARA_FALLBACK) return "protected";
+
+  let zamena: Types.ObjectId;
+  if (zamenaId) {
+    const zamenaDoc = await TipSeminara.findById(zamenaId).lean();
+    // Compare ids, not strings: the same id may arrive in another case.
+    if (!zamenaDoc || zamenaDoc._id.equals(doc._id)) return "invalid_zamena";
+    zamena = zamenaDoc._id;
+  } else {
+    zamena = await getFallbackTipSeminaraId();
   }
+
+  await replaceEverywhere(doc._id, zamena);
+  await TipSeminara.deleteOne({ _id: id });
+  return "deleted";
 };

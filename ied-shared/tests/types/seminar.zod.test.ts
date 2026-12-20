@@ -14,6 +14,16 @@ describe("SeminarSchema prices", () => {
   });
 });
 
+describe("SeminarSchema tipSeminara", () => {
+  it("rejects a malformed id, accepts an id or empty", () => {
+    const parse = (tipSeminara: unknown) =>
+      SeminarSchema.safeParse({ ...seminar, tipSeminara }).success;
+    expect(parse("not-an-id")).toBe(false);
+    expect(parse("65a1f0c2e4b0a1b2c3d4e5f6")).toBe(true);
+    expect(parse("")).toBe(true);
+  });
+});
+
 describe("PrijavaSchema", () => {
   it("defaults a legacy prijava without vrsta_prijave and prisustvo", () => {
     expect(
