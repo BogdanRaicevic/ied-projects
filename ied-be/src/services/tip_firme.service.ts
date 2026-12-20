@@ -95,9 +95,9 @@ export const deleteTipFirme = async (
 
   let zamena: Types.ObjectId;
   if (zamenaId) {
-    const zamenaDoc =
-      zamenaId === id ? null : await TipFirme.findById(zamenaId).lean();
-    if (!zamenaDoc) return "invalid_zamena";
+    const zamenaDoc = await TipFirme.findById(zamenaId).lean();
+    // Compare ids, not strings: the same id may arrive in another case.
+    if (!zamenaDoc || zamenaDoc._id.equals(doc._id)) return "invalid_zamena";
     zamena = zamenaDoc._id;
   } else {
     zamena = await getFallbackTipFirmeId();

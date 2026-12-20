@@ -17,7 +17,8 @@ export const up = async (db: Connection) => {
     const duplicateRowIds: Types.ObjectId[] = [];
     for (const row of await tipoviFirmi.find().sort({ _id: 1 }).toArray()) {
       const key = keyOf(row.tip_firme);
-      if (idByKey.has(key)) {
+      // A blank row would capture firme without a tip firme instead of "nema".
+      if (key === "" || idByKey.has(key)) {
         duplicateRowIds.push(row._id);
         continue;
       }

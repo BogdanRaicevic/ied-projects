@@ -20,7 +20,11 @@ const invalidate = (
   queryKeys: readonly (readonly string[])[],
 ) =>
   Promise.all(
-    queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    // "all": refetchOnMount is off, so cached firma pages and seminar reports
+    // would otherwise keep the old tip firme.
+    queryKeys.map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey, refetchType: "all" }),
+    ),
   );
 
 export const useCreateTipFirme = () => {
