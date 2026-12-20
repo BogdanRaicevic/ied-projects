@@ -51,3 +51,13 @@ describe("FirmaSchema tip_firme", () => {
     expect(FirmaSchema.safeParse({ tip_firme: "DOO" }).success).toBe(false);
   });
 });
+
+describe("FirmaSchema delatnost", () => {
+  it.each(["65a1f0c2e4b0a1b2c3d4e5f6", ""])("accepts %j", (delatnost) => {
+    expect(FirmaSchema.safeParse({ delatnost }).success).toBe(true);
+  });
+
+  it("rejects a name saved before the switch to ids", () => {
+    expect(FirmaSchema.safeParse({ delatnost: "IT" }).success).toBe(false);
+  });
+});

@@ -16,6 +16,7 @@ import {
   mailingStatusFilter,
   toObjectIds,
 } from "../queryBuilders/firmaQueryBuilder";
+import { resolveDelatnostId } from "./delatnost.service";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
 import { resolveRadnoMestoId } from "./radno_mesto.service";
 import { getZaposleniIdsFromSeminars } from "./seminar.service";
@@ -61,6 +62,7 @@ export const create = async (
 ): Promise<FirmaType> => {
   firmaData.mailing_status = await statusForEmail(firmaData.e_mail);
   firmaData.tip_firme = await resolveTipFirmeId(firmaData.tip_firme);
+  firmaData.delatnost = await resolveDelatnostId(firmaData.delatnost);
   for (const z of firmaData.zaposleni ?? []) {
     z.mailing_status = await statusForEmail(z.e_mail);
     z.radno_mesto = await resolveRadnoMestoId(z.radno_mesto);
@@ -85,6 +87,9 @@ export const updateFirmaById = async (
     );
     if (firmaData.tip_firme !== undefined) {
       firmaData.tip_firme = await resolveTipFirmeId(firmaData.tip_firme);
+    }
+    if (firmaData.delatnost !== undefined) {
+      firmaData.delatnost = await resolveDelatnostId(firmaData.delatnost);
     }
 
     return await Firma.findOneAndUpdate(

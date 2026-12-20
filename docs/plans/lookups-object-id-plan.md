@@ -42,8 +42,9 @@
   - [ ] Manual check on a migrated local DB
 - [ ] Delatnost on `feat/delatnost-object-id`
   - [x] Migration `202612201400_delatnost_to_object_id.ts` (tip firme copy): empty or missing → "nema"
-  - [ ] BE: ids in model, search, saved pretrage, seminar firma search; unknown id or "" on
-        firma writes → "nema"; seminar report shows the name
+  - [x] BE: ids in model, search, saved pretrage, seminar firma search; unknown id or "" on
+        firma writes → "nema"; seminar report shows the name; `GET /api/delatnost`
+        returns `{ _id, delatnost }`
   - [ ] FE: firma form, both search forms, firma table use ids
 - [ ] Veličina firme
 - [ ] Stanje firme

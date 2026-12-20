@@ -125,7 +125,6 @@ function generateFirma(mesta: MestoType[], overrides: any = {}) {
     PIB,
     telefon,
     e_mail,
-    delatnost: faker.helpers.arrayElement(TEST_DATA_CONFIG.DELATNOSTI),
     velicina_firme: faker.helpers.arrayElement(TEST_DATA_CONFIG.VELICINA_FIRME),
     stanje_firme: faker.helpers.arrayElement(TEST_DATA_CONFIG.STANJE_FIRME),
     mailing_status: faker.datatype.boolean()
@@ -268,6 +267,7 @@ export async function seedTestDatabase(): Promise<SeededData> {
   for (let i = 0; i < TEST_DATA_CONFIG.FIRMAS_COUNT; i++) {
     const firmaData = generateFirma(seededData.mesta, {
       tip_firme: faker.helpers.arrayElement(seededData.tipoviFirme)._id,
+      delatnost: faker.helpers.arrayElement(seededData.delatnosti)._id,
     });
     const firma = await firmaService.create(firmaData);
 
@@ -338,7 +338,9 @@ export async function seedTestDatabase(): Promise<SeededData> {
       _id: deterministicObjectId(),
       nazivPretrage: faker.word.words(3),
       mesta: faker.helpers.arrayElements(seededData.mesta, 2).map((m) => m._id),
-      delatnosti: faker.helpers.arrayElements(TEST_DATA_CONFIG.DELATNOSTI, 2),
+      delatnosti: faker.helpers
+        .arrayElements(seededData.delatnosti, 2)
+        .map((d) => d._id),
       tipoviSeminara: faker.helpers
         .arrayElements(seededData.tipoviSeminara, 2)
         .map((t) => t._id),

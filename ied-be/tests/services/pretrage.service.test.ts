@@ -13,7 +13,7 @@ const sve: Required<ParametriPretrage> = {
   pib: "123",
   email: "info@alfa.rs",
   mesta: [new Types.ObjectId().toString()],
-  delatnosti: ["IT"],
+  delatnosti: [new Types.ObjectId().toString()],
   tipoviFirme: [new Types.ObjectId().toString()],
   radnaMesta: [new Types.ObjectId().toString()],
   velicineFirme: ["mala"],

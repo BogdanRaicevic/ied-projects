@@ -9,7 +9,7 @@ export const ParametriPretrageSchema = z
     pib: z.string(),
     email: z.string(),
     mesta: z.array(zObjectId),
-    delatnosti: z.array(z.string()),
+    delatnosti: z.array(zObjectId),
     tipoviFirme: z.array(zObjectId),
     radnaMesta: z.array(zObjectId),
     velicineFirme: z.array(z.string()),

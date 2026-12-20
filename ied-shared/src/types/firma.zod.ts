@@ -47,7 +47,7 @@ export const FirmaSchema = z.object({
   e_mail: EmailSchema.or(z.literal("")).optional(),
   // "" = none; the backend stores the fallback.
   tip_firme: zObjectId.or(z.literal("")).optional(),
-  delatnost: z.string().optional(),
+  delatnost: zObjectId.or(z.literal("")).optional(),
   komentar: z.string().max(10000).optional(),
   stanje_firme: z.string().max(50).optional(),
   velicina_firme: z.string().optional(),
