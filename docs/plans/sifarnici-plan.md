@@ -77,7 +77,7 @@ the radno mesto files; radno mesto stays untouched.
 ([lookups-object-id-plan.md](lookups-object-id-plan.md)). Then copy the tip firme
 Šifarnici files; tip firme stays untouched.
 
-- [ ] BE: create, rename, delete with zamena or "nema" on `/api/delatnost`
+- [x] BE: create, rename, delete with zamena or "nema" on `/api/delatnost`
 - [ ] FE: delatnosti tab: table, add/rename dialog, delete dialog
 - [ ] Manual check: add, rename, delete with zamena and with "nema"
 

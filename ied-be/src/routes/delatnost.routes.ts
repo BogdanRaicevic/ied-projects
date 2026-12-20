@@ -1,11 +1,56 @@
 import { Router } from "express";
-import { getAllDelatnosti } from "../services/delatnost.service";
+import { DelatnostSchema, DeleteDelatnostQuerySchema } from "ied-shared";
+import { validateRequestBody } from "../middleware/validateSchema";
+import {
+  createDelatnost,
+  deleteDelatnost,
+  getAllDelatnosti,
+  renameDelatnost,
+} from "../services/delatnost.service";
 
 const router = Router();
+
+const ERRORS = {
+  not_found: [404, "Delatnost nije pronađena"],
+  protected: [409, "Ova delatnost ne može da se menja ni briše"],
+  duplicate: [409, "Delatnost sa tim nazivom već postoji"],
+  invalid_zamena: [400, "Zamena mora biti druga postojeća delatnost"],
+} as const;
 
 router.get("/", async (_req, res) => {
   const result = await getAllDelatnosti();
   res.json(result || []);
+});
+
+router.post("/", validateRequestBody(DelatnostSchema), async (req, res) => {
+  const result = await createDelatnost(req.body);
+  if (typeof result === "string") {
+    const [status, message] = ERRORS[result];
+    res.status(status).json({ message });
+    return;
+  }
+  res.status(201).json(result);
+});
+
+router.put("/:id", validateRequestBody(DelatnostSchema), async (req, res) => {
+  const result = await renameDelatnost(req.params.id, req.body);
+  if (typeof result === "string") {
+    const [status, message] = ERRORS[result];
+    res.status(status).json({ message });
+    return;
+  }
+  res.json(result);
+});
+
+router.delete("/:id", async (req, res) => {
+  const { zamenaId } = DeleteDelatnostQuerySchema.parse(req.query);
+  const result = await deleteDelatnost(req.params.id, zamenaId);
+  if (result !== "deleted") {
+    const [status, message] = ERRORS[result];
+    res.status(status).json({ message });
+    return;
+  }
+  res.status(204).end();
 });
 
 export default router;
