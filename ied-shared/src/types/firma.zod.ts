@@ -2,6 +2,7 @@ import z from "zod";
 import { SUPPRESSION_REASONS } from "../constants/email";
 import { MAILING_STATUS } from "../constants/mailingStatus";
 import { LastContactedFromDB } from "./last_contacted.zod";
+import { zObjectId } from "./objectId.zod";
 
 export const EmailSchema = z
   .string()
@@ -31,7 +32,8 @@ export const ZaposleniSchema = z.object({
   e_mail: EmailSchema.or(z.literal("")).optional(),
   telefon: z.string().optional(),
   komentar: z.string().max(10000).optional(),
-  radno_mesto: z.string().optional(),
+  // "" = none; the backend stores the fallback.
+  radno_mesto: zObjectId.or(z.literal("")).optional(),
   mailing_status: z.enum(MAILING_STATUS).default(MAILING_STATUS.SUBSCRIBED),
 });
 

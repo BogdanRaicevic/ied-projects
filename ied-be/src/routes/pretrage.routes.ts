@@ -1,6 +1,5 @@
 import { Router } from "express";
-import { ParametriPretrageSchema } from "ied-shared";
-import { isValidObjectId } from "mongoose";
+import { ParametriPretrageSchema, zObjectId } from "ied-shared";
 import { z } from "zod";
 import { validateRequestBody } from "../middleware/validateSchema";
 import {
@@ -11,14 +10,12 @@ import {
 
 const router = Router();
 
-const objectId = z.string().refine(isValidObjectId, "Invalid id");
-
 const SavePretragaSchema = z.object({
   queryParameters: ParametriPretrageSchema,
-  pretraga: z.object({ id: objectId.optional(), naziv: z.string() }),
+  pretraga: z.object({ id: zObjectId.optional(), naziv: z.string() }),
 });
 
-const DeletePretragaSchema = z.object({ id: objectId });
+const DeletePretragaSchema = z.object({ id: zObjectId });
 
 router.get("/", async (_req, res) => {
   const result = await getAllPretrage();

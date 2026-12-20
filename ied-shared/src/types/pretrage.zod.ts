@@ -1,18 +1,17 @@
 import z from "zod";
 import { NEGACIJA } from "../constants/firma";
 import { MAILING_STATUS } from "../constants/mailingStatus";
-
-const objectId = z.string().regex(/^[0-9a-f]{24}$/i, "Invalid id");
+import { zObjectId } from "./objectId.zod";
 
 export const ParametriPretrageSchema = z
   .object({
     imeFirme: z.string(),
     pib: z.string(),
     email: z.string(),
-    mesta: z.array(z.string()),
+    mesta: z.array(zObjectId),
     delatnosti: z.array(z.string()),
     tipoviFirme: z.array(z.string()),
-    radnaMesta: z.array(objectId),
+    radnaMesta: z.array(zObjectId),
     velicineFirme: z.array(z.string()),
     negacije: z.array(z.enum(NEGACIJA)),
     stanjaFirme: z.array(z.string()),
@@ -23,8 +22,8 @@ export const ParametriPretrageSchema = z
     emailZaposlenog: z.string(),
     firmaMailingStatus: z.array(z.enum(MAILING_STATUS)),
     zaposleniMailingStatus: z.array(z.enum(MAILING_STATUS)),
-    tipoviSeminara: z.array(z.string()),
-    seminari: z.array(z.string()),
+    tipoviSeminara: z.array(zObjectId),
+    seminari: z.array(zObjectId),
   })
   .partial();
 

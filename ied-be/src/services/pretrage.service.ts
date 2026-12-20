@@ -20,24 +20,10 @@ export const savePretraga = async (
     const pretragaData: Partial<PretrageType> = {};
     pretragaData.nazivPretrage = pretraga.naziv || "pretraga bez imena";
 
-    const invalidMesta = queryParameters.mesta?.filter(
-      (mesto) => !Types.ObjectId.isValid(mesto),
-    );
-    if (invalidMesta?.length) {
-      throw new Error(`Invalid mesta IDs: ${invalidMesta.join(", ")}`);
-    }
     pretragaData.mesta =
       queryParameters.mesta?.map((mesto) => new Types.ObjectId(mesto)) ?? [];
     pretragaData.delatnosti = queryParameters.delatnosti;
     pretragaData.velicineFirme = queryParameters.velicineFirme;
-    const invalidRadnaMesta = queryParameters.radnaMesta?.filter(
-      (radnoMesto) => !Types.ObjectId.isValid(radnoMesto),
-    );
-    if (invalidRadnaMesta?.length) {
-      throw new Error(
-        `Invalid radnaMesta IDs: ${invalidRadnaMesta.join(", ")}`,
-      );
-    }
     pretragaData.radnaMesta =
       queryParameters.radnaMesta?.map((id) => new Types.ObjectId(id)) ?? [];
     pretragaData.tipoviFirme = queryParameters.tipoviFirme;
@@ -56,14 +42,6 @@ export const savePretraga = async (
     pretragaData.firmaMailingStatus = queryParameters.firmaMailingStatus;
     pretragaData.zaposleniMailingStatus =
       queryParameters.zaposleniMailingStatus;
-    const invalidTipoviSeminara = queryParameters.tipoviSeminara?.filter(
-      (tipSeminara) => !Types.ObjectId.isValid(tipSeminara),
-    );
-    if (invalidTipoviSeminara?.length) {
-      throw new Error(
-        `Invalid tipoviSeminara IDs: ${invalidTipoviSeminara.join(", ")}`,
-      );
-    }
     pretragaData.tipoviSeminara =
       queryParameters.tipoviSeminara?.map(
         (tipSeminara) => new Types.ObjectId(tipSeminara),

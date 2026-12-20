@@ -59,7 +59,7 @@ export const firmaColumns: MRT_ColumnDef<FirmaType>[] = [
     },
     muiTableBodyCellProps({ cell }) {
       const email = cell.getValue() as string;
-      const isValid = FirmaSchema.shape.e_mail.safeParse(email).success;
+      const isValid = FirmaSchema.shape.e_mail.validate(email);
       return {
         sx: {
           backgroundColor: isValid ? "inherit" : colors.red[100],

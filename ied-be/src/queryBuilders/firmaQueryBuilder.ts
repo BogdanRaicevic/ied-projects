@@ -18,9 +18,7 @@ export const mailingStatusFilter = (selected?: MailingStatus[]) =>
     : undefined;
 
 export const toObjectIds = (ids: string[]) =>
-  ids
-    .filter((id) => Types.ObjectId.isValid(id))
-    .map((id) => new Types.ObjectId(id));
+  ids.map((id) => new Types.ObjectId(id));
 
 const NO_EMAIL = [null, ""];
 const HAS_EMAIL = { e_mail: { $nin: NO_EMAIL } };

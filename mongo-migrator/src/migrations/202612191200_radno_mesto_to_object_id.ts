@@ -53,6 +53,11 @@ export const up = async (db: Connection) => {
       console.log(`[MIGRATION] Created radno mesto "${name.trim()}".`);
     }
     const fallbackId = idByKey.get(FALLBACK)!;
+    // The backend finds the fallback by its exact name.
+    await radnaMesta.updateOne(
+      { _id: fallbackId },
+      { $set: { radno_mesto: FALLBACK } },
+    );
     const idOf = (name: string) => idByKey.get(keyOf(name)) ?? fallbackId;
 
     for (const name of usedNames) {
