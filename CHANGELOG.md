@@ -1,3 +1,16 @@
+## [1.35.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.34.0...v1.35.0) (2026-12-20)
+
+### Features
+
+* **be:** add, edit and delete mesta in the hierarchy ([5fe69f7](https://github.com/BogdanRaicevic/ied-projects/commit/5fe69f73e00662ef150c0431e7f6e09c0bcf408f))
+* **fe:** Šifarnici tab to add, edit and delete mesta ([26e06ae](https://github.com/BogdanRaicevic/ied-projects/commit/26e06ae38b7afad7686bf6ddcea6d320a76c725f))
+* read and write firma mesto by id only ([7c6f81f](https://github.com/BogdanRaicevic/ied-projects/commit/7c6f81fc00f42043875fbf5f71b95414c42ff510))
+
+### Bug Fixes
+
+* **migrator:** merge case-duplicate mesta and delete blank rows ([cf8735b](https://github.com/BogdanRaicevic/ied-projects/commit/cf8735bc923f1146e63a03ee40bc6b459e390aef))
+* reject a mesto as its own parent and trim mesta names in the migration ([081866a](https://github.com/BogdanRaicevic/ied-projects/commit/081866af5c31d42218350415c87b5437b08844b2))
+
 ## [1.34.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.33.0...v1.34.0) (2026-12-20)
 
 ### Features
