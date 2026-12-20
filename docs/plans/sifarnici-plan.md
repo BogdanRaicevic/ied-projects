@@ -66,7 +66,9 @@ the radno mesto files; radno mesto stays untouched.
 - [x] BE: create, rename, delete with zamena or "nema" on `/api/tip-firme`
       (`POST /`, `PUT /:id`, `DELETE /:id?zamenaId=`); tests: swap and remove reach
       firme and pretrage, rename touches only the row, "nema" is protected
-- [ ] FE: tip firme tab: table, add/rename dialog, delete dialog
+- [x] FE: tip firme tab: table, add/rename dialog, delete dialog; delete refreshes
+      tipovi firmi, firme, pretrage and seminari (the firma report shows the name)
+- [ ] Manual check: add, rename, delete with zamena and with "nema"
 
 ### PR: delatnost
 
