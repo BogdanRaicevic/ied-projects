@@ -13,27 +13,33 @@ export const fetchAllTipoviSeminara = async (): Promise<
 export const createTipSeminara = async (
   data: TipSeminara,
 ): Promise<TipSeminaraFromDB> => {
-  const response = await axiosInstanceWithAuth.post(
-    `/api/tip-seminara/create`,
-    data,
-  );
+  const response = await axiosInstanceWithAuth.post(`/api/tip-seminara`, data);
   return response.data;
 };
 
-export const updateTipSeminara = async (
-  id: string,
-  data: TipSeminara,
-): Promise<TipSeminaraFromDB> => {
+export const renameTipSeminara = async ({
+  id,
+  data,
+}: {
+  id: string;
+  data: TipSeminara;
+}): Promise<TipSeminaraFromDB> => {
   const response = await axiosInstanceWithAuth.put(
-    `/api/tip-seminara/update/${id}`,
+    `/api/tip-seminara/${id}`,
     data,
   );
   return response.data;
 };
 
-export const deleteTipSeminara = async (id: string) => {
-  const response = await axiosInstanceWithAuth.delete(
-    `/api/tip-seminara/delete/${id}`,
-  );
-  return response.data;
+// No zamenaId: seminari and saved pretrage fall back to TIP_SEMINARA_FALLBACK.
+export const deleteTipSeminara = async ({
+  id,
+  zamenaId,
+}: {
+  id: string;
+  zamenaId?: string;
+}) => {
+  await axiosInstanceWithAuth.delete(`/api/tip-seminara/${id}`, {
+    params: { zamenaId },
+  });
 };
