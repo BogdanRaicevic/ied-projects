@@ -26,8 +26,12 @@
 ## Progress
 
 - [x] Radno mesto on `feat/radno-mesto-object-id`: migration `9ab47642`, BE `34250750`, FE `83d0aeaf`
-  - [ ] Reject an unknown or malformed radno mesto id on writes (400): zaposleni create/update,
-        firma create with zaposleni, pretraga save. Today: malformed → 500, unknown → saved as is.
+  - [x] Malformed id on writes → 400 (`zObjectId` in `ZaposleniSchema` and `ParametriPretrageSchema`)
+  - [x] Unknown id on zaposleni writes (form opened before a delete) → stored as the fallback
+        (`resolveRadnoMestoId`); unknown ids in saved pretrage are harmless, left as is
+  - [x] Old browser state: `loadFromStorage` drops stored filters that fail `ParametriPretrageSchema`
+  - [x] Migration names the fallback row exactly "nema" (BE finds it by exact name)
+  - [ ] Merge PR #1348
   - [x] Manual check on a migrated local DB: Šifarnici rename and delete, zaposleni table, search
 - [ ] Tip firme
 - [ ] Delatnost
@@ -54,6 +58,14 @@
   `Autocomplete` like mesto in `FirmaForm`.
 - Remove the names-only GET endpoint and its FE hook once nothing uses it.
 - Never run the app against an unmigrated DB: saving writes ids into string data.
+- Every id is validated with `zObjectId` (`ied-shared/src/types/objectId.zod.ts`,
+  `z.hex().length(24)`): Zod field → 400, never a hand-written `isValid` check in a service.
+- Search params: switch the field in `ParametriPretrageSchema` to `z.array(zObjectId)`; that
+  alone makes the BE reject stale names and the FE reset stale stored filters.
+- Writes of the lookup field: `zObjectId.or(z.literal(""))`; the service maps "" and unknown ids
+  to the fallback, like `resolveRadnoMestoId`.
+- Migration: after merging rows, set the fallback row's name to exactly the fallback name.
+- Boolean-only checks: `schema.validate(x)`, not `safeParse(x).success`.
 
 ## Per lookup
 
@@ -67,7 +79,7 @@
 - [ ] BE search: `$in` / `$nin` on ids, cast with `Types.ObjectId`
 - [ ] BE reads return the id only, no `populate` (decided: every lookup works this way)
 - [ ] Exports or seminar prijave that print the name (`seminar.service.ts:248`): look it up there
-- [ ] BE delete: move ids to the zamena or the fallback, then delete the row; reject an unknown id on writes (400)
+- [ ] BE delete: move ids to the zamena or the fallback, then delete the row; unknown id on writes → fallback
 - [ ] BE rename: drop `replaceEverywhere`; only the row changes
 - [ ] FE: selects use `{ _id, name }`; tables map id → name from the cached lookup list, "—" if missing
 - [ ] Tests: migration on fixture data, search by id, rename without cascade, delete with zamena
