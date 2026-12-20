@@ -1,3 +1,17 @@
+## [1.31.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.30.0...v1.31.0) (2026-12-20)
+
+### Features
+
+* **be:** store and query radno mesto by ObjectId ([b355ffc](https://github.com/BogdanRaicevic/ied-projects/commit/b355ffce42f260ee6474d100a8a00388d6e94076))
+* **fe:** select and show radno mesto by id ([f188c0b](https://github.com/BogdanRaicevic/ied-projects/commit/f188c0b9078dcc7cdf6b2f85c5271f1691618d77))
+* implement zObjectId validation and update schemas for radna mesta ([d09afb1](https://github.com/BogdanRaicevic/ied-projects/commit/d09afb140108acf6dd5e8acf6392d075437e9b4f))
+* **migrator:** store radno mesto as ObjectId in firme and pretrage ([b24db93](https://github.com/BogdanRaicevic/ied-projects/commit/b24db93f8eb54d978382599f9a459fd62addc93b))
+
+### Bug Fixes
+
+* **be:** store fallback when a zaposleni's radno mesto no longer exists ([6fd72c5](https://github.com/BogdanRaicevic/ied-projects/commit/6fd72c5f3b3e790c8c25fe87fcb3d5927e0634b7))
+* reject radno mesto names in search, reset stale stored filters ([bd0f1d4](https://github.com/BogdanRaicevic/ied-projects/commit/bd0f1d49b81f8035407b94130850fddfd141554f))
+
 ## [1.30.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.29.0...v1.30.0) (2026-12-19)
 
 ### Features
