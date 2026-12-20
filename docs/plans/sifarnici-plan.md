@@ -78,7 +78,8 @@ the radno mesto files; radno mesto stays untouched.
 Šifarnici files; tip firme stays untouched.
 
 - [x] BE: create, rename, delete with zamena or "nema" on `/api/delatnost`
-- [ ] FE: delatnosti tab: table, add/rename dialog, delete dialog
+- [x] FE: delatnosti tab: table, add/rename dialog, delete dialog; rename refreshes
+      delatnosti and seminari (the report prints the name), delete also firme and pretrage
 - [ ] Manual check: add, rename, delete with zamena and with "nema"
 
 ### PR: veličina firme

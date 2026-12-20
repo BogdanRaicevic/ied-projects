@@ -1,5 +1,6 @@
 import { Alert, Box, Tab, Tabs } from "@mui/material";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import DelatnostTable from "../components/Lookups/DelatnostTable";
 import RadnoMestoTable from "../components/Lookups/RadnoMestoTable";
 import TipFirmeTable from "../components/Lookups/TipFirmeTable";
 import TipSeminaraTable from "../components/Lookups/TipSeminaraTable";
@@ -9,10 +10,8 @@ const lookups = [
   { path: "radna-mesta", label: "Radna mesta" },
   { path: "tipovi-firmi", label: "Tipovi firmi" },
   { path: "delatnosti", label: "Delatnosti" },
-  { path: "mesta", label: "Mesta" },
   { path: "tipovi-seminara", label: "Tipovi seminara" },
-  { path: "velicine-firmi", label: "Veličine firmi" },
-  { path: "stanja-firmi", label: "Stanja firmi" },
+  { path: "mesta", label: "Mesta" },
 ] as const;
 
 export default function Lookups() {
@@ -43,6 +42,8 @@ export default function Lookups() {
             <RadnoMestoTable />
           ) : current.path === "tipovi-firmi" ? (
             <TipFirmeTable />
+          ) : current.path === "delatnosti" ? (
+            <DelatnostTable />
           ) : current.path === "tipovi-seminara" ? (
             <TipSeminaraTable />
           ) : (
