@@ -2,6 +2,7 @@ import {
   MAILING_STATUS,
   type NegacijaType,
   type ParametriPretrage,
+  ParametriPretrageSchema,
 } from "ied-shared";
 import { create } from "zustand";
 
@@ -93,31 +94,24 @@ export const usePretragaStore = create<PretragaStore>((set, get) => ({
     set({ appliedParameters: pretragaParameters });
   },
   loadFromStorage: () => {
-    const savedPretragaParameters = localStorage.getItem(APPLIED_PRETRAGE);
-    if (savedPretragaParameters) {
-      // Defaults first: parameters saved before a filter existed get its default.
-      const appliedParameters = {
-        ...defaultPretrageParameters,
-        ...JSON.parse(savedPretragaParameters),
-      };
-      set({
-        appliedParameters,
-        pretragaParameters: appliedParameters,
-      });
-    } else {
-      set({
-        pretragaParameters: defaultPretrageParameters,
-        appliedParameters: defaultPretrageParameters,
-      });
+    const saved = ParametriPretrageSchema.safeParse(
+      JSON.parse(localStorage.getItem(APPLIED_PRETRAGE) ?? "{}"),
+    );
+    // Saved by an older app version (e.g. radno mesto names): start over.
+    if (!saved.success) {
+      get().resetParameters();
+      return;
     }
+    // Defaults first: parameters saved before a filter existed get its default.
+    const appliedParameters = { ...defaultPretrageParameters, ...saved.data };
+    set({ appliedParameters, pretragaParameters: appliedParameters });
 
     const savedPagination = localStorage.getItem(PAGINATION_PRETRAGE);
-    if (savedPagination) {
-      const pagination = JSON.parse(savedPagination);
-      set({ pagination });
-    } else {
-      set({ pagination: defaultPagination });
-    }
+    set({
+      pagination: savedPagination
+        ? JSON.parse(savedPagination)
+        : defaultPagination,
+    });
   },
   resetParameters: () => {
     set({
