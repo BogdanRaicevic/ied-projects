@@ -54,7 +54,8 @@
       same parent; parent ranks above child; delete with children → 409; "Grad, Selo" names
       stay; regions and Srbija are added by hand)
   - [x] BE: POST, PUT, DELETE `/api/mesto` (`?zamenaId=`; without it firme lose the mesto)
-  - [ ] FE: tree table, dialog with parent picker, delete dialog
+  - [x] FE: tree table, dialog with parent picker, delete dialog
+  - [ ] Manual check on a migrated local DB
 - [ ] Veličina firme
 - [ ] Stanje firme
 

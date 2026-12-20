@@ -1,6 +1,7 @@
-import { Alert, Box, Tab, Tabs } from "@mui/material";
+import { Box, Tab, Tabs } from "@mui/material";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import DelatnostTable from "../components/Lookups/DelatnostTable";
+import MestoTable from "../components/Lookups/MestoTable";
 import RadnoMestoTable from "../components/Lookups/RadnoMestoTable";
 import TipFirmeTable from "../components/Lookups/TipFirmeTable";
 import TipSeminaraTable from "../components/Lookups/TipSeminaraTable";
@@ -47,7 +48,7 @@ export default function Lookups() {
           ) : current.path === "tipovi-seminara" ? (
             <TipSeminaraTable />
           ) : (
-            <Alert severity="info">{current.label}: u pripremi.</Alert>
+            <MestoTable />
           )}
         </Box>
       </Box>
