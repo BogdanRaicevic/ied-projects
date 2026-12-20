@@ -260,6 +260,25 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
       );
     }
 
+    if (item.key === "delatnost") {
+      return (
+        <Autocomplete
+          options={delatnosti || []}
+          getOptionLabel={(option) => option.delatnost}
+          disablePortal
+          isOptionEqualToValue={(option, value) => option._id === value._id}
+          renderInput={(params) => <TextField {...params} label={item.label} />}
+          onChange={(_event, newValue) => {
+            setValue("delatnost", newValue?._id ?? "");
+          }}
+          value={
+            delatnosti?.find((option) => option._id === watch("delatnost")) ??
+            null
+          }
+        />
+      );
+    }
+
     if (item.inputType === InputTypesSchema.enum.Select) {
       let optionsData: string[] = [];
       switch (item.key) {
@@ -268,9 +287,6 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
           break;
         case "stanje_firme":
           optionsData = stanjaFirme;
-          break;
-        case "delatnost":
-          optionsData = delatnosti;
           break;
         default:
           break;

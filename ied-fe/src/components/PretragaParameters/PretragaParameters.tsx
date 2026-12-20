@@ -2,6 +2,7 @@ import AddBoxIcon from "@mui/icons-material/AddBox";
 import SearchIcon from "@mui/icons-material/Search";
 import { Badge, Box, Button, Grid, TextField } from "@mui/material";
 import {
+  type DelatnostFromDBType,
   MAILING_STATUS,
   MAILING_STATUS_LABEL,
   NEGACIJA,
@@ -22,7 +23,6 @@ import {
   usePretragaStore,
 } from "../../store/pretragaParameters.store";
 import { formatDatumi } from "../../utils/helpers";
-import AutocompleteMultiple from "../Autocomplete/Multiple";
 import MultiSelectAutocomplete from "../Autocomplete/MultiSelectAutocomplete";
 import CheckboxList from "../CheckboxList";
 import HierarchyPicker from "../HierarchyPicker/HierarchyPicker";
@@ -252,12 +252,13 @@ export default function PretragaParameters() {
                   name="delatnosti"
                   control={control}
                   render={({ field }) => (
-                    <AutocompleteMultiple
-                      data={delatnosti}
-                      onCheckedChange={field.onChange}
-                      placeholder="Delatnost"
-                      id="delatnost"
-                      checkedValues={field.value || []}
+                    <MultiSelectAutocomplete<DelatnostFromDBType>
+                      labelKey="delatnost"
+                      options={delatnosti || []}
+                      value={field.value || []}
+                      onChange={field.onChange}
+                      inputLabel="Delatnost"
+                      inputPlaceholder=""
                     />
                   )}
                 />

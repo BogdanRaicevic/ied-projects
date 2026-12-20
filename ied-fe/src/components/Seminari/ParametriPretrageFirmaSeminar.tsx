@@ -3,6 +3,7 @@ import { Box, Button, FormControl, Grid, TextField } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
 import { addMonths } from "date-fns";
 import type {
+  DelatnostFromDBType,
   FirmaSeminarSearchParams,
   TipFirmeFromDBType,
   TipSeminaraFromDB,
@@ -76,12 +77,13 @@ export default function ParametriPretrageFirmaSeminar({
               name="delatnost"
               control={control}
               render={({ field }) => (
-                <AutocompleteMultiple
-                  placeholder="Delatnost firme"
-                  data={delatnosti}
-                  checkedValues={field.value}
-                  onCheckedChange={field.onChange}
-                  id={"delatnost-firme"}
+                <MultiSelectAutocomplete<DelatnostFromDBType>
+                  labelKey="delatnost"
+                  options={delatnosti || []}
+                  value={field.value}
+                  onChange={field.onChange}
+                  inputLabel="Delatnost firme"
+                  inputPlaceholder=""
                 />
               )}
             />
