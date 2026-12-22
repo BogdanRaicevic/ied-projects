@@ -64,6 +64,7 @@ const SeminarSubTable = ({ row }: { row: MRT_Row<SeminarZodType> }) => {
                 seminarId={row.original._id || ""}
                 seminarDates={row.original.datumi ?? []}
                 seminarName={row.original.naziv}
+                tipSeminara={row.original.tipSeminara}
                 prijave={prijave}
               />
             );

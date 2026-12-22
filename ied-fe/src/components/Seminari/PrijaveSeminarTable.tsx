@@ -1,4 +1,5 @@
 import DeleteIcon from "@mui/icons-material/Delete";
+import EventRepeatIcon from "@mui/icons-material/EventRepeat";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import MonetizationOnIcon from "@mui/icons-material/MonetizationOn";
@@ -21,7 +22,8 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import type { PrijavaZodType } from "ied-shared";
+import { format } from "date-fns";
+import type { PrijavaZodType, SeminarZodType } from "ied-shared";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -34,25 +36,35 @@ import {
   getCertificateWarning,
   getPrijavaFullName,
 } from "../../utils/certificate";
+import TransferPrijavaDialog from "../Dialogs/TransferPrijavaDialog";
 import CertificateNumberDialog, {
   type CertificateDialogSubmitValues,
 } from "./CertificateNumberDialog";
+
+const transferLabel = ({
+  naziv,
+  datum,
+}: NonNullable<PrijavaZodType["transferredTo"]>) =>
+  `„${naziv}“${datum ? `, ${format(new Date(datum), "dd.MM.yyyy")}` : ""}`;
 
 export default function PrijaveSeminarTable({
   seminarId,
   seminarDates,
   seminarName,
+  tipSeminara,
   prijave,
 }: {
   seminarId: string;
   seminarDates: Date[];
   seminarName: string;
+  tipSeminara: SeminarZodType["tipSeminara"];
   prijave: PrijavaZodType[];
 }) {
   const [open, setOpen] = useState(false);
   const [selectedPrijava, setSelectedPrijava] = useState<PrijavaZodType | null>(
     null,
   );
+  const [transferring, setTransferring] = useState<PrijavaZodType | null>(null);
   const [certificateName, setCertificateName] = useState("");
   // Local validation message; server errors come from the mutation.
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -70,7 +82,9 @@ export default function PrijaveSeminarTable({
 
   const deletePrijava = useDeletePrijavaMutation();
   const noShow = useNoShowMutation();
-  const attending = prijave.filter((prijava) => !prijava.noShow);
+  const toInvoice = prijave.filter(
+    (prijava) => !prijava.noShow && !prijava.transferredFrom,
+  );
 
   const onPrijavaDelete = async (zaposleni_id: string, seminar_id: string) => {
     const confirmed = window.confirm(
@@ -86,7 +100,7 @@ export default function PrijaveSeminarTable({
 
   const navigate = useNavigate();
   const handleCreateRacun = () => {
-    navigate("/racuni", { state: { prijave: attending, seminarId } });
+    navigate("/racuni", { state: { prijave: toInvoice, seminarId } });
   };
 
   const handleOpenCertificateDialog = (prijava: PrijavaZodType) => {
@@ -147,7 +161,7 @@ export default function PrijaveSeminarTable({
   // `firmaId` is intentionally not passed separately — V2's prefill hook
   // reads it from `prijave[0].firma_id` to match V1's existing convention.
   const handleCreateRacunV2 = () => {
-    navigate("/racuni-v2", { state: { prijave: attending, seminarId } });
+    navigate("/racuni-v2", { state: { prijave: toInvoice, seminarId } });
   };
 
   return (
@@ -164,7 +178,7 @@ export default function PrijaveSeminarTable({
           </IconButton>
         </TableCell>
         <TableCell>
-          {attending.length > 0 && (
+          {toInvoice.length > 0 && (
             <Stack direction="row" spacing={0.5} alignItems="center">
               <Tooltip title="Kreiraj račun (V1)">
                 <IconButton
@@ -257,38 +271,55 @@ export default function PrijaveSeminarTable({
                               </IconButton>
                             </Tooltip>
                           )}
-                          <Tooltip
-                            title={
-                              prijava.noShow
-                                ? "Poništi „Nije došao“"
-                                : "Označi da nije došao"
-                            }
-                          >
-                            <IconButton
-                              color="warning"
-                              onClick={() =>
-                                noShow.mutate({
-                                  zaposleniId: prijava.zaposleni_id,
-                                  seminarId,
-                                  noShow: !prijava.noShow,
-                                })
-                              }
-                            >
-                              {prijava.noShow ? (
-                                <PersonIcon />
-                              ) : (
-                                <PersonOffIcon />
+                          {!prijava.transferredTo && (
+                            <>
+                              <Tooltip
+                                title={
+                                  prijava.noShow
+                                    ? "Poništi „Nije došao“"
+                                    : "Označi da nije došao"
+                                }
+                              >
+                                <IconButton
+                                  color="warning"
+                                  onClick={() =>
+                                    noShow.mutate({
+                                      zaposleniId: prijava.zaposleni_id,
+                                      seminarId,
+                                      noShow: !prijava.noShow,
+                                    })
+                                  }
+                                >
+                                  {prijava.noShow ? (
+                                    <PersonIcon />
+                                  ) : (
+                                    <PersonOffIcon />
+                                  )}
+                                </IconButton>
+                              </Tooltip>
+                              {prijava.noShow && (
+                                <Tooltip title="Prebaci na drugi seminar">
+                                  <IconButton
+                                    color="primary"
+                                    onClick={() => setTransferring(prijava)}
+                                  >
+                                    <EventRepeatIcon />
+                                  </IconButton>
+                                </Tooltip>
                               )}
-                            </IconButton>
-                          </Tooltip>
-                          <IconButton
-                            color="error"
-                            onClick={() =>
-                              onPrijavaDelete(prijava.zaposleni_id, seminarId)
-                            }
-                          >
-                            <DeleteIcon />
-                          </IconButton>
+                              <IconButton
+                                color="error"
+                                onClick={() =>
+                                  onPrijavaDelete(
+                                    prijava.zaposleni_id,
+                                    seminarId,
+                                  )
+                                }
+                              >
+                                <DeleteIcon />
+                              </IconButton>
+                            </>
+                          )}
                         </Box>
                       </TableCell>
                       <TableCell>{prijava.zaposleni_ime}</TableCell>
@@ -305,6 +336,17 @@ export default function PrijaveSeminarTable({
                         ) : (
                           prijava.prisustvo
                         )}
+                        {prijava.transferredTo && (
+                          <Typography variant="caption" display="block">
+                            Prebačeno na {transferLabel(prijava.transferredTo)}
+                          </Typography>
+                        )}
+                        {prijava.transferredFrom && (
+                          <Typography variant="caption" display="block">
+                            Prebačeno sa{" "}
+                            {transferLabel(prijava.transferredFrom)}
+                          </Typography>
+                        )}
                       </TableCell>
                       <TableCell>{prijava.vrsta_prijave}</TableCell>
                     </TableRow>
@@ -315,6 +357,14 @@ export default function PrijaveSeminarTable({
           </Collapse>
         </TableCell>
       </TableRow>
+      {transferring && (
+        <TransferPrijavaDialog
+          prijava={transferring}
+          seminarId={seminarId}
+          tipSeminara={tipSeminara}
+          onClose={() => setTransferring(null)}
+        />
+      )}
       <CertificateNumberDialog
         open={selectedPrijava !== null}
         title="Za jedan sertifikat, postavi broj sertifikata"
