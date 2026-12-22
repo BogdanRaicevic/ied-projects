@@ -9,16 +9,10 @@ import {
   type RacunV2SeminariPrefill,
 } from "../schema/buildPrefillFromSeminari";
 
-/**
- * Shape of the nav state that the "Kreiraj V2 račun" button on
- * `PrijaveSeminarTable` writes into `react-router`'s location state. Mirrors
- * V1's convention (`{ prijave, seminarId }`) so the same handler shape works
- * for both flows; `firmaId` is intentionally NOT carried separately because
- * it's already implicit in `prijave[0].firma_id` and duplicating it would
- * just create a "which one wins?" question on drift.
- */
+/** Written by `PrijaveSeminarTable`. `prijave` is empty when nobody came. */
 type RacunV2SeminariNavState = {
   seminarId: string;
+  firmaId: string;
   prijave: PrijavaZodType[];
 };
 
@@ -72,7 +66,7 @@ export function useRacunV2SeminariPrefill(): SeminariPrefillResult {
   // deps so the effect re-runs ONLY on navigation, not on every render.
   const navState = location.state as RacunV2SeminariNavState | null;
   const seminarId = navState?.seminarId ?? "";
-  const firmaId = navState?.prijave?.[0]?.firma_id ?? "";
+  const firmaId = navState?.firmaId ?? "";
   const hasNavState = Boolean(seminarId && firmaId);
 
   const [status, setStatus] = useState<SeminariPrefillStatus>(
