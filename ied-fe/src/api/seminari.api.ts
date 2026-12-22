@@ -108,6 +108,19 @@ export const setNoShow = async (
   return response.data;
 };
 
+export const transferPrijava = async (
+  zaposleni_id: string,
+  from_id: string,
+  to_id: string,
+) => {
+  const response = await axiosInstanceWithAuth.post(
+    `/api/seminari/transfer-prijava/${from_id}/${zaposleni_id}`,
+    { seminar_id: to_id },
+  );
+
+  return response.data;
+};
+
 export const deletePrijava = async (
   zaposleni_id: string,
   seminar_id: string,

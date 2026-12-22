@@ -113,15 +113,95 @@ export const setNoShow = async (
   noShow: boolean,
 ) =>
   Seminar.findOneAndUpdate(
-    { _id: seminar_id, "prijave.zaposleni_id": zaposleni_id },
+    {
+      _id: seminar_id,
+      prijave: { $elemMatch: { zaposleni_id, transferredTo: null } },
+    },
     { $set: { "prijave.$.noShow": noShow } },
     { returnDocument: "after" },
   ).lean();
+
+const transferOf = ({ _id, naziv, datumi }: SeminarType) => ({
+  seminar_id: _id.toString(),
+  naziv,
+  datum: datumi?.[0],
+});
+
+export const transferPrijava = async (
+  from_id: string,
+  zaposleni_id: string,
+  to_id: string,
+) => {
+  const [from, to] = await Promise.all([
+    Seminar.findById(from_id).lean(),
+    Seminar.findById(to_id).lean(),
+  ]);
+  const prijava = from?.prijave.find(
+    (p) => p.zaposleni_id.toString() === zaposleni_id,
+  );
+  if (!from || !to || !prijava?.noShow || prijava.transferredTo) {
+    throw new Error(
+      "Transfer needs two existing seminars and a no-show not transferred yet",
+    );
+  }
+
+  // shortcut: two writes without a transaction, use one if MongoDB becomes a
+  // replica set. This order leaves a visible, deletable prijava if the second fails.
+  const created = await createPrijava(to_id, {
+    // Without komercijalista, or the sale is counted for them twice.
+    ...omit(prijava, [
+      "_id",
+      "createdAt",
+      "komercijalista",
+      "noShow",
+      "transferredTo",
+    ]),
+    firma_id: prijava.firma_id.toString(),
+    zaposleni_id,
+    transferredFrom: transferOf(from),
+  });
+  if (!created) {
+    return null;
+  }
+
+  return await Seminar.findOneAndUpdate(
+    { _id: from_id, "prijave.zaposleni_id": zaposleni_id },
+    { $set: { "prijave.$.transferredTo": transferOf(to) } },
+    { returnDocument: "after" },
+  ).lean();
+};
+
+// Lets people be transferred again when the prijava they were moved to is gone.
+const clearTransfersTo = async (seminar_id: string, zaposleni_id?: string) => {
+  await Seminar.updateMany(
+    { "prijave.transferredTo.seminar_id": seminar_id },
+    { $unset: { "prijave.$[p].transferredTo": 1 } },
+    {
+      arrayFilters: [
+        {
+          "p.transferredTo.seminar_id": new Types.ObjectId(seminar_id),
+          ...(zaposleni_id && {
+            "p.zaposleni_id": new Types.ObjectId(zaposleni_id),
+          }),
+        },
+      ],
+    },
+  );
+};
 
 export const deletePrijava = async (
   zaposleni_id: string,
   seminar_id: string,
 ) => {
+  const isTransferred = await Seminar.exists({
+    _id: seminar_id,
+    prijave: { $elemMatch: { zaposleni_id, transferredTo: { $ne: null } } },
+  });
+  if (isTransferred) {
+    throw new Error("Delete the prijava this one was transferred to first");
+  }
+
+  await clearTransfersTo(seminar_id, zaposleni_id);
   await removePrijavaComment(seminar_id, zaposleni_id);
 
   const updatedSeminar = await Seminar.findOneAndUpdate(
@@ -134,6 +214,7 @@ export const deletePrijava = async (
 };
 
 export const deleteSeminar = async (id: string) => {
+  await clearTransfersTo(id);
   const seminar = await Seminar.findOneAndDelete({ _id: id }).lean();
 
   return seminar;
@@ -215,20 +296,10 @@ export const searchFirmaSeminars = async (
       // Enrich each seminar with ukupnaNaknada from racuni
       const enrichedSeminars = aggData.seminars.map((seminar) => {
         const racunKey = `${aggData.firmaId.toString()}_${seminar.seminar_id.toString()}`;
-        let ukupnaNaknada = racuniMap.get(racunKey) ?? null;
-
-        // If no racun exists, calculate from participant counts and prices
-        if (ukupnaNaknada === null) {
-          const onlineTotal =
-            (seminar.onlineCena ?? 0) * (seminar.onlineUcesnici ?? 0);
-          const offlineTotal =
-            (seminar.offlineCena ?? 0) * (seminar.offlineUcesnici ?? 0);
-          ukupnaNaknada = onlineTotal + offlineTotal;
-        }
 
         return {
           ...seminar,
-          ukupnaNaknada,
+          ukupnaNaknada: racuniMap.get(racunKey) ?? seminar.ukupnaNaknada,
         };
       });
 
@@ -335,6 +406,7 @@ type SeminarAggregationItem = {
     totalUcesnici: number;
     onlineUcesnici: number;
     offlineUcesnici: number;
+    ukupnaNaknada: number;
   }[];
   totalUcesnici: number;
   onlineUcesnici: number;
@@ -394,6 +466,13 @@ const aggregateSeminarsByFirma = async (
   // Group by (firma, seminar) to calculate counts per seminar. A no-show keeps
   // the seminar in the list (it may be paid) but is not a participant.
   const attended = { $ne: ["$prijave.noShow", true] };
+  // A transferred person paid once, for the seminar they missed.
+  const paysHere = {
+    $and: [
+      { $not: ["$prijave.transferredFrom"] },
+      { $or: [attended, "$prijave.transferredTo"] },
+    ],
+  };
   pipeline.push({
     $group: {
       _id: {
@@ -425,6 +504,27 @@ const aggregateSeminarsByFirma = async (
           ],
         },
       },
+      ukupnaNaknada: {
+        $sum: {
+          $cond: [
+            paysHere,
+            {
+              $cond: [
+                { $eq: ["$prijave.prisustvo", "online"] },
+                "$onlineCena",
+                {
+                  $cond: [
+                    { $eq: ["$prijave.prisustvo", "offline"] },
+                    "$offlineCena",
+                    0,
+                  ],
+                },
+              ],
+            },
+            0,
+          ],
+        },
+      },
     },
   });
 
@@ -446,6 +546,7 @@ const aggregateSeminarsByFirma = async (
           totalUcesnici: "$totalUcesniciSeminar",
           onlineUcesnici: "$onlineUcesniciSeminar",
           offlineUcesnici: "$offlineUcesniciSeminar",
+          ukupnaNaknada: "$ukupnaNaknada",
         },
       },
       totalUcesnici: { $sum: "$totalUcesniciSeminar" },

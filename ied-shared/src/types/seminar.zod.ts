@@ -2,6 +2,13 @@ import { z } from "zod";
 import { zDate, zOptionalDate } from "./date.zod";
 import { zObjectId } from "./objectId.zod";
 
+// A copy, so it stays readable after that seminar is deleted.
+const TransferSchema = z.object({
+  seminar_id: z.string(),
+  naziv: z.string(),
+  datum: zOptionalDate(),
+});
+
 export const PrijavaSchema = z.object({
   _id: z.string().optional(),
   firma_id: z.string(),
@@ -20,9 +27,13 @@ export const PrijavaSchema = z.object({
   komercijalista: z.string().optional(),
   createdAt: zOptionalDate(),
   noShow: z.boolean().optional(),
+  transferredTo: TransferSchema.optional(),
+  transferredFrom: TransferSchema.optional(),
 });
 
 export const NoShowSchema = PrijavaSchema.pick({ noShow: true }).required();
+
+export const TransferPrijavaSchema = z.object({ seminar_id: zObjectId });
 
 export const SeminarSchema = z.object({
   _id: z.string().optional(),

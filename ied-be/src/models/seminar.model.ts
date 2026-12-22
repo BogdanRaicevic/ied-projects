@@ -13,6 +13,12 @@ export type SeminarType = {
   tipSeminara?: Types.ObjectId;
 };
 
+type TransferType = {
+  seminar_id: Types.ObjectId;
+  naziv: string;
+  datum?: Date;
+};
+
 export type PrijavaType = {
   _id?: Types.ObjectId;
   firma_id: Types.ObjectId;
@@ -30,7 +36,18 @@ export type PrijavaType = {
   komercijalista?: string;
   createdAt?: Date;
   noShow?: boolean;
+  transferredTo?: TransferType;
+  transferredFrom?: TransferType;
 };
+
+const transferSchema = new Schema<TransferType>(
+  {
+    seminar_id: { type: Schema.Types.ObjectId, required: true },
+    naziv: { type: String, required: true },
+    datum: Date,
+  },
+  { _id: false },
+);
 
 const prijavaSchema = new Schema<PrijavaType>({
   _id: { type: Schema.Types.ObjectId, default: () => new Types.ObjectId() },
@@ -51,6 +68,8 @@ const prijavaSchema = new Schema<PrijavaType>({
   komercijalista: { type: String, required: false },
   createdAt: { type: Date, default: Date.now },
   noShow: Boolean,
+  transferredTo: transferSchema,
+  transferredFrom: transferSchema,
 });
 
 const seminarSchema = new Schema<SeminarType>(

@@ -11,6 +11,7 @@ import {
   deletePrijava,
   deleteSeminar,
   setNoShow,
+  transferPrijava,
   updateSeminar,
 } from "../../api/seminari.api";
 import { seminarKeys } from "../queryKeys";
@@ -78,6 +79,25 @@ export function useNoShowMutation() {
       seminarId: string;
       noShow: boolean;
     }) => setNoShow(zaposleniId, seminarId, noShow),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
+    },
+  });
+}
+
+export function useTransferPrijavaMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      zaposleniId,
+      fromId,
+      toId,
+    }: {
+      zaposleniId: string;
+      fromId: string;
+      toId: string;
+    }) => transferPrijava(zaposleniId, fromId, toId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: seminarKeys.all });
     },

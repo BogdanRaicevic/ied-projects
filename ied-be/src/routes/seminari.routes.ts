@@ -5,6 +5,7 @@ import {
   NoShowSchema,
   PrijavaSchema,
   SeminarSchema,
+  TransferPrijavaSchema,
 } from "ied-shared";
 import { z } from "zod";
 import { createAuditMiddleware } from "../middleware/audit";
@@ -20,6 +21,7 @@ import {
   searchFirmaSeminars,
   searchSeminars,
   setNoShow,
+  transferPrijava,
   updateSeminar,
 } from "../services/seminar.service";
 
@@ -119,6 +121,27 @@ router.put(
     const seminar = await setNoShow(id, zaposleni_id, req.body.noShow);
     if (!seminar) {
       res.status(404).send("Prijava not found");
+      return;
+    }
+    res.json(seminar);
+  },
+);
+
+router.post(
+  "/transfer-prijava/:id/:zaposleni_id",
+  seminariAudit,
+  validateRequestBody(TransferPrijavaSchema),
+  async (req, res) => {
+    const { id, zaposleni_id } = req.params;
+    const seminar = await transferPrijava(
+      id,
+      zaposleni_id,
+      req.body.seminar_id,
+    );
+    if (!seminar) {
+      res
+        .status(409)
+        .json({ message: "Osoba je već prijavljena na taj seminar." });
       return;
     }
     res.json(seminar);
