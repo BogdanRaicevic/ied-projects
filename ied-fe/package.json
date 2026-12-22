@@ -16,11 +16,11 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@clerk/react": "^6.22.1",
+    "@clerk/react": "^6.22.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "^5.3.1",
-    "@hookform/resolvers": "^7.0.16",
+    "@hookform/resolvers": "^7.0.20",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",
     "@mui/system": "^7.3.11",
@@ -45,12 +45,12 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@types/node": "catalog:",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "globals": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "catalog:"
   },
   "engines": {
