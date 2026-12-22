@@ -20,7 +20,6 @@ import {
   searchFirmaSeminars,
   searchSeminars,
   setNoShow,
-  updatePrijava,
   updateSeminar,
 } from "../services/seminar.service";
 
@@ -108,18 +107,6 @@ router.post(
       return;
     }
     res.status(201).json(response);
-  },
-);
-
-router.post(
-  "/update-prijava/:id",
-  seminariAudit, // Apply audit middleware
-  validateRequestBody(PrijavaSchema),
-  async (req, res) => {
-    const { id } = req.params;
-    const prijava = req.body;
-    const response = await updatePrijava(id, prijava);
-    res.json(response);
   },
 );
 

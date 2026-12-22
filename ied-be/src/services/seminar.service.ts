@@ -1,3 +1,4 @@
+import { omit } from "es-toolkit";
 import type {
   ExtendedSearchSeminarType,
   FirmaSeminarSearchParams,
@@ -28,7 +29,9 @@ export const updateSeminar = async (
   id: string,
   seminarData: SeminarZodType,
 ): Promise<SeminarType> => {
-  const dataToUpdate = await prepareSeminarData(seminarData);
+  // The form holds prijave as they were when it was opened; saving them back
+  // would erase registrations and no-shows made since.
+  const dataToUpdate = omit(await prepareSeminarData(seminarData), ["prijave"]);
 
   const updatedSeminar = await Seminar.findByIdAndUpdate(id, dataToUpdate, {
     returnDocument: "after",
@@ -101,27 +104,6 @@ export const createPrijava = async (
 
   // Existence was already confirmed above, so null here means the $ne guard
   // rejected the update: the zaposleni is already registered.
-  return updatedSeminar;
-};
-
-export const updatePrijava = async (
-  seminar_id: string,
-  prijava: PrijavaZodType,
-) => {
-  if (!prijava._id) {
-    throw new Error("Prijava ID is required for an update.");
-  }
-  const transformedPrijava = transformPrijavaToDb(prijava as PrijavaZodType);
-
-  const updatedSeminar = await Seminar.findOneAndUpdate(
-    {
-      _id: { $eq: seminar_id },
-      "prijave._id": { $eq: transformedPrijava._id },
-    },
-    { $set: { "prijave.$": transformedPrijava } },
-    { returnDocument: "after" },
-  ).lean();
-
   return updatedSeminar;
 };
 
