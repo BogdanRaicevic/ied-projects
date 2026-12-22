@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   ExtendedSearchSeminarZod,
   FirmaSeminarSearchParamsSchema,
+  NoShowSchema,
   PrijavaSchema,
   SeminarSchema,
 } from "ied-shared";
@@ -18,6 +19,7 @@ import {
   getSeminarById,
   searchFirmaSeminars,
   searchSeminars,
+  setNoShow,
   updatePrijava,
   updateSeminar,
 } from "../services/seminar.service";
@@ -118,6 +120,21 @@ router.post(
     const prijava = req.body;
     const response = await updatePrijava(id, prijava);
     res.json(response);
+  },
+);
+
+router.put(
+  "/no-show/:id/:zaposleni_id",
+  seminariAudit,
+  validateRequestBody(NoShowSchema),
+  async (req, res) => {
+    const { id, zaposleni_id } = req.params;
+    const seminar = await setNoShow(id, zaposleni_id, req.body.noShow);
+    if (!seminar) {
+      res.status(404).send("Prijava not found");
+      return;
+    }
+    res.json(seminar);
   },
 );
 

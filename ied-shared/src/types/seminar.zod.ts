@@ -19,7 +19,10 @@ export const PrijavaSchema = z.object({
     .default("email"),
   komercijalista: z.string().optional(),
   createdAt: zOptionalDate(),
+  noShow: z.boolean().optional(),
 });
+
+export const NoShowSchema = PrijavaSchema.pick({ noShow: true }).required();
 
 export const SeminarSchema = z.object({
   _id: z.string().optional(),

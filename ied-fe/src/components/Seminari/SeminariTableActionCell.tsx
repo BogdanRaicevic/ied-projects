@@ -52,6 +52,10 @@ const SeminariTableActionCell = memo(
     seminar: Partial<SeminarZodType>;
     onEdit: (seminar: Partial<SeminarZodType>) => void;
   }) => {
+    const prijave = useMemo(
+      () => (seminar.prijave ?? []).filter((prijava) => !prijava.noShow),
+      [seminar.prijave],
+    );
     const deleteSeminarMutation = useDeleteSeminarMutation();
     const [isCertificateDialogOpen, setIsCertificateDialogOpen] =
       useState(false);
@@ -81,8 +85,8 @@ const SeminariTableActionCell = memo(
 
     const handleExportUcesnikaSeminara = (seminar: Partial<SeminarZodType>) => {
       let csv = "Redni Broj, Naziv firme, Ime i Prezime, Email\n";
-      const data = seminar.prijave
-        ?.map(
+      const data = prijave
+        .map(
           (p, index) =>
             `${index + 1},${p.firma_naziv},${p.zaposleni_ime} ${p.zaposleni_prezime},${p.zaposleni_email}`,
         )
@@ -96,8 +100,8 @@ const SeminariTableActionCell = memo(
       const csvRows: string =
         `${seminar.naziv}\n` +
         "Redni Broj, Naziv firme, Ime i Prezime, Email\n" +
-        seminar.prijave
-          ?.map((p, index) => {
+        prijave
+          .map((p, index) => {
             return `${index + 1}, ${p.firma_naziv},${p.zaposleni_ime} ${p.zaposleni_prezime},${p.zaposleni_email}`;
           })
           .join("\n");
@@ -108,7 +112,7 @@ const SeminariTableActionCell = memo(
     const dialogMessages = useMemo(() => {
       const messages: string[] = [];
 
-      if (!seminar.prijave?.length) {
+      if (!prijave.length) {
         messages.push(
           "Nema prijava za seminar. Sertifikati ne mogu biti generisani.",
         );
@@ -126,7 +130,7 @@ const SeminariTableActionCell = memo(
         );
       }
 
-      const warningMessages = (seminar.prijave || [])
+      const warningMessages = prijave
         .map((prijava) => getCertificateWarning(prijava))
         .filter((message): message is string => Boolean(message));
 
@@ -137,10 +141,7 @@ const SeminariTableActionCell = memo(
         messages.push(...warningMessages);
       }
 
-      if (
-        seminar.prijave?.length &&
-        warningMessages.length === seminar.prijave.length
-      ) {
+      if (prijave.length > 0 && warningMessages.length === prijave.length) {
         messages.unshift(
           "Za nijednog prijavljenog korisnika nije moguće generisati sertifikat.",
         );
@@ -151,23 +152,19 @@ const SeminariTableActionCell = memo(
       }
 
       return messages;
-    }, [seminar.datumi, seminar.naziv, seminar.prijave, errorMessage]);
+    }, [seminar.datumi, seminar.naziv, prijave, errorMessage]);
 
     const disableDialogConfirm = useMemo(() => {
-      if (
-        !seminar.prijave?.length ||
-        !seminar.naziv ||
-        !seminar.datumi?.length
-      ) {
+      if (!prijave.length || !seminar.naziv || !seminar.datumi?.length) {
         return true;
       }
 
-      const invalidCount = (seminar.prijave || []).filter((prijava) =>
+      const invalidCount = prijave.filter((prijava) =>
         Boolean(getCertificateWarning(prijava)),
       ).length;
 
-      return invalidCount === seminar.prijave.length;
-    }, [seminar.datumi, seminar.naziv, seminar.prijave]);
+      return invalidCount === prijave.length;
+    }, [seminar.datumi, seminar.naziv, prijave]);
 
     const handleOpenCertificateDialog = () => {
       clearErrors();
@@ -188,12 +185,12 @@ const SeminariTableActionCell = memo(
       templateKey,
     }: CertificateDialogSubmitValues) => {
       const datumi = seminar.datumi ?? [];
-      if (!seminar.prijave?.length || !seminar.naziv || datumi.length === 0) {
+      if (!prijave.length || !seminar.naziv || datumi.length === 0) {
         return;
       }
 
       const { sertifikati } = buildBatchSertifikati(
-        seminar.prijave,
+        prijave,
         certificateNumber,
         seminar.naziv,
         datumi,

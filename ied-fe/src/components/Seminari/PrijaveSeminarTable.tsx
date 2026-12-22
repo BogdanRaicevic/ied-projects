@@ -2,10 +2,14 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import MonetizationOnIcon from "@mui/icons-material/MonetizationOn";
+import PersonIcon from "@mui/icons-material/Person";
+import PersonOffIcon from "@mui/icons-material/PersonOff";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import {
+  Alert,
   Badge,
   Box,
+  Chip,
   Collapse,
   IconButton,
   Stack,
@@ -23,6 +27,7 @@ import { useNavigate } from "react-router-dom";
 import {
   useDeletePrijavaMutation,
   useGenerateSertifikatiMutation,
+  useNoShowMutation,
 } from "../../hooks/seminar/useSeminarMutations";
 import {
   buildSingleSertifikat,
@@ -64,6 +69,8 @@ export default function PrijaveSeminarTable({
   };
 
   const deletePrijava = useDeletePrijavaMutation();
+  const noShow = useNoShowMutation();
+  const attending = prijave.filter((prijava) => !prijava.noShow);
 
   const onPrijavaDelete = async (zaposleni_id: string, seminar_id: string) => {
     const confirmed = window.confirm(
@@ -79,7 +86,7 @@ export default function PrijaveSeminarTable({
 
   const navigate = useNavigate();
   const handleCreateRacun = () => {
-    navigate("/racuni", { state: { prijave, seminarId } });
+    navigate("/racuni", { state: { prijave: attending, seminarId } });
   };
 
   const handleOpenCertificateDialog = (prijava: PrijavaZodType) => {
@@ -140,7 +147,7 @@ export default function PrijaveSeminarTable({
   // `firmaId` is intentionally not passed separately — V2's prefill hook
   // reads it from `prijave[0].firma_id` to match V1's existing convention.
   const handleCreateRacunV2 = () => {
-    navigate("/racuni-v2", { state: { prijave, seminarId } });
+    navigate("/racuni-v2", { state: { prijave: attending, seminarId } });
   };
 
   return (
@@ -157,50 +164,52 @@ export default function PrijaveSeminarTable({
           </IconButton>
         </TableCell>
         <TableCell>
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <Tooltip title="Kreiraj račun (V1)">
-              <IconButton
-                color="success"
-                onClick={() => {
-                  handleCreateRacun();
-                }}
-              >
-                <MonetizationOnIcon />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Kreiraj V2 račun">
-              {/* Same icon as V1 keeps the action recognizable as "create
-                  račun"; the small "V2" badge is the only visual
-                  differentiator. Different icon would suggest a different
-                  action — these do the same thing on different stacks. */}
-              <IconButton
-                color="primary"
-                onClick={() => {
-                  handleCreateRacunV2();
-                }}
-              >
-                <Badge
-                  badgeContent="V2"
-                  color="primary"
-                  overlap="circular"
-                  anchorOrigin={{
-                    vertical: "bottom",
-                    horizontal: "right",
-                  }}
-                  sx={{
-                    "& .MuiBadge-badge": {
-                      fontSize: "0.55rem",
-                      height: 14,
-                      minWidth: 18,
-                      padding: "0 4px",
-                    },
+          {attending.length > 0 && (
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <Tooltip title="Kreiraj račun (V1)">
+                <IconButton
+                  color="success"
+                  onClick={() => {
+                    handleCreateRacun();
                   }}
                 >
                   <MonetizationOnIcon />
-                </Badge>
-              </IconButton>
-            </Tooltip>
-          </Stack>
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Kreiraj V2 račun">
+                {/* Same icon as V1 keeps the action recognizable as "create
+                  račun"; the small "V2" badge is the only visual
+                  differentiator. Different icon would suggest a different
+                  action — these do the same thing on different stacks. */}
+                <IconButton
+                  color="primary"
+                  onClick={() => {
+                    handleCreateRacunV2();
+                  }}
+                >
+                  <Badge
+                    badgeContent="V2"
+                    color="primary"
+                    overlap="circular"
+                    anchorOrigin={{
+                      vertical: "bottom",
+                      horizontal: "right",
+                    }}
+                    sx={{
+                      "& .MuiBadge-badge": {
+                        fontSize: "0.55rem",
+                        height: 14,
+                        minWidth: 18,
+                        padding: "0 4px",
+                      },
+                    }}
+                  >
+                    <MonetizationOnIcon />
+                  </Badge>
+                </IconButton>
+              </Tooltip>
+            </Stack>
+          )}
         </TableCell>
         <TableCell>{prijave[0]?.firma_naziv}</TableCell>
         <TableCell>{prijave[0]?.firma_email}</TableCell>
@@ -214,6 +223,11 @@ export default function PrijaveSeminarTable({
               <Typography variant="h6" gutterBottom component="div">
                 Prijavljeni
               </Typography>
+              {noShow.isError && (
+                <Alert severity="error">
+                  Greška pri čuvanju dolaska. Pokušajte ponovo.
+                </Alert>
+              )}
               <Table size="small" aria-label="prijave">
                 <TableHead>
                   <TableRow>
@@ -231,14 +245,40 @@ export default function PrijaveSeminarTable({
                     <TableRow key={prijava.zaposleni_id}>
                       <TableCell>
                         <Box sx={{ display: "flex", gap: 1 }}>
-                          <Tooltip title="Generiši sertifikat">
+                          {!prijava.noShow && (
+                            <Tooltip title="Generiši sertifikat">
+                              <IconButton
+                                color="success"
+                                onClick={() =>
+                                  handleOpenCertificateDialog(prijava)
+                                }
+                              >
+                                <WorkspacePremiumIcon />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          <Tooltip
+                            title={
+                              prijava.noShow
+                                ? "Poništi „Nije došao“"
+                                : "Označi da nije došao"
+                            }
+                          >
                             <IconButton
-                              color="success"
+                              color="warning"
                               onClick={() =>
-                                handleOpenCertificateDialog(prijava)
+                                noShow.mutate({
+                                  zaposleniId: prijava.zaposleni_id,
+                                  seminarId,
+                                  noShow: !prijava.noShow,
+                                })
                               }
                             >
-                              <WorkspacePremiumIcon />
+                              {prijava.noShow ? (
+                                <PersonIcon />
+                              ) : (
+                                <PersonOffIcon />
+                              )}
                             </IconButton>
                           </Tooltip>
                           <IconButton
@@ -255,7 +295,17 @@ export default function PrijaveSeminarTable({
                       <TableCell>{prijava.zaposleni_prezime}</TableCell>
                       <TableCell>{prijava.zaposleni_email}</TableCell>
                       <TableCell>{prijava.zaposleni_telefon}</TableCell>
-                      <TableCell>{prijava.prisustvo}</TableCell>
+                      <TableCell>
+                        {prijava.noShow ? (
+                          <Chip
+                            label="Nije došao"
+                            color="warning"
+                            size="small"
+                          />
+                        ) : (
+                          prijava.prisustvo
+                        )}
+                      </TableCell>
                       <TableCell>{prijava.vrsta_prijave}</TableCell>
                     </TableRow>
                   ))}

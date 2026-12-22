@@ -29,6 +29,7 @@ export type PrijavaType = {
   vrsta_prijave: "telefon" | "email" | "drustvene_mreze";
   komercijalista?: string;
   createdAt?: Date;
+  noShow?: boolean;
 };
 
 const prijavaSchema = new Schema<PrijavaType>({
@@ -49,6 +50,7 @@ const prijavaSchema = new Schema<PrijavaType>({
   },
   komercijalista: { type: String, required: false },
   createdAt: { type: Date, default: Date.now },
+  noShow: Boolean,
 });
 
 const seminarSchema = new Schema<SeminarType>(

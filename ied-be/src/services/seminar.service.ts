@@ -125,6 +125,17 @@ export const updatePrijava = async (
   return updatedSeminar;
 };
 
+export const setNoShow = async (
+  seminar_id: string,
+  zaposleni_id: string,
+  noShow: boolean,
+) =>
+  Seminar.findOneAndUpdate(
+    { _id: seminar_id, "prijave.zaposleni_id": zaposleni_id },
+    { $set: { "prijave.$.noShow": noShow } },
+    { returnDocument: "after" },
+  ).lean();
+
 export const deletePrijava = async (
   zaposleni_id: string,
   seminar_id: string,
@@ -398,7 +409,9 @@ const aggregateSeminarsByFirma = async (
     },
   );
 
-  // Group by (firma, seminar) to calculate counts per seminar
+  // Group by (firma, seminar) to calculate counts per seminar. A no-show keeps
+  // the seminar in the list (it may be paid) but is not a participant.
+  const attended = { $ne: ["$prijave.noShow", true] };
   pipeline.push({
     $group: {
       _id: {
@@ -411,12 +424,24 @@ const aggregateSeminarsByFirma = async (
       offlineCena: { $first: "$offlineCena" },
       datumi: { $first: "$datumi" },
       lokacija: { $first: "$lokacija" },
-      totalUcesniciSeminar: { $sum: 1 },
+      totalUcesniciSeminar: { $sum: { $cond: [attended, 1, 0] } },
       onlineUcesniciSeminar: {
-        $sum: { $cond: [{ $eq: ["$prijave.prisustvo", "online"] }, 1, 0] },
+        $sum: {
+          $cond: [
+            { $and: [attended, { $eq: ["$prijave.prisustvo", "online"] }] },
+            1,
+            0,
+          ],
+        },
       },
       offlineUcesniciSeminar: {
-        $sum: { $cond: [{ $eq: ["$prijave.prisustvo", "offline"] }, 1, 0] },
+        $sum: {
+          $cond: [
+            { $and: [attended, { $eq: ["$prijave.prisustvo", "offline"] }] },
+            1,
+            0,
+          ],
+        },
       },
     },
   });
