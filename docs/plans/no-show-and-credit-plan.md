@@ -135,7 +135,7 @@ before this existed.
 
 ## Work, one PR each
 
-- [ ] 1. No-show on the registration, plus statistics, invoice creation and certificates.
+- [x] 1. No-show on the registration, plus statistics, invoice creation and certificates.
 - [ ] 2. Transfer.
 - [ ] 3. Credits on the company page: from a no-show, by hand, use, refund,
   cancel. History and comment lines, tested for every change type.

@@ -10,6 +10,7 @@ import {
   createSeminar,
   deletePrijava,
   deleteSeminar,
+  setNoShow,
   updateSeminar,
 } from "../../api/seminari.api";
 import { seminarKeys } from "../queryKeys";
@@ -58,6 +59,25 @@ export function useDeletePrijavaMutation() {
       zaposleniId: string;
       seminarId: string;
     }) => deletePrijava(zaposleniId, seminarId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
+    },
+  });
+}
+
+export function useNoShowMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      zaposleniId,
+      seminarId,
+      noShow,
+    }: {
+      zaposleniId: string;
+      seminarId: string;
+      noShow: boolean;
+    }) => setNoShow(zaposleniId, seminarId, noShow),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: seminarKeys.all });
     },

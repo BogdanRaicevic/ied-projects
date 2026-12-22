@@ -120,7 +120,8 @@ export default function SeminariTable({
 
     {
       header: "Broj Učesnika",
-      accessorFn: (row) => row.prijave?.length || 0,
+      accessorFn: (row) =>
+        row.prijave?.filter((prijava) => !prijava.noShow).length || 0,
     },
   ];
 

@@ -95,6 +95,19 @@ export const createPrijava = async (
   }
 };
 
+export const setNoShow = async (
+  zaposleni_id: string,
+  seminar_id: string,
+  noShow: boolean,
+) => {
+  const response = await axiosInstanceWithAuth.put(
+    `/api/seminari/no-show/${seminar_id}/${zaposleni_id}`,
+    { noShow },
+  );
+
+  return response.data;
+};
+
 export const deletePrijava = async (
   zaposleni_id: string,
   seminar_id: string,
