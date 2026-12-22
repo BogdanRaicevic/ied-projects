@@ -83,9 +83,6 @@ export default function PrijaveSeminarTable({
   const deletePrijava = useDeletePrijavaMutation();
   const noShow = useNoShowMutation();
   const noShowCount = prijave.filter((prijava) => prijava.noShow).length;
-  const toInvoice = prijave.filter(
-    (prijava) => !prijava.noShow && !prijava.transferredFrom,
-  );
 
   const onPrijavaDelete = async (zaposleni_id: string, seminar_id: string) => {
     const confirmed = window.confirm(
@@ -100,8 +97,14 @@ export default function PrijaveSeminarTable({
   };
 
   const navigate = useNavigate();
-  const handleCreateRacun = () => {
-    navigate("/racuni", { state: { prijave: toInvoice, seminarId } });
+  const createRacun = (path: "/racuni" | "/racuni-v2") => {
+    navigate(path, {
+      state: {
+        prijave: prijave.filter((prijava) => !prijava.noShow),
+        firmaId: prijave[0]?.firma_id,
+        seminarId,
+      },
+    });
   };
 
   const handleOpenCertificateDialog = (prijava: PrijavaZodType) => {
@@ -157,14 +160,6 @@ export default function PrijaveSeminarTable({
     });
   };
 
-  // Story 7.2.1/7.2.2: V2 entry mirrors V1's nav-state shape
-  // (`{ prijave, seminarId }`) so the same handler signature works for both.
-  // `firmaId` is intentionally not passed separately — V2's prefill hook
-  // reads it from `prijave[0].firma_id` to match V1's existing convention.
-  const handleCreateRacunV2 = () => {
-    navigate("/racuni-v2", { state: { prijave: toInvoice, seminarId } });
-  };
-
   return (
     <>
       <TableRow sx={{ backgroundColor: "#95bb9f" }}>
@@ -179,52 +174,50 @@ export default function PrijaveSeminarTable({
           </IconButton>
         </TableCell>
         <TableCell>
-          {toInvoice.length > 0 && (
-            <Stack direction="row" spacing={0.5} alignItems="center">
-              <Tooltip title="Kreiraj račun (V1)">
-                <IconButton
-                  color="success"
-                  onClick={() => {
-                    handleCreateRacun();
-                  }}
-                >
-                  <MonetizationOnIcon />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Kreiraj V2 račun">
-                {/* Same icon as V1 keeps the action recognizable as "create
+          <Stack direction="row" spacing={0.5} alignItems="center">
+            <Tooltip title="Kreiraj račun (V1)">
+              <IconButton
+                color="success"
+                onClick={() => {
+                  createRacun("/racuni");
+                }}
+              >
+                <MonetizationOnIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Kreiraj V2 račun">
+              {/* Same icon as V1 keeps the action recognizable as "create
                   račun"; the small "V2" badge is the only visual
                   differentiator. Different icon would suggest a different
                   action — these do the same thing on different stacks. */}
-                <IconButton
+              <IconButton
+                color="primary"
+                onClick={() => {
+                  createRacun("/racuni-v2");
+                }}
+              >
+                <Badge
+                  badgeContent="V2"
                   color="primary"
-                  onClick={() => {
-                    handleCreateRacunV2();
+                  overlap="circular"
+                  anchorOrigin={{
+                    vertical: "bottom",
+                    horizontal: "right",
+                  }}
+                  sx={{
+                    "& .MuiBadge-badge": {
+                      fontSize: "0.55rem",
+                      height: 14,
+                      minWidth: 18,
+                      padding: "0 4px",
+                    },
                   }}
                 >
-                  <Badge
-                    badgeContent="V2"
-                    color="primary"
-                    overlap="circular"
-                    anchorOrigin={{
-                      vertical: "bottom",
-                      horizontal: "right",
-                    }}
-                    sx={{
-                      "& .MuiBadge-badge": {
-                        fontSize: "0.55rem",
-                        height: 14,
-                        minWidth: 18,
-                        padding: "0 4px",
-                      },
-                    }}
-                  >
-                    <MonetizationOnIcon />
-                  </Badge>
-                </IconButton>
-              </Tooltip>
-            </Stack>
-          )}
+                  <MonetizationOnIcon />
+                </Badge>
+              </IconButton>
+            </Tooltip>
+          </Stack>
         </TableCell>
         <TableCell>{prijave[0]?.firma_naziv}</TableCell>
         <TableCell>{prijave[0]?.firma_email}</TableCell>

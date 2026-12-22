@@ -71,8 +71,8 @@ export default function Racuni() {
     const fetchFirma = async () => {
       try {
         // Fetch firma
-        if (prijave[0]?.firma_id) {
-          const firmaData = await fetchSingleFirma(prijave[0].firma_id);
+        if (location.state?.firmaId) {
+          const firmaData = await fetchSingleFirma(location.state.firmaId);
           setFirma(firmaData);
         }
 
