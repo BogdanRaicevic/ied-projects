@@ -7,6 +7,7 @@ import { TipSeminara } from "../../src/models/tip_seminara.model";
 import { search } from "../../src/services/firma.service";
 import {
   createSeminar,
+  setNoShow,
   updateSeminar,
 } from "../../src/services/seminar.service";
 
@@ -22,17 +23,8 @@ describe("seminar.service createSeminar / updateSeminar", () => {
     zaposleni_id: zaposleniId.toString(),
   };
 
-  it("stores prijava firma_id and zaposleni_id as ObjectId on create and update", async () => {
+  it("stores prijava firma_id and zaposleni_id as ObjectId", async () => {
     const created = await createSeminar(
-      SeminarSchema.parse({ naziv: "S", prijave: [prijava] }),
-    );
-    expect(await storedPrijava(created._id)).toMatchObject({
-      firma_id: firmaId,
-      zaposleni_id: zaposleniId,
-    });
-
-    await updateSeminar(
-      created._id.toString(),
       SeminarSchema.parse({ naziv: "S", prijave: [prijava] }),
     );
     expect(await storedPrijava(created._id)).toMatchObject({
@@ -41,12 +33,29 @@ describe("seminar.service createSeminar / updateSeminar", () => {
     });
   });
 
-  it("a firma registered through an updated seminar is found by seminar search", async () => {
-    await Firma.create({ _id: firmaId, naziv_firme: "Firma" });
-    const seminar = await createSeminar(SeminarSchema.parse({ naziv: "S2" }));
+  it("keeps a no-show and a prijava added after the edit form was opened", async () => {
+    const created = await createSeminar(
+      SeminarSchema.parse({ naziv: "Old", prijave: [prijava] }),
+    );
+    const id = created._id.toString();
+    const openedForm = SeminarSchema.parse(JSON.parse(JSON.stringify(created)));
+    await setNoShow(id, prijava.zaposleni_id, true);
+    await Seminar.updateOne(
+      { _id: id },
+      {
+        $push: { prijave: { ...prijava, zaposleni_id: new Types.ObjectId() } },
+      },
+    );
 
-    await updateSeminar(
-      seminar._id.toString(),
+    const edited = await updateSeminar(id, { ...openedForm, naziv: "New" });
+
+    expect(edited.naziv).toBe("New");
+    expect(edited.prijave.map((p) => p.noShow)).toEqual([true, undefined]);
+  });
+
+  it("a firma registered for a seminar is found by seminar search", async () => {
+    await Firma.create({ _id: firmaId, naziv_firme: "Firma" });
+    const seminar = await createSeminar(
       SeminarSchema.parse({ naziv: "S2", prijave: [prijava] }),
     );
 

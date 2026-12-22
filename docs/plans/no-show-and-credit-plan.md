@@ -123,8 +123,8 @@ before this existed.
 
 ## What else must change, or the numbers go wrong
 
-- **Editing a seminar** saves all its registrations again. The new fields must be
-  in the shared schema, or that edit deletes them.
+- **Editing a seminar** must not save its registrations. The form holds an old copy
+  and would erase changes made since.
 - **Statistics per company and seminar** count every registration. A no-show must
   not count as a participant.
 - **Money in the same statistics:** a seminar without a proforma is counted as
