@@ -82,6 +82,7 @@ export default function PrijaveSeminarTable({
 
   const deletePrijava = useDeletePrijavaMutation();
   const noShow = useNoShowMutation();
+  const noShowCount = prijave.filter((prijava) => prijava.noShow).length;
   const toInvoice = prijave.filter(
     (prijava) => !prijava.noShow && !prijava.transferredFrom,
   );
@@ -228,7 +229,17 @@ export default function PrijaveSeminarTable({
         <TableCell>{prijave[0]?.firma_naziv}</TableCell>
         <TableCell>{prijave[0]?.firma_email}</TableCell>
         <TableCell>{prijave[0]?.firma_telefon}</TableCell>
-        <TableCell>{prijave.length}</TableCell>
+        <TableCell>
+          {prijave.length}
+          {noShowCount > 0 && (
+            <Box
+              component="span"
+              sx={{ ml: 0.5, color: "error.dark", fontWeight: "bold" }}
+            >
+              -{noShowCount}
+            </Box>
+          )}
+        </TableCell>
       </TableRow>
       <TableRow key={prijave[0]?.firma_id} sx={{ backgroundColor: "#c8d3c8" }}>
         <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
