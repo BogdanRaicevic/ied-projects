@@ -2,7 +2,7 @@
 
 Someone paid and doesn't come. We keep the money: they move to a later seminar,
 or their company gets a credit.
-Separate from invoices V2. The two meet only in step 6.
+Separate from invoices V2. The two meet only in step 5.
 Tick an item in the commit that does it. Delete it when it ships.
 
 Names in code: client company = `firma`, registration = `prijava`,
@@ -25,7 +25,7 @@ New code gets English names. Labels on screen stay Serbian.
 - The person gets a registration on the new seminar that says where they came
   from. The old one says where they went.
 - A transfer never touches money. On the new seminar the person is invoiced like
-  anyone else. If the company already paid, add a credit; the invoice deducts it.
+  anyone else. If the company already paid, add a credit.
 - If they miss the new seminar too, the same steps work again.
 
 ## Credit: no date yet, or a different seminar
@@ -110,11 +110,6 @@ sum. So the history costs nothing extra: it is how the amount is calculated.
   history. Add, use, refund and cancel are done here.
 - **Registering someone for a seminar**: a notice that the company has credit, with
   the amount and issuer. Otherwise it would be forgotten at that moment.
-- **Invoice form V1**: when the company is loaded, its available credit is shown in
-  the "Primalac računa" section, per issuer. No credit: nothing is shown.
-  The totals get a deduction, only for a credit of the invoice's issuer and never
-  below 0: ukupna naknada (with PDV) 30.000 − kredit 24.000 = za uplatu 6.000.
-- **Invoice form V2**: must have it too, place not decided (open question 3).
 
 ### Adding a credit by hand
 
@@ -134,8 +129,7 @@ before this existed.
 - **Statistics per company and seminar** count every registration. A no-show must
   not count as a participant.
 - **Money in the same statistics:** a seminar without a proforma is counted as
-  people × price. A transferred person would be counted as paid twice, so leave them out.
-  When invoices deduct credit, count the amount to pay, or the same money counts twice.
+  people × price. A no-show doesn't count; a transferred person counts on the new seminar.
 - **Creating an invoice from a seminar** counts everyone from the company. A
   no-show is left out; a transferred person counts on the new seminar.
 - **Certificates** are not offered for a no-show.
@@ -146,9 +140,8 @@ before this existed.
 - [x] 2. Transfer.
 - [ ] 3. Credits on the company page: from a no-show, by hand, use, refund,
   cancel. History and comment lines, tested for every change type.
-- [ ] 4. Invoice form V1: show the credit and deduct it in the totals.
-- [ ] 5. Credits page with the yellow notice, and the notice when registering.
-- [ ] 6. After invoices V2 can save proformas: deduct the credit on the proforma
+- [ ] 4. Credits page with the yellow notice, and the notice when registering.
+- [ ] 5. After invoices V2 can save proformas: deduct the credit on the proforma
   (30.000 − credit 24.000 = 6.000 to pay) and count that as a use of the credit.
 
 Existing data needs no migration.
@@ -160,8 +153,3 @@ Existing data needs no migration.
 2. For the accountant or a lawyer: when a credit is cancelled, the company has paid
    and got no seminar. Can we keep the money, and how is it booked? If this depends
    on terms the company accepts when registering, add them to the registration or proforma.
-3. Invoices V2: where do we show the company's credit and the deduction? Candidates:
-   the company section, the totals panel, or both as in V1.
-4. Invoices V1: is the deduction also printed on the document, and does saving the
-   invoice record the credit as used? Proposed: printed, and staff record the use on
-   the company page.

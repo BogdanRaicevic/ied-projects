@@ -14,6 +14,7 @@ import {
   type SeminarType,
 } from "./../models/seminar.model";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
+import { formatToLocalDate } from "../utils/docx.utils";
 import { escapeRegex, toDateRangeFilter } from "../utils/utils";
 import { resolveTipSeminaraId } from "./tip_seminara.service";
 
@@ -95,7 +96,7 @@ export const createPrijava = async (
   // Atomically find the seminar and push the new prijava if the zaposleni is not already registered
   const updatedSeminar = await Seminar.findOneAndUpdate(
     {
-      _id: seminar_id,
+      _id: { $eq: seminar_id },
       "prijave.zaposleni_id": { $ne: transformedPrijava.zaposleni_id },
     },
     { $push: { prijave: transformedPrijava } },
@@ -131,23 +132,17 @@ export const transferPrijava = async (
   from_id: string,
   zaposleni_id: string,
   to_id: string,
+  prisustvo: PrijavaType["prisustvo"],
 ) => {
-  const [from, to] = await Promise.all([
-    Seminar.findById(from_id).lean(),
-    Seminar.findById(to_id).lean(),
-  ]);
+  const from = await Seminar.findById(from_id).lean();
   const prijava = from?.prijave.find(
     (p) => p.zaposleni_id.toString() === zaposleni_id,
   );
-  if (!from || !to || !prijava?.noShow || prijava.transferredTo) {
-    throw new Error(
-      "Transfer needs two existing seminars and a no-show not transferred yet",
-    );
+  if (!from || !prijava?.noShow || prijava.transferredTo) {
+    throw new Error("Only a no-show that was not transferred yet can be moved");
   }
 
-  // shortcut: two writes without a transaction, use one if MongoDB becomes a
-  // replica set. This order leaves a visible, deletable prijava if the second fails.
-  const created = await createPrijava(to_id, {
+  const to = await createPrijava(to_id, {
     // Without komercijalista, or the sale is counted for them twice.
     ...omit(prijava, [
       "_id",
@@ -158,17 +153,31 @@ export const transferPrijava = async (
     ]),
     firma_id: prijava.firma_id.toString(),
     zaposleni_id,
+    prisustvo,
     transferredFrom: transferOf(from),
   });
-  if (!created) {
-    return null;
-  }
+  if (!to) return null;
 
-  return await Seminar.findOneAndUpdate(
-    { _id: from_id, "prijave.zaposleni_id": zaposleni_id },
+  const updated = await Seminar.findOneAndUpdate(
+    {
+      _id: from_id,
+      prijave: {
+        $elemMatch: { zaposleni_id, noShow: true, transferredTo: null },
+      },
+    },
     { $set: { "prijave.$.transferredTo": transferOf(to) } },
     { returnDocument: "after" },
   ).lean();
+  if (!updated) {
+    await Seminar.updateOne(
+      { _id: to._id },
+      { $pull: { prijave: { zaposleni_id } } },
+    );
+    throw new Error("Someone else changed this prijava at the same time");
+  }
+
+  await addPrijavaComment(prijava, to.naziv);
+  return updated;
 };
 
 // Lets people be transferred again when the prijava they were moved to is gone.
@@ -296,10 +305,20 @@ export const searchFirmaSeminars = async (
       // Enrich each seminar with ukupnaNaknada from racuni
       const enrichedSeminars = aggData.seminars.map((seminar) => {
         const racunKey = `${aggData.firmaId.toString()}_${seminar.seminar_id.toString()}`;
+        let ukupnaNaknada = racuniMap.get(racunKey) ?? null;
+
+        // If no racun exists, calculate from participant counts and prices
+        if (ukupnaNaknada === null) {
+          const onlineTotal =
+            (seminar.onlineCena ?? 0) * (seminar.onlineUcesnici ?? 0);
+          const offlineTotal =
+            (seminar.offlineCena ?? 0) * (seminar.offlineUcesnici ?? 0);
+          ukupnaNaknada = onlineTotal + offlineTotal;
+        }
 
         return {
           ...seminar,
-          ukupnaNaknada: racuniMap.get(racunKey) ?? seminar.ukupnaNaknada,
+          ukupnaNaknada,
         };
       });
 
@@ -406,7 +425,6 @@ type SeminarAggregationItem = {
     totalUcesnici: number;
     onlineUcesnici: number;
     offlineUcesnici: number;
-    ukupnaNaknada: number;
   }[];
   totalUcesnici: number;
   onlineUcesnici: number;
@@ -466,13 +484,6 @@ const aggregateSeminarsByFirma = async (
   // Group by (firma, seminar) to calculate counts per seminar. A no-show keeps
   // the seminar in the list (it may be paid) but is not a participant.
   const attended = { $ne: ["$prijave.noShow", true] };
-  // A transferred person paid once, for the seminar they missed.
-  const paysHere = {
-    $and: [
-      { $not: ["$prijave.transferredFrom"] },
-      { $or: [attended, "$prijave.transferredTo"] },
-    ],
-  };
   pipeline.push({
     $group: {
       _id: {
@@ -504,27 +515,6 @@ const aggregateSeminarsByFirma = async (
           ],
         },
       },
-      ukupnaNaknada: {
-        $sum: {
-          $cond: [
-            paysHere,
-            {
-              $cond: [
-                { $eq: ["$prijave.prisustvo", "online"] },
-                "$onlineCena",
-                {
-                  $cond: [
-                    { $eq: ["$prijave.prisustvo", "offline"] },
-                    "$offlineCena",
-                    0,
-                  ],
-                },
-              ],
-            },
-            0,
-          ],
-        },
-      },
     },
   });
 
@@ -546,7 +536,6 @@ const aggregateSeminarsByFirma = async (
           totalUcesnici: "$totalUcesniciSeminar",
           onlineUcesnici: "$onlineUcesniciSeminar",
           offlineUcesnici: "$offlineUcesniciSeminar",
-          ukupnaNaknada: "$ukupnaNaknada",
         },
       },
       totalUcesnici: { $sum: "$totalUcesniciSeminar" },
@@ -626,6 +615,46 @@ const fetchRacuniForSeminars = async (
 
   return racuniMap;
 };
+
+// The same line the app writes when a zaposleni is registered.
+async function addPrijavaComment(prijava: PrijavaType, seminarNaziv: string) {
+  const imePrezime =
+    `${prijava.zaposleni_ime || ""} ${prijava.zaposleni_prezime || ""}`.trim();
+  const line = `\n${formatToLocalDate(new Date())} - ${imePrezime} - ${seminarNaziv} - PRIJAVA`;
+  const append = (field: string) => ({
+    $concat: [{ $ifNull: [field, ""] }, line],
+  });
+
+  await Firma.updateOne(
+    { _id: prijava.firma_id },
+    [
+      {
+        $set: {
+          komentar: append("$komentar"),
+          zaposleni: {
+            $map: {
+              input: "$zaposleni",
+              as: "z",
+              in: {
+                $cond: [
+                  { $eq: ["$$z._id", prijava.zaposleni_id] },
+                  {
+                    $mergeObjects: [
+                      "$$z",
+                      { komentar: append("$$z.komentar") },
+                    ],
+                  },
+                  "$$z",
+                ],
+              },
+            },
+          },
+        },
+      },
+    ],
+    { updatePipeline: true },
+  );
+}
 
 async function removePrijavaComment(
   seminar_id: string,

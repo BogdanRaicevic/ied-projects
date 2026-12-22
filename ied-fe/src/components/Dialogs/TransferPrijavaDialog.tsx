@@ -6,6 +6,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
   TextField,
 } from "@mui/material";
 import axios from "axios";
@@ -31,6 +34,7 @@ export default function TransferPrijavaDialog({
 }: Props) {
   const transfer = useTransferPrijavaMutation();
   const [selected, setSelected] = useState<SeminarZodType | null>(null);
+  const [prisustvo, setPrisustvo] = useState(prijava.prisustvo);
   const { data, isLoading, isError } = useSearchSeminari({
     pageIndex: 0,
     pageSize: 100,
@@ -61,6 +65,7 @@ export default function TransferPrijavaDialog({
         zaposleniId: prijava.zaposleni_id,
         fromId: seminarId,
         toId: selected._id,
+        prisustvo,
       },
       { onSuccess: onClose },
     );
@@ -92,6 +97,22 @@ export default function TransferPrijavaDialog({
             <TextField {...params} label="Novi seminar" autoFocus />
           )}
         />
+        <RadioGroup
+          row
+          aria-label="Prisustvo"
+          sx={{ mt: 1 }}
+          value={prisustvo}
+          onChange={(event) =>
+            setPrisustvo(event.target.value as PrijavaZodType["prisustvo"])
+          }
+        >
+          <FormControlLabel value="online" control={<Radio />} label="Online" />
+          <FormControlLabel
+            value="offline"
+            control={<Radio />}
+            label="Offline"
+          />
+        </RadioGroup>
         {isError && (
           <Alert severity="error" sx={{ mt: 2 }}>
             Greška pri učitavanju seminara.
