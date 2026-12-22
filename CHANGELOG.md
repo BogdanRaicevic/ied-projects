@@ -1,3 +1,9 @@
+## [1.36.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.35.0...v1.36.0) (2026-12-22)
+
+### Features
+
+* mark a prijava as no-show ([1212f50](https://github.com/BogdanRaicevic/ied-projects/commit/1212f5034c573a046c27c1aaa94e4980d32bec50))
+
 ## [1.35.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.34.0...v1.35.0) (2026-12-20)
 
 ### Features
