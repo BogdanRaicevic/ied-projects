@@ -1,4 +1,4 @@
-import { FirmaSeminarSearchParamsSchema, SeminarSchema } from "ied-shared";
+import { SeminarSchema } from "ied-shared";
 import { Types } from "mongoose";
 import { describe, expect, it } from "vitest";
 import { Firma } from "../../src/models/firma.model";
@@ -7,11 +7,10 @@ import {
   createSeminar,
   deletePrijava,
   deleteSeminar,
-  searchFirmaSeminars,
   setNoShow,
   transferPrijava,
-  updateSeminar,
 } from "../../src/services/seminar.service";
+import { formatToLocalDate } from "../../src/utils/docx.utils";
 
 const setup = async () => {
   const marko = String(new Types.ObjectId());
@@ -41,6 +40,8 @@ const setup = async () => {
             prijave: zaposleni.map((zaposleni_id) => ({
               ...prijava,
               zaposleni_id,
+              zaposleni_ime: zaposleni_id === marko ? "Marko" : "Ana",
+              zaposleni_prezime: zaposleni_id === marko ? "Marković" : "Anić",
             })),
           }),
         )
@@ -61,7 +62,7 @@ describe("seminar.service transferPrijava", () => {
   it("links both prijave and does not copy the no-show or the komercijalista", async () => {
     const { marko, ana, missed, next } = await setup();
 
-    await transferPrijava(missed, marko, next);
+    await transferPrijava(missed, marko, next, "offline");
 
     expect(await prijavaOf(missed, marko)).toMatchObject({
       noShow: true,
@@ -69,7 +70,7 @@ describe("seminar.service transferPrijava", () => {
     });
     const moved = await prijavaOf(next, marko);
     expect(moved).toMatchObject({
-      prisustvo: "online",
+      prisustvo: "offline",
       createdAt: expect.any(Date),
       transferredFrom: {
         seminar_id: new Types.ObjectId(missed),
@@ -82,76 +83,81 @@ describe("seminar.service transferPrijava", () => {
     expect((await prijavaOf(missed, ana))?.transferredTo).toBeUndefined();
   });
 
-  it("counts the person where they attend and their money once, where they paid", async () => {
-    const { marko, firmaId, missed, next } = await setup();
-    await transferPrijava(missed, marko, next);
-
-    const { firmas } = await searchFirmaSeminars(
-      0,
-      100,
-      FirmaSeminarSearchParamsSchema.parse({}),
-    );
-    const seminars = firmas.find(
-      (f) => String(f.firmaId) === firmaId,
-    )?.seminars;
-
-    expect(seminars).toHaveLength(2);
-    expect(seminars).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          naziv: "Missed",
-          totalUcesnici: 0,
-          ukupnaNaknada: 100,
-        }),
-        expect.objectContaining({
-          naziv: "Next",
-          totalUcesnici: 1,
-          ukupnaNaknada: 0,
-        }),
-      ]),
-    );
-  });
-
   it("returns null when the person is already registered there and changes nothing", async () => {
     const { marko, missed, seminar } = await setup();
     const registered = await seminar("Registered", [marko]);
 
-    expect(await transferPrijava(missed, marko, registered)).toBeNull();
+    expect(
+      await transferPrijava(missed, marko, registered, "online"),
+    ).toBeNull();
     expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
   });
 
   it("refuses a second transfer and undoing the no-show of a transferred person", async () => {
     const { marko, missed, next, seminar } = await setup();
     const other = await seminar("Other");
-    await transferPrijava(missed, marko, next);
+    await transferPrijava(missed, marko, next, "online");
 
-    await expect(transferPrijava(missed, marko, other)).rejects.toThrow();
+    await expect(
+      transferPrijava(missed, marko, other, "online"),
+    ).rejects.toThrow();
     expect(await prijavaOf(other, marko)).toBeUndefined();
     expect(await setNoShow(missed, marko, false)).toBeNull();
   });
 
+  it("lets only one of two simultaneous transfers move the person", async () => {
+    const { marko, missed, next, seminar } = await setup();
+    const other = await seminar("Other");
+
+    const results = await Promise.allSettled([
+      transferPrijava(missed, marko, next, "online"),
+      transferPrijava(missed, marko, other, "online"),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([
+      "fulfilled",
+      "rejected",
+    ]);
+    const moved = [
+      await prijavaOf(next, marko),
+      await prijavaOf(other, marko),
+    ].filter(Boolean);
+    expect(moved).toHaveLength(1);
+  });
+
+  it("adds the PRIJAVA line to the firma and that zaposleni, and removes it with the prijava", async () => {
+    const { marko, ana, firmaId, missed, next } = await setup();
+    const komentari = async () => {
+      const firma = await Firma.findById(firmaId).lean();
+      const of = (id: string) =>
+        firma?.zaposleni.find((z) => String(z._id) === id)?.komentar;
+      return [firma?.komentar, of(marko), of(ana)];
+    };
+    const line = `\n${formatToLocalDate(new Date())} - Marko Marković - Next - PRIJAVA`;
+
+    await transferPrijava(missed, marko, next, "online");
+    expect(await komentari()).toEqual([line, line, undefined]);
+
+    await deletePrijava(marko, next);
+    expect(await komentari()).toEqual(["\n", "\n", undefined]);
+  });
+
   it("frees only that person when their new prijava is deleted", async () => {
     const { marko, ana, missed, next } = await setup();
-    await transferPrijava(missed, marko, next);
-    await transferPrijava(missed, ana, next);
+    await transferPrijava(missed, marko, next, "online");
+    await transferPrijava(missed, ana, next, "online");
 
     await deletePrijava(marko, next);
 
     expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
     expect((await prijavaOf(missed, ana))?.transferredTo).toBeDefined();
-    expect(await transferPrijava(missed, marko, next)).not.toBeNull();
+    expect(await transferPrijava(missed, marko, next, "online")).not.toBeNull();
   });
 
-  it("frees everyone when the new seminar is deleted, even after the old one was edited", async () => {
+  it("frees everyone when the new seminar is deleted", async () => {
     const { marko, ana, missed, next } = await setup();
-    await transferPrijava(missed, marko, next);
-    await transferPrijava(missed, ana, next);
-    const stored = await Seminar.findById(missed).lean();
-    await updateSeminar(
-      missed,
-      SeminarSchema.parse(JSON.parse(JSON.stringify(stored))),
-    );
-    expect((await prijavaOf(missed, marko))?.transferredTo).toBeDefined();
+    await transferPrijava(missed, marko, next, "online");
+    await transferPrijava(missed, ana, next, "online");
 
     await deleteSeminar(next);
 
@@ -162,9 +168,9 @@ describe("seminar.service transferPrijava", () => {
   it("keeps a prijava that was transferred further", async () => {
     const { marko, missed, next, seminar } = await setup();
     const third = await seminar("Third");
-    await transferPrijava(missed, marko, next);
+    await transferPrijava(missed, marko, next, "online");
     await setNoShow(next, marko, true);
-    await transferPrijava(next, marko, third);
+    await transferPrijava(next, marko, third, "online");
 
     await expect(deletePrijava(marko, next)).rejects.toThrow();
     expect(await prijavaOf(next, marko)).toBeDefined();

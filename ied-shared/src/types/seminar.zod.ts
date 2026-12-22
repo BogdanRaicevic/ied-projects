@@ -33,7 +33,10 @@ export const PrijavaSchema = z.object({
 
 export const NoShowSchema = PrijavaSchema.pick({ noShow: true }).required();
 
-export const TransferPrijavaSchema = z.object({ seminar_id: zObjectId });
+export const TransferPrijavaSchema = z.object({
+  seminar_id: zObjectId,
+  prisustvo: z.enum(["online", "offline"]),
+});
 
 export const SeminarSchema = z.object({
   _id: z.string().optional(),

@@ -112,10 +112,11 @@ export const transferPrijava = async (
   zaposleni_id: string,
   from_id: string,
   to_id: string,
+  prisustvo: PrijavaZodType["prisustvo"],
 ) => {
   const response = await axiosInstanceWithAuth.post(
     `/api/seminari/transfer-prijava/${from_id}/${zaposleni_id}`,
-    { seminar_id: to_id },
+    { seminar_id: to_id, prisustvo },
   );
 
   return response.data;

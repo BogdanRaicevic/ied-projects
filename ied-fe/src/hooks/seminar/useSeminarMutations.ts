@@ -14,7 +14,7 @@ import {
   transferPrijava,
   updateSeminar,
 } from "../../api/seminari.api";
-import { seminarKeys } from "../queryKeys";
+import { firmaKeys, seminarKeys } from "../queryKeys";
 
 export function useDeleteSeminarMutation() {
   const queryClient = useQueryClient();
@@ -93,13 +93,16 @@ export function useTransferPrijavaMutation() {
       zaposleniId,
       fromId,
       toId,
+      prisustvo,
     }: {
       zaposleniId: string;
       fromId: string;
       toId: string;
-    }) => transferPrijava(zaposleniId, fromId, toId),
+      prisustvo: PrijavaZodType["prisustvo"];
+    }) => transferPrijava(zaposleniId, fromId, toId, prisustvo),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: seminarKeys.all });
+      queryClient.invalidateQueries({ queryKey: firmaKeys.all });
     },
   });
 }

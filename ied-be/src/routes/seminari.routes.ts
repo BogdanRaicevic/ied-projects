@@ -137,6 +137,7 @@ router.post(
       id,
       zaposleni_id,
       req.body.seminar_id,
+      req.body.prisustvo,
     );
     if (!seminar) {
       res
