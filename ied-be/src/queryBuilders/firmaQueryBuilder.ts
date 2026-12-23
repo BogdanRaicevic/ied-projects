@@ -8,7 +8,7 @@ import { type QueryFilter, Types } from "mongoose";
 import type { FirmaType } from "../models/firma.model";
 import { Seminar, type SeminarType } from "../models/seminar.model";
 import type { Zaposleni } from "../models/zaposleni.model";
-import { escapeRegex } from "../utils/utils";
+import { contains, searchPattern } from "../utils/utils";
 
 // Statuses to filter by, or undefined when none or all are selected.
 const mailingStatusFilter = (selected?: MailingStatus[]) =>
@@ -40,15 +40,15 @@ export const createFirmaQuery = async (
   const negateTipSeminara = negations.includes(NEGACIJA.tipSeminara);
 
   if (params?.imeFirme && params.imeFirme.length > 0) {
-    query.naziv_firme = { $regex: escapeRegex(params.imeFirme), $options: "i" }; // Case-insensitive partial match
+    query.naziv_firme = contains(params.imeFirme);
   }
 
   if (params?.pib && params.pib.length > 0) {
-    query.PIB = { $regex: escapeRegex(params.pib), $options: "i" }; // Case-insensitive partial match
+    query.PIB = contains(params.pib);
   }
 
   if (params?.email && params.email.length > 0) {
-    query.e_mail = { $regex: escapeRegex(params.email), $options: "i" }; // Case-insensitive partial match
+    query.e_mail = contains(params.email);
   }
 
   if (Array.isArray(params?.delatnosti) && params.delatnosti.length > 0) {
@@ -87,19 +87,16 @@ export const createFirmaQuery = async (
   }
 
   if (params?.jbkjs && params.jbkjs.length > 0) {
-    query.jbkjs = { $regex: escapeRegex(params.jbkjs), $options: "i" };
+    query.jbkjs = contains(params.jbkjs);
   }
 
   if (params?.maticniBroj && params.maticniBroj.length > 0) {
-    query.maticni_broj = {
-      $regex: escapeRegex(params.maticniBroj),
-      $options: "i",
-    };
+    query.maticni_broj = contains(params.maticniBroj);
   }
 
   if (params?.komentar && params.komentar.length > 0) {
     query.komentar = {
-      $regex: escapeRegex(params.komentar).replace(/\s+/g, "\\s*"),
+      $regex: searchPattern(params.komentar).replace(/\s+/g, "\\s*"),
       $options: "i",
     };
   }
@@ -183,20 +180,6 @@ export const createFirmaQuery = async (
   return query;
 };
 
-const DIACRITICS: Record<string, string> = {
-  c: "[cčć]",
-  s: "[sš]",
-  z: "[zž]",
-  d: "[dđ]",
-};
-
-// A typed plain letter also finds its Serbian forms; a typed "ć" finds only "ć".
-const matchDiacritics = (value: string) =>
-  escapeRegex(value).replace(
-    /[cszd]/gi,
-    (letter) => DIACRITICS[letter.toLowerCase()] ?? letter,
-  );
-
 const createZaposleniQuery = (params: ParametriPretrage) => {
   const zaposleniQuery: QueryFilter<Zaposleni> = {};
 
@@ -213,7 +196,7 @@ const createZaposleniQuery = (params: ParametriPretrage) => {
   if (words?.length) {
     zaposleniQuery.$and = words.map((word) => {
       const startsWord = {
-        $regex: `(^|[\\s-])${matchDiacritics(word)}`,
+        $regex: `(^|[\\s-])${searchPattern(word)}`,
         $options: "i",
       };
       return { $or: [{ ime: startsWord }, { prezime: startsWord }] };
@@ -221,10 +204,7 @@ const createZaposleniQuery = (params: ParametriPretrage) => {
   }
 
   if (params.emailZaposlenog && params.emailZaposlenog.length > 0) {
-    zaposleniQuery.e_mail = {
-      $regex: escapeRegex(params.emailZaposlenog),
-      $options: "i",
-    };
+    zaposleniQuery.e_mail = contains(params.emailZaposlenog);
   }
 
   return zaposleniQuery;

@@ -32,17 +32,6 @@ on purpose: both get replaced.
 - [ ] **"Radno mesto" on the company/seminar report does nothing.** The form offers it,
   `buildFirmaQuery` skips it. Reproduced. Fix: reuse `createFirmaQuery` there and delete
   `buildFirmaQuery`.
-- [ ] **Search without č, ć, š, ž, đ must work everywhere.** Typing "Cacak" should find "Čačak".
-  Today only the zaposleni name search (`matchDiacritics`) and the mesto picker do it.
-  - Backend, still missing: company name and komentar on Pretrage; seminar name, location and
-    predavac; company name, seminar name and predavac on the company/seminar report. Fix: one
-    `contains(text)` helper in `utils.ts` that includes `matchDiacritics`, used by every text filter
-    (emails and numbers don't need it). Invoice search gets it with v2.
-  - Frontend: MUI `Autocomplete` ignores accents by default but not đ. Reuse `normalize` from
-    `HierarchyPicker/tree.ts` in its filter, and check the search box in the tables.
-  - Decide one rule for a typed "ć": the name search finds only "ć", the mesto picker also "c" and "č".
-- [ ] **14 people can't be found by name.** Their č/ć/š/ž is stored as two characters (letter +
-  accent), so it never matches a typed one. Fix: a migration that runs `normalize("NFC")` on names.
 - [ ] **Deleting or transferring a prijava can erase a colleague's comment line.**
   `removePrijavaComment` reads the comment, edits it in JS and writes it all back. Reproduced;
   rare, needs two people in the same second. Fix: `$replaceAll` inside the database, sharing
@@ -95,7 +84,7 @@ all 12 report runs match the old code on local data. The other runs are the name
   three lookups to show 50. Load names, page, then load details for that page: about 400 → 100 ms.
   `transformPrijavaToDb` and `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
 - [ ] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
-  `contains(text)` helper replaces the repeated `$regex` + `escapeRegex` + `$options`.
+  helper for the repeated "in or not in, if any are selected" blocks.
 - [ ] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is
   copied by hand.
 - [ ] **Model types are written by hand next to the schema and disagree with it.** `Zaposleni` lists

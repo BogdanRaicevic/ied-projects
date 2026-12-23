@@ -31,8 +31,8 @@ one of the existing ones; ask.
 - **Success feedback** ("Sačuvano") — ad-hoc `Snackbar` + local state in
   `SeminarForm.tsx` and `pages/Racuni.tsx`, nothing elsewhere. Likely
   direction: one app-wide snackbar.
-- **Theme** — none (`createTheme` is never used); colours are hardcoded in
-  places (e.g. `ApplicationNavBar.tsx`).
+- **Theme** — `src/theme.ts` only sets the shared `Autocomplete` filter; colours
+  are hardcoded in places (e.g. `ApplicationNavBar.tsx`).
 - **Table defaults** — each table sets its own `enable*` options and there's
   no Serbian localization for material-react-table.
 

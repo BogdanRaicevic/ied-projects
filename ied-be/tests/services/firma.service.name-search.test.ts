@@ -65,8 +65,10 @@ describe("firma.service search by zaposleni name", () => {
     ]);
   });
 
-  it("a typed ć finds only ć", async () => {
-    expect(await zaposleni({ imePrezime: "Milica Petrović" })).toEqual([]);
+  it("a typed ć also finds plain c", async () => {
+    expect(await zaposleni({ imePrezime: "Milica Petrović" })).toEqual([
+      "Milica Petrovic",
+    ]);
   });
 
   it("every typed word counts, in any order", async () => {
