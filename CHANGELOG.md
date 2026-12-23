@@ -1,3 +1,9 @@
+## [1.38.5](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.4...v1.38.5) (2026-12-23)
+
+### Bug Fixes
+
+* limit komentar height in pretrage and show the newest first in view ([84b9192](https://github.com/BogdanRaicevic/ied-projects/commit/84b919262ae15e3fdfdd8d83353d4c830d320e8f))
+
 ## [1.38.4](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.3...v1.38.4) (2026-12-23)
 
 ### Bug Fixes
