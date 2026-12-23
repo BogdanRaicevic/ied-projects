@@ -6,7 +6,7 @@ import { zObjectId } from "./objectId.zod";
 const TransferSchema = z.object({
   seminar_id: z.string(),
   naziv: z.string(),
-  datum: zOptionalDate(),
+  firstDateOfSeminar: zOptionalDate(),
 });
 
 export const PrijavaSchema = z.object({

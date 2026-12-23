@@ -143,7 +143,7 @@ function generateSeminar(tipSeminaraId: Types.ObjectId, overrides: any = {}) {
     lokacija: faker.location.city(),
     offlineCena: faker.number.int({ min: 5000, max: 50000 }),
     onlineCena: faker.number.int({ min: 3000, max: 30000 }),
-    datum: faker.date.between({ from: "2024-01-01", to: "2026-12-31" }),
+    datumi: [faker.date.between({ from: "2024-01-01", to: "2026-12-31" })],
     detalji: faker.lorem.paragraph(),
     tipSeminara: tipSeminaraId,
     prijave: [],

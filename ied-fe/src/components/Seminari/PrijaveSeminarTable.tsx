@@ -43,9 +43,9 @@ import CertificateNumberDialog, {
 
 const transferLabel = ({
   naziv,
-  datum,
+  firstDateOfSeminar,
 }: NonNullable<PrijavaZodType["transferredTo"]>) =>
-  `„${naziv}“${datum ? `, ${format(new Date(datum), "dd.MM.yyyy")}` : ""}`;
+  `„${naziv}“${firstDateOfSeminar ? `, ${format(new Date(firstDateOfSeminar), "dd.MM.yyyy")}` : ""}`;
 
 export default function PrijaveSeminarTable({
   seminarId,
