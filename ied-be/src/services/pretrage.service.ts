@@ -1,57 +1,19 @@
 import type { ParametriPretrage } from "ied-shared";
 import { Types } from "mongoose";
-import { Pretrage, type PretrageType } from "../models/pretrage.model";
+import { Pretrage } from "../models/pretrage.model";
 
-export const getAllPretrage = async () => {
-  const result = await Pretrage.find({}).exec();
-  return result.map((item) => item);
-};
+export const getAllPretrage = () => Pretrage.find({}).exec();
 
 export const savePretraga = async (
   queryParameters: ParametriPretrage,
-  pretraga: { id?: string; naziv: string },
+  { id, naziv }: { id?: string; naziv: string },
 ) => {
-  const pretragaData: Partial<PretrageType> = {};
-  pretragaData.nazivPretrage = pretraga.naziv || "pretraga bez imena";
-
-  pretragaData.mesta =
-    queryParameters.mesta?.map((mesto) => new Types.ObjectId(mesto)) ?? [];
-  pretragaData.delatnosti =
-    queryParameters.delatnosti?.map((id) => new Types.ObjectId(id)) ?? [];
-  pretragaData.velicineFirme = queryParameters.velicineFirme;
-  pretragaData.radnaMesta =
-    queryParameters.radnaMesta?.map((id) => new Types.ObjectId(id)) ?? [];
-  pretragaData.tipoviFirme =
-    queryParameters.tipoviFirme?.map((id) => new Types.ObjectId(id)) ?? [];
-
-  pretragaData.imeFirme = queryParameters.imeFirme;
-  pretragaData.email = queryParameters.email;
-  pretragaData.pib = queryParameters.pib;
-
-  pretragaData.negacije = queryParameters.negacije;
-  pretragaData.stanjaFirme = queryParameters.stanjaFirme;
-  pretragaData.jbkjs = queryParameters.jbkjs;
-  pretragaData.maticniBroj = queryParameters.maticniBroj;
-  pretragaData.komentar = queryParameters.komentar;
-  pretragaData.imePrezime = queryParameters.imePrezime;
-  pretragaData.emailZaposlenog = queryParameters.emailZaposlenog;
-  pretragaData.firmaMailingStatus = queryParameters.firmaMailingStatus;
-  pretragaData.zaposleniMailingStatus = queryParameters.zaposleniMailingStatus;
-  pretragaData.tipoviSeminara =
-    queryParameters.tipoviSeminara?.map(
-      (tipSeminara) => new Types.ObjectId(tipSeminara),
-    ) ?? [];
-  pretragaData.seminari = queryParameters.seminari;
-
-  const p = await Pretrage.findOneAndUpdate(
-    { _id: pretraga.id },
-    { $set: pretragaData },
-    { returnDocument: "after", runValidators: true },
+  // Replace, not $set: a filter missing from the request must not stay saved.
+  await Pretrage.findOneAndReplace(
+    { _id: id ?? new Types.ObjectId() },
+    { ...queryParameters, nazivPretrage: naziv || "pretraga bez imena" },
+    { upsert: true, runValidators: true },
   );
-
-  if (!p) {
-    await Pretrage.create(pretragaData);
-  }
 };
 
 export const deletePretraga = async (id: string) => {
