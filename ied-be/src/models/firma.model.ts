@@ -8,19 +8,14 @@ import { type Zaposleni, zaposleniSchema } from "./zaposleni.model";
 
 type FirmaType = {
   _id: Types.ObjectId;
-  ID_firma?: number;
   naziv_firme: string;
   adresa?: string;
   PIB?: string;
   telefon?: string;
   e_mail?: string;
-  faks?: string;
   tip_firme?: Types.ObjectId;
   delatnost?: Types.ObjectId;
-  ucesce_na_seminarima?: number;
   komentar?: string;
-  provereno?: number;
-  RB?: number;
   created_at: Date | null;
   updated_at: Date;
   stanje_firme?: string;
@@ -35,20 +30,15 @@ type FirmaType = {
 
 const firmaSchema = new Schema<FirmaType>(
   {
-    ID_firma: Number,
     naziv_firme: { type: String, required: true },
     adresa: String,
     PIB: String,
     telefon: String,
     e_mail: String,
     velicina_firme: String,
-    faks: String,
     tip_firme: { type: Schema.Types.ObjectId, ref: "TipFirme" },
     delatnost: { type: Schema.Types.ObjectId, ref: "Delatnost" },
-    ucesce_na_seminarima: Number,
     komentar: String,
-    provereno: Number,
-    RB: Number,
     stanje_firme: String,
     zaposleni: { type: [zaposleniSchema], default: [] },
     jbkjs: String,

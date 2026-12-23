@@ -15,7 +15,6 @@ import {
 import { useGetFirma } from "../hooks/firma/useFirmaQueries";
 
 const defaultFirmaData: FirmaType = {
-  ID_firma: 0,
   naziv_firme: "",
   adresa: "",
   telefon: "",

@@ -4913,56 +4913,48 @@
     {
       "naziv_mesto": "Beograd",
       "postanski_broj": "11000",
-      "ID_mesto": 1,
       "_id": "e644cdfeaeaf026ebdffefa7",
       "__v": 0
     },
     {
       "naziv_mesto": "Novi Sad",
       "postanski_broj": "21000",
-      "ID_mesto": 2,
       "_id": "9afeb30bd0abd1dacbb245aa",
       "__v": 0
     },
     {
       "naziv_mesto": "Niš",
       "postanski_broj": "18000",
-      "ID_mesto": 3,
       "_id": "f3b3aed3a8ce86c42fbcfdda",
       "__v": 0
     },
     {
       "naziv_mesto": "Kragujevac",
       "postanski_broj": "34000",
-      "ID_mesto": 4,
       "_id": "7fb45baeeb5f8a47e6abce2e",
       "__v": 0
     },
     {
       "naziv_mesto": "Subotica",
       "postanski_broj": "24000",
-      "ID_mesto": 5,
       "_id": "7cd046d13bfcecf5d90febfa",
       "__v": 0
     },
     {
       "naziv_mesto": "Čačak",
       "postanski_broj": "32000",
-      "ID_mesto": 6,
       "_id": "eb1cde952aa0ffa90db36d83",
       "__v": 0
     },
     {
       "naziv_mesto": "Leskovac",
       "postanski_broj": "16000",
-      "ID_mesto": 7,
       "_id": "3d6c99df614ecf1ca089decb",
       "__v": 0
     },
     {
       "naziv_mesto": "Kraljevo",
       "postanski_broj": "36000",
-      "ID_mesto": 8,
       "_id": "8bd5fca7ddf006f33a1fa0bb",
       "__v": 0
     }
@@ -5028,25 +5020,21 @@
   ],
   "velicineFirme": [
     {
-      "ID_velicina_firme": 1,
       "velicina_firme": "mala",
       "_id": "ca1dd0d0c97e56bef09ca3bb",
       "__v": 0
     },
     {
-      "ID_velicina_firme": 2,
       "velicina_firme": "mikro",
       "_id": "d8e1a8e7fcafdafeef2f54bb",
       "__v": 0
     },
     {
-      "ID_velicina_firme": 3,
       "velicina_firme": "srednja",
       "_id": "6665d48634f9ccea88cbc47a",
       "__v": 0
     },
     {
-      "ID_velicina_firme": 4,
       "velicina_firme": "velika",
       "_id": "fcc1ccd8d32fed1178acc782",
       "__v": 0
