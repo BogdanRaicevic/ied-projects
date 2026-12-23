@@ -34,7 +34,7 @@ const seed = async (names: string[]) => {
 
 const zaposleniOf = async (firmaId: unknown) =>
   (await Firma.findById(firmaId).lean())?.zaposleni.map((z) =>
-    z.radno_mesto.toString(),
+    z.radno_mesto?.toString(),
   );
 
 const radnaMestaOf = async (pretragaId: unknown) =>

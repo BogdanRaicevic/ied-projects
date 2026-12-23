@@ -34,7 +34,7 @@ const seed = async (names: string[]) => {
 
 const tipoviOf = async (firmaIds: Types.ObjectId[]) =>
   (await Firma.find({ _id: { $in: firmaIds } }).sort({ naziv_firme: 1 })).map(
-    (f) => f.tip_firme.toString(),
+    (f) => f.tip_firme?.toString(),
   );
 
 const tipoviFirmeOf = async (pretragaId: unknown) =>
