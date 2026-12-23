@@ -76,7 +76,7 @@ describe("seminar.service transferPrijava", () => {
       transferredFrom: {
         seminar_id: new Types.ObjectId(missed),
         naziv: "Missed",
-        datum: new Date(2027, 0, 20),
+        firstDateOfSeminar: new Date(2027, 0, 20),
       },
     });
     expect(moved?.noShow).toBeUndefined();

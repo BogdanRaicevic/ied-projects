@@ -16,7 +16,7 @@ export type SeminarType = {
 type TransferType = {
   seminar_id: Types.ObjectId;
   naziv: string;
-  datum?: Date;
+  firstDateOfSeminar?: Date;
 };
 
 export type PrijavaType = {
@@ -44,7 +44,7 @@ const transferSchema = new Schema<TransferType>(
   {
     seminar_id: { type: Schema.Types.ObjectId, required: true },
     naziv: { type: String, required: true },
-    datum: Date,
+    firstDateOfSeminar: Date,
   },
   { _id: false },
 );

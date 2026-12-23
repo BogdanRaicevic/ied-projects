@@ -139,7 +139,7 @@ export const setNoShow = async (
 const transferOf = ({ _id, naziv, datumi }: SeminarType) => ({
   seminar_id: _id.toString(),
   naziv,
-  datum: datumi?.[0],
+  firstDateOfSeminar: datumi?.[0],
 });
 
 export const transferPrijava = async (
