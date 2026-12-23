@@ -37,7 +37,7 @@ on purpose: both get replaced.
 
 ### 2. Failures nobody hears about, and Sentry
 
-- [ ] **A failed nightly backup creates no Sentry issue.** `cron.ts` only writes `console.error`,
+- [x] **A failed nightly backup creates no Sentry issue.** `cron.ts` only writes `console.error`,
   which becomes a log line. Fix: `Sentry.captureException(error)` in that `catch`.
 - [ ] **If MongoDB is down at startup, the server stays up but serves nothing.** `initServer`
   swallows the error, prints "Server is up", and the cron jobs keep the process alive, so pm2
