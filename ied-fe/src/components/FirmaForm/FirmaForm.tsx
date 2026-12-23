@@ -12,12 +12,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import {
-  differenceInCalendarDays,
-  format,
-  formatDate,
-  isToday,
-} from "date-fns";
+import { differenceInCalendarDays, formatDate, isToday } from "date-fns";
 import { isNil } from "es-toolkit";
 import {
   ContactTypes,
@@ -35,7 +30,6 @@ import {
   useCreateNewFirma,
   useDeleteFirma,
   useUpdateFirma,
-  useUpdateZaposleni,
 } from "../../hooks/firma/useFirmaMutations";
 import { useGetMesta } from "../../hooks/mesto/useMestoQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
@@ -58,7 +52,7 @@ type FirmaFormInput = z.input<typeof FirmaSchema>;
 export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
   const {
     register,
-    formState: { errors },
+    formState: { errors, dirtyFields },
     handleSubmit,
     reset,
     watch,
@@ -81,7 +75,6 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
   const updateFirmaMutation = useUpdateFirma(currentFirmaId);
   const deleteFirmaMutation = useDeleteFirma(currentFirmaId);
   const updateLastContactMutation = useAddLastContact(currentFirmaId);
-  const updateZaposleniMutation = useUpdateZaposleni(currentFirmaId ?? "");
 
   const [isKontaktDialogOpen, setIsKontaktDialogOpen] = useState(false);
 
@@ -156,21 +149,25 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     text: string,
     selectedZaposleni: ZaposleniType | null,
   ) => {
-    const trimmed = text.trim();
-    const newEntry = `\n${format(new Date(), "dd.MM.yyyy")}${trimmed ? ` - ${trimmed}` : ""}`;
-    const existingFirmaKomentar = watch("komentar") ?? "";
+    // A double click lands while the dialog is closing and would add the line twice.
+    if (!isKontaktDialogOpen) return;
 
-    updateFirmaMutation.mutate({ komentar: existingFirmaKomentar + newEntry });
-
-    if (selectedZaposleni?._id) {
-      const existingZaposleniKomentar = selectedZaposleni.komentar ?? "";
-      updateZaposleniMutation.mutate({
-        _id: selectedZaposleni._id,
-        komentar: existingZaposleniKomentar + newEntry,
+    const addContact = () =>
+      updateLastContactMutation.mutate({
+        contactType: ContactTypes.informativni_poziv,
+        komentar: text,
+        zaposleni_id: selectedZaposleni?._id,
       });
-    }
 
-    updateLastContactMutation.mutate(ContactTypes.informativni_poziv);
+    // The form reloads after the contact is saved, so keep what was typed.
+    if (dirtyFields.komentar) {
+      updateFirmaMutation.mutate(
+        { komentar: watch("komentar") },
+        { onSuccess: addContact },
+      );
+    } else {
+      addContact();
+    }
     setIsKontaktDialogOpen(false);
   };
 
@@ -501,9 +498,9 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
                           ContactTypes.komercijalni_poziv
                       }
                       onClick={() =>
-                        updateLastContactMutation.mutate(
-                          ContactTypes.komercijalni_poziv,
-                        )
+                        updateLastContactMutation.mutate({
+                          contactType: ContactTypes.komercijalni_poziv,
+                        })
                       }
                       variant="outlined"
                     >

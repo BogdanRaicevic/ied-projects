@@ -1,5 +1,6 @@
 import z from "zod";
 import { zDate } from "./date.zod";
+import { zObjectId } from "./objectId.zod";
 
 export const Email = z
   .email("Neispravna email adresa")
@@ -15,6 +16,13 @@ export const ContactTypes = {
 
 export const ContactTypeEnum = z.enum(ContactTypes);
 export type ContactTypeEnum = z.infer<typeof ContactTypeEnum>;
+
+// An empty komentar still adds a line with the date.
+export const LastContactKomentarSchema = z.object({
+  komentar: z.string().trim().max(10000).optional(),
+  zaposleni_id: zObjectId.optional(),
+});
+export type LastContactKomentar = z.infer<typeof LastContactKomentarSchema>;
 
 export const LastContactedFromDB = z.object({
   date: zDate(),

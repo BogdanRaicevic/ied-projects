@@ -3,6 +3,7 @@ import type {
   ExportFirma,
   ExportZaposlenih,
   FirmaType,
+  LastContactKomentar,
   ParametriPretrage,
   ZaposleniType,
 } from "ied-shared";
@@ -139,9 +140,11 @@ export const deleteZaposleniFromFirma = async (
 export const updateLastContactInFirma = async (
   firmaId: string,
   contactType: ContactTypeEnum,
+  komentar?: LastContactKomentar,
 ) => {
   const response = await axiosInstanceWithAuth.put(
     `/api/firma/${firmaId}/last-contact?contactType=${contactType}`,
+    komentar,
   );
   return {
     data: response.data,

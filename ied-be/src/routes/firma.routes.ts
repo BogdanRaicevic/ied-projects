@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   ContactTypeEnum,
   FirmaSchema,
+  LastContactKomentarSchema,
   ParametriPretrageSchema,
   ZaposleniSchema,
 } from "ied-shared";
@@ -35,7 +36,6 @@ const ExportRequestSchema = z.object({
 const CreateFirmaSchema = FirmaSchema.omit({ _id: true, last_contacted: true });
 const UpdateFirmaSchema = CreateFirmaSchema.omit({ zaposleni: true }).partial();
 const CreateZaposleniSchema = ZaposleniSchema.omit({ _id: true });
-// Partial: the kontakt dialog sends only komentar.
 const UpdateZaposleniSchema = CreateZaposleniSchema.partial();
 
 const LastContactQuerySchema = z.object({ contactType: ContactTypeEnum });
@@ -158,25 +158,31 @@ router.put(
 );
 
 // add new contact to firma
-router.put("/:id/last-contact", firmaAudit, async (req, res) => {
-  const { contactType } = LastContactQuerySchema.parse(req.query);
-  const userEmail = await getClerkEmailFromRequest(req);
-  // requireApiAuth already checked the session; a missing email means the Clerk lookup failed.
-  if (!userEmail) {
-    throw new Error("Could not resolve the caller's email from Clerk");
-  }
-  const firmaId = req.params.id;
+router.put(
+  "/:id/last-contact",
+  firmaAudit,
+  validateRequestBody(LastContactKomentarSchema.default({})),
+  async (req, res) => {
+    const { contactType } = LastContactQuerySchema.parse(req.query);
+    const userEmail = await getClerkEmailFromRequest(req);
+    // requireApiAuth already checked the session; a missing email means the Clerk lookup failed.
+    if (!userEmail) {
+      throw new Error("Could not resolve the caller's email from Clerk");
+    }
+    const firmaId = req.params.id;
 
-  const updatedFirma = await updateLastContact({
-    firmaId,
-    userEmail,
-    contactType,
-  });
-  if (updatedFirma) {
-    res.status(200).json(updatedFirma);
-  } else {
-    res.status(404).send("Firma not found");
-  }
-});
+    const updatedFirma = await updateLastContact({
+      firmaId,
+      userEmail,
+      contactType,
+      ...req.body,
+    });
+    if (updatedFirma) {
+      res.status(200).json(updatedFirma);
+    } else {
+      res.status(404).send("Firma or zaposleni not found");
+    }
+  },
+);
 
 export default router;

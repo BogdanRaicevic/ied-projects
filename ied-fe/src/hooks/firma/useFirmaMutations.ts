@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ContactTypeEnum, FirmaType, ZaposleniType } from "ied-shared";
+import type {
+  ContactTypeEnum,
+  FirmaType,
+  LastContactKomentar,
+  ZaposleniType,
+} from "ied-shared";
 import { useNavigate } from "react-router-dom";
 import {
   addZaposleniToFirma,
@@ -265,11 +270,18 @@ export const useAddLastContact = (firmaId: string | null) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (contactType: ContactTypeEnum) => {
+    mutationFn: async ({
+      contactType,
+      ...komentar
+    }: { contactType: ContactTypeEnum } & LastContactKomentar) => {
       if (!firmaId) {
         throw new Error("Firma ID is required for last contact update");
       }
-      const response = await updateLastContactInFirma(firmaId, contactType);
+      const response = await updateLastContactInFirma(
+        firmaId,
+        contactType,
+        komentar,
+      );
       return response.data;
     },
     onSuccess: () => {
