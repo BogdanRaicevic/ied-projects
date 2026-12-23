@@ -26,7 +26,6 @@ export const ExportFirmaSchema = z.array(
 
 export const ZaposleniSchema = z.object({
   _id: z.string().optional(),
-  ID_kontakt_osoba: z.number().optional(),
   ime: z.string().optional(),
   prezime: z.string().optional(),
   e_mail: EmailSchema.or(z.literal("")).optional(),
@@ -39,7 +38,6 @@ export const ZaposleniSchema = z.object({
 
 export const FirmaSchema = z.object({
   _id: z.string().optional(),
-  ID_firma: z.number().optional(),
   naziv_firme: z.string().max(100).optional(),
   adresa: z.string().max(150).optional(),
   PIB: z.string().or(z.literal("")).optional(),

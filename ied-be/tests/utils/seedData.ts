@@ -203,7 +203,6 @@ export async function seedTestDatabase(): Promise<SeededData> {
       _id: deterministicObjectId(),
       naziv_mesto: TEST_DATA_CONFIG.MESTA[i]!,
       postanski_broj: postanskiBrojevi[i] || `${10000 + i}`,
-      ID_mesto: i + 1,
     });
     seededData.mesta.push(mesto.toObject());
   }
@@ -227,11 +226,10 @@ export async function seedTestDatabase(): Promise<SeededData> {
   }
 
   // Velicine Firme
-  for (let i = 0; i < TEST_DATA_CONFIG.VELICINA_FIRME.length; i++) {
+  for (const velicinaName of TEST_DATA_CONFIG.VELICINA_FIRME) {
     const velicina = await VelicineFirmi.create({
       _id: deterministicObjectId(),
-      ID_velicina_firme: i + 1,
-      velicina_firme: TEST_DATA_CONFIG.VELICINA_FIRME[i]!,
+      velicina_firme: velicinaName,
     });
     seededData.velicineFirme.push(velicina.toObject());
   }

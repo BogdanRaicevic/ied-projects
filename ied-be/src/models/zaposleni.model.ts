@@ -3,7 +3,6 @@ import { Schema, Types } from "mongoose";
 
 export type Zaposleni = {
   _id: Types.ObjectId;
-  ID_kontakt_osoba?: number;
   ime?: string;
   prezime?: string;
   radno_mesto?: Types.ObjectId;
@@ -18,7 +17,6 @@ export type Zaposleni = {
 export const zaposleniSchema = new Schema<Zaposleni>(
   {
     _id: { type: Schema.Types.ObjectId, default: () => new Types.ObjectId() },
-    ID_kontakt_osoba: Number,
     ime: String,
     prezime: String,
     radno_mesto: { type: Schema.Types.ObjectId, ref: "RadnoMesto" },

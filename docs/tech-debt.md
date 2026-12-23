@@ -110,6 +110,9 @@ all 12 report runs match the old code on local data. The other runs are the name
 - **Model types are written by hand next to the schema.** `InferRawDocTypeFromSchema` would derive
   them, but Mongoose doesn't document it. Wait until it appears in the
   [Mongoose docs](https://mongoosejs.com/docs/typescript/schemas.html).
+- **The database still stores fields no model has:** the old `ID_*` numbers, `RB`, `faks`,
+  `provereno`, `ucesce_na_seminarima`, `odjava` and others. Fix: a migration that deletes them,
+  after a backup. First check the 73 firme (local data) with `odjava: true` that are `SUBSCRIBED`.
 
 ## Accepted, rare
 
