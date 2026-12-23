@@ -55,6 +55,17 @@ describe("pretrage.service", () => {
       expect(await ucitaj("izmena")).toMatchObject({ imeFirme: "novo" });
     });
 
+    it("saving over a pretraga clears the filters that are no longer set", async () => {
+      await savePretraga(sve, { naziv: "ciscenje" });
+      const { _id } = await ucitaj("ciscenje");
+
+      await savePretraga({ pib: "9" }, { id: _id, naziv: "ciscenje" });
+
+      const p = await ucitaj("ciscenje");
+      expect(p).toMatchObject({ _id, pib: "9", mesta: [], negacije: [] });
+      expect(p).not.toHaveProperty("imeFirme");
+    });
+
     it("saving without an id adds a new pretraga and leaves existing ones unchanged", async () => {
       await savePretraga({ imeFirme: "prva" }, { naziv: "prva" });
       const ukupno = await Pretrage.countDocuments();

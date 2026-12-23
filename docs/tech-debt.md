@@ -76,7 +76,7 @@ all 12 report runs match the old code on local data. The other runs are the name
   `transformPrijavaToDb` and `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
 - [ ] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
   helper for the repeated "in or not in, if any are selected" blocks.
-- [ ] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is
+- [x] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is
   copied by hand.
 - [ ] **Model types are written by hand next to the schema and disagree with it.** `Zaposleni` lists
   `fax`, `kontaktiran_puta` and `ucesce_na_seminarima`, which the schema doesn't have; optional
