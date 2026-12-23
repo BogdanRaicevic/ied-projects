@@ -28,4 +28,26 @@ describe("seminar.service searchSeminars", () => {
       }),
     ).toEqual(["Excel (napredni)"]);
   });
+
+  it("shows every seminar once when they share a date", async () => {
+    await Seminar.create(
+      Array.from({ length: 60 }, () => ({
+        naziv: "Isti datum",
+        datumi: [new Date("2027-01-01T10:00Z")],
+      })),
+    );
+    const ids: string[] = [];
+    for (let pageIndex = 0; pageIndex < 6; pageIndex++) {
+      const { seminari } = await searchSeminars(
+        ExtendedSearchSeminarZod.parse({
+          naziv: "Isti datum",
+          pageIndex,
+          pageSize: 10,
+        }),
+      );
+      ids.push(...seminari.map((s) => String(s._id)));
+    }
+
+    expect(new Set(ids).size).toBe(60);
+  });
 });

@@ -55,7 +55,7 @@ export const searchSeminars = async (qq: ExtendedSearchSeminarType) => {
   const totalDocuments = await Seminar.countDocuments(mongoQuery);
 
   const seminari = await Seminar.find(mongoQuery, { zaposleni: 0 })
-    .sort({ datumi: -1 })
+    .sort({ datumi: -1, _id: 1 })
     .skip(skip)
     .limit(pageSize)
     .lean();

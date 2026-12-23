@@ -118,7 +118,7 @@ export const search = async (
 
   return {
     firmas: await Firma.find(mongoQuery, { zaposleni: 0 })
-      .sort({ naziv_firme: 1 })
+      .sort({ naziv_firme: 1, _id: 1 })
       .skip(skip)
       .limit(pageSize),
     totalDocuments,
