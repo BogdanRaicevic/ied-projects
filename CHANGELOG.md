@@ -1,3 +1,10 @@
+## [1.38.3](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.2...v1.38.3) (2026-12-23)
+
+### Bug Fixes
+
+* exit when MongoDB is down at startup so pm2 restarts the server ([5e2dd2f](https://github.com/BogdanRaicevic/ied-projects/commit/5e2dd2fe496aa2eb9a1d6bc6126618c29c995434))
+* report a failed nightly backup to Sentry ([efc25c6](https://github.com/BogdanRaicevic/ied-projects/commit/efc25c639619d5d993cdeb1537986a294df8b964))
+
 ## [1.38.2](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.1...v1.38.2) (2026-12-23)
 
 ### Bug Fixes
