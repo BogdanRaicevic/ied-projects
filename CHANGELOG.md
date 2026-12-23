@@ -1,3 +1,15 @@
+## [1.38.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.37.0...v1.38.0) (2026-12-23)
+
+### Features
+
+* ignore diacritics in every search ([c4d7ceb](https://github.com/BogdanRaicevic/ied-projects/commit/c4d7ceb3477ef7a57aec890cd000a9311c37bf76))
+
+### Bug Fixes
+
+* export only zaposleni that match the name and email filters ([c9e35bc](https://github.com/BogdanRaicevic/ied-projects/commit/c9e35bcc5b997c713ad8975efd8b6d4f27aba9d9))
+* filter the company/seminar report by radno mesto ([0e644d2](https://github.com/BogdanRaicevic/ied-projects/commit/0e644d2fbc85422dd588b9f0e076dc62d2e46e8b))
+* offer every seminar in the pretrage filter ([85a9854](https://github.com/BogdanRaicevic/ied-projects/commit/85a98543fbc977a1d9caf23b2dc2bf72f3109fdc))
+
 ## [1.37.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.36.0...v1.37.0) (2026-12-23)
 
 ### Features
