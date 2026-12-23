@@ -1,3 +1,17 @@
+## [1.37.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.36.0...v1.37.0) (2026-12-23)
+
+### Features
+
+* transfer a no-show to another seminar ([246409e](https://github.com/BogdanRaicevic/ied-projects/commit/246409eab4ff8362b8bd9dd845fb009110744004))
+
+### Bug Fixes
+
+* add prijava comment on the backend so it keeps other people's comments ([5144218](https://github.com/BogdanRaicevic/ied-projects/commit/5144218b97fcf1365efbbe19d8e596707759bfc8))
+* append the kontakt comment on the backend ([58b4d3e](https://github.com/BogdanRaicevic/ied-projects/commit/58b4d3e07720b8337cda21197245b06485a7bca0))
+* invoice everyone who is not a no-show ([9e866a2](https://github.com/BogdanRaicevic/ied-projects/commit/9e866a2bb8f6c453bd030487d231a7ff6f1de198))
+* replace prijava comment on transfer and group seminar table by firma id ([a7246f9](https://github.com/BogdanRaicevic/ied-projects/commit/a7246f95c45be70ddf8ce0d983c0d2afe5b7cae1))
+* show number or noShow people in the seminar table ([fd4bfa4](https://github.com/BogdanRaicevic/ied-projects/commit/fd4bfa48aff14b71c1c083795425a19d93a09858))
+
 ## [1.36.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.35.0...v1.36.0) (2026-12-22)
 
 ### Features
