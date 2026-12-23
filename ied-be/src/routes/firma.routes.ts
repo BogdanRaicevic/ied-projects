@@ -35,10 +35,8 @@ const ExportRequestSchema = z.object({
 const CreateFirmaSchema = FirmaSchema.omit({ _id: true, last_contacted: true });
 const UpdateFirmaSchema = CreateFirmaSchema.omit({ zaposleni: true }).partial();
 const CreateZaposleniSchema = ZaposleniSchema.omit({ _id: true });
-// Partial: the kontakt/prijava dialogs send only komentar (+ firmaKomentar).
-const UpdateZaposleniSchema = CreateZaposleniSchema.partial().extend({
-  firmaKomentar: z.string().max(10000).optional(),
-});
+// Partial: the kontakt dialog sends only komentar.
+const UpdateZaposleniSchema = CreateZaposleniSchema.partial();
 
 const LastContactQuerySchema = z.object({ contactType: ContactTypeEnum });
 
