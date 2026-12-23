@@ -1,3 +1,9 @@
+## [1.38.2](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.1...v1.38.2) (2026-12-23)
+
+### Bug Fixes
+
+* show every company and seminar once when paging ([da3e563](https://github.com/BogdanRaicevic/ied-projects/commit/da3e563d5e3f8aa9eb853b27cda8777875519b3b))
+
 ## [1.38.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.0...v1.38.1) (2026-12-23)
 
 ### Bug Fixes
