@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/node";
 import { CronJob } from "cron";
 import {
   isListmonkConfigured,
@@ -19,10 +20,7 @@ const job = new CronJob(
         console.log("Backup skipped - shouldBackup is false");
       }
     } catch (error) {
-      console.error(
-        `[${new Date().toISOString()}] Scheduled backup failed:`,
-        error,
-      );
+      Sentry.captureException(error); // runBackup already logged it
     }
   },
   null, // onComplete function (optional)
