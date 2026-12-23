@@ -5,8 +5,22 @@ import type {
   SeminarQueryParams,
   SeminarSearchResults,
 } from "ied-shared";
-import { fetchFirmaSeminari, fetchSeminari } from "../../api/seminari.api";
+import {
+  fetchAllSeminari,
+  fetchFirmaSeminari,
+  fetchSeminari,
+} from "../../api/seminari.api";
 import { seminarKeys } from "../queryKeys";
+
+// Fetched once per tab, then again only after a seminar is added, edited or deleted.
+export const useGetAllSeminari = () =>
+  useQuery({
+    queryKey: seminarKeys.options,
+    queryFn: fetchAllSeminari,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    refetchOnMount: true,
+  });
 
 export function useSearchSeminari(params: {
   pageSize: number;

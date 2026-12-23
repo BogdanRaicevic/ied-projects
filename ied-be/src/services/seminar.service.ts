@@ -72,7 +72,9 @@ export const getSeminarById = async (id: string) => {
 };
 
 export const getAllSeminars = async () => {
-  return await Seminar.find({}, { naziv: 1, datumi: 1, _id: 1 }).lean();
+  return await Seminar.find({}, { naziv: 1, datumi: 1 })
+    .sort({ datumi: -1 })
+    .lean();
 };
 
 const insertPrijava = async (seminar_id: string, prijava: PrijavaZodType) => {

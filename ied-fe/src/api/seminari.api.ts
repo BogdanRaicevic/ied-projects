@@ -43,6 +43,15 @@ export const updateSeminar = async (seminarData: SeminarZodType) => {
   return response.data;
 };
 
+export const fetchAllSeminari = async (): Promise<
+  { _id: string; naziv: string; datumi?: string[] }[]
+> => {
+  const response = await axiosInstanceWithAuth.get(
+    `/api/seminari/all-seminars`,
+  );
+  return response.data;
+};
+
 export const fetchSeminari = async (
   pageSize: number,
   pageIndex: number,

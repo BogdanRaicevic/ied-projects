@@ -104,6 +104,17 @@ all 12 report runs match the old code on local data. The other runs are the name
 - [ ] **Indexes are not needed yet.** `firmas` and `seminari` have none besides `_id`, but the slowest
   lookup takes about 55 ms. Remove the "add indexes" TODO; revisit if a query passes 300 ms.
 
+## Optional improvements
+
+- **"Komentar" on Pretrage searches only the company's comment.** In local data 421 companies
+  have "račun" only in a zaposleni's comment, so they are not found. Fix: also match
+  `zaposleni.komentar`, and decide which zaposleni the export then includes.
+- **A colleague's new seminar shows in the Pretrage dropdown only after a page reload.** The list
+  is cached per tab and refreshed only by changes made in that tab. Fix if it bothers anyone:
+  give `useGetAllSeminari` a `staleTime` of an hour.
+- **"Predstavništvo" and "Predstavnistvo" are two delatnosti,** so filtering by one misses the
+  other. Fix: merge them in Šifarnici, no code needed.
+
 ## Accepted, rare
 
 - **Seminar deleted at the same moment someone is transferred to it.** The old registration
