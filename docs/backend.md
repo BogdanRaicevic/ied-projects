@@ -51,7 +51,8 @@ Paths and verbs: match the router you're editing. Status codes: 201 create,
 
 ## Mongo
 
-- Validate ids with `validateMongoId` before querying.
+- Ids in bodies and queries must be `zObjectId` in the Zod schema. Ids in the URL are not checked yet
+  (see `tech-debt.md`).
 - Schema changes to existing data need a migration in `mongo-migrator`.
 
 ## Documents

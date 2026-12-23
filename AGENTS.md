@@ -61,8 +61,9 @@ build, lint and test on every PR to `main`.
   exporting `up(db)`. There is no `down` and no transaction: a migration that
   fails halfway is re-run from the start next time, so make it safe to re-run.
   Never edit a migration that has already run in production — add a new one.
-  Never change data or indexes directly (shell, MCP, scripts) — only through
-  a migration.
+  Never change data directly (shell, MCP, scripts) — only through a migration.
+  Indexes are declared in the model and Mongoose creates them at startup;
+  dropping one needs a migration.
 
 - **UI** → read [docs/ui.md](docs/ui.md) before building or changing a screen.
 
@@ -110,6 +111,15 @@ Details: [docs/backend.md](docs/backend.md), [docs/frontend.md](docs/frontend.md
   throw site). Catch only to recover or to rethrow with context
   (`throw new Error("…", { cause })`); never catch and answer a 500
   yourself — that hides the error from Sentry.
+- Services don't catch just to log and rethrow: `errorWrapper` already logs
+  every error once. `Sentry.captureException` belongs only where an error is
+  swallowed on purpose (a cron job, a best-effort step after the main write).
+- `console.*` goes to Sentry Logs unredacted: log ids and counts, never
+  records, emails or request bodies.
+- An endpoint that names one record answers 404 when it's missing, never
+  `200 null`. Every error body is `{ message }`.
+- One way to do each thing. Old code that breaks these rules is listed in
+  `docs/tech-debt.md`: don't copy it.
 - Every `/api/*` route is behind `requireApiAuth` (Clerk). Don't mount
   routes before it in `server.ts`.
 - Biome is the only formatter/linter. Run `biome:check` instead of formatting
