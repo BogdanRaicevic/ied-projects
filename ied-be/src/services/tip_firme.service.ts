@@ -9,16 +9,11 @@ import { Pretrage } from "../models/pretrage.model";
 import { TipFirme } from "../models/tip_firme.model";
 
 export const getAllTipoviFirme = async (): Promise<TipFirmeFromDBType[]> => {
-  try {
-    const result = await TipFirme.find({}).sort({ tip_firme: 1 }).lean();
-    return result.map((item) => ({
-      _id: item._id.toString(),
-      tip_firme: item.tip_firme,
-    }));
-  } catch (error) {
-    console.error("Error finding tip_firme", error);
-    throw error;
-  }
+  const result = await TipFirme.find({}).sort({ tip_firme: 1 }).lean();
+  return result.map((item) => ({
+    _id: item._id.toString(),
+    tip_firme: item.tip_firme,
+  }));
 };
 
 const CASE_INSENSITIVE = { locale: "en", strength: 2 };

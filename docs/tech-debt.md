@@ -47,7 +47,7 @@ on purpose: both get replaced.
   `GET /check-status?email=` are stored in traces, and production traces every request.
   `console.*` arguments go to Sentry Logs: up to 20 emails in `listmonk.service.ts`. Reproduced. Fix: `dataCollection.urlQueryParams: false`,
   and log ids or counts only.
-- [ ] **19 `catch` blocks in services log the error and rethrow it.** Each failure is logged twice,
+- [x] **19 `catch` blocks in services log the error and rethrow it.** Each failure is logged twice,
   because `errorWrapper` logs it again. Fix: delete the blocks.
 
 ### 3. Same situation, different answer

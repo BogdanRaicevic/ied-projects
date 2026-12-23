@@ -9,16 +9,11 @@ import { Firma } from "../models/firma.model";
 import { Pretrage } from "../models/pretrage.model";
 
 export const getAllDelatnosti = async (): Promise<DelatnostFromDBType[]> => {
-  try {
-    const result = await Delatnost.find({}).sort({ delatnost: 1 }).lean();
-    return result.map((item) => ({
-      _id: item._id.toString(),
-      delatnost: item.delatnost,
-    }));
-  } catch (error) {
-    console.error("Error finding delatnost", error);
-    throw error;
-  }
+  const result = await Delatnost.find({}).sort({ delatnost: 1 }).lean();
+  return result.map((item) => ({
+    _id: item._id.toString(),
+    delatnost: item.delatnost,
+  }));
 };
 
 const CASE_INSENSITIVE = { locale: "en", strength: 2 };
