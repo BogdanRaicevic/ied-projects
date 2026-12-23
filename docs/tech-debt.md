@@ -39,7 +39,7 @@ on purpose: both get replaced.
 
 - [x] **A failed nightly backup creates no Sentry issue.** `cron.ts` only writes `console.error`,
   which becomes a log line. Fix: `Sentry.captureException(error)` in that `catch`.
-- [ ] **If MongoDB is down at startup, the server stays up but serves nothing.** `initServer`
+- [x] **If MongoDB is down at startup, the server stays up but serves nothing.** `initServer`
   swallows the error, prints "Server is up", and the cron jobs keep the process alive, so pm2
   sees it as healthy. Reproduced. Fix: remove the `try`/`catch` and `.catch`, so it exits and pm2
   restarts it.
