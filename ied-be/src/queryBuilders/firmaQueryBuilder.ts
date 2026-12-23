@@ -2,11 +2,12 @@ import {
   MAILING_STATUS,
   type MailingStatus,
   NEGACIJA,
+  type NegacijaType,
   type ParametriPretrage,
 } from "ied-shared";
 import { type QueryFilter, Types } from "mongoose";
 import type { FirmaType } from "../models/firma.model";
-import { Seminar, type SeminarType } from "../models/seminar.model";
+import { Seminar } from "../models/seminar.model";
 import type { Zaposleni } from "../models/zaposleni.model";
 import { contains, searchPattern } from "../utils/utils";
 
@@ -19,8 +20,19 @@ const mailingStatusFilter = (selected?: MailingStatus[]) =>
 
 const toObjectIds = (ids: string[]) => ids.map((id) => new Types.ObjectId(id));
 
+// "In any of the values", or "in none of them" when staff negate that filter.
+const includedOrNegated = <T>(
+  values: T[],
+  { negacije }: ParametriPretrage,
+  negacija: NegacijaType,
+) => (negacije?.includes(negacija) ? { $nin: values } : { $in: values });
+
 const NO_EMAIL = [null, ""];
 const HAS_EMAIL = { e_mail: { $nin: NO_EMAIL } };
+
+const hasStatusOrNoEmail = (statusi: MailingStatus[]) => ({
+  $or: [{ mailing_status: { $in: statusi } }, { e_mail: { $in: NO_EMAIL } }],
+});
 
 // A status filter only judges contacts that have an email: it never hides a
 // firma without its own email, nor one whose zaposleni (those matching the
@@ -31,125 +43,67 @@ export const createFirmaQuery = async (
   { forExport = false } = {},
 ) => {
   const query: QueryFilter<FirmaType> = {};
+  const and: QueryFilter<FirmaType>[] = [];
 
-  const negations = params?.negacije || [];
-  const negateTipFirme = negations.includes(NEGACIJA.tipFirme);
-  const negateDelatnost = negations.includes(NEGACIJA.delatnost);
-  const negateMesto = negations.includes(NEGACIJA.mesto);
-  const negateSeminar = negations.includes(NEGACIJA.seminar);
-  const negateTipSeminara = negations.includes(NEGACIJA.tipSeminara);
-
-  if (params?.imeFirme && params.imeFirme.length > 0) {
-    query.naziv_firme = contains(params.imeFirme);
-  }
-
-  if (params?.pib && params.pib.length > 0) {
-    query.PIB = contains(params.pib);
-  }
-
-  if (params?.email && params.email.length > 0) {
-    query.e_mail = contains(params.email);
-  }
-
-  if (Array.isArray(params?.delatnosti) && params.delatnosti.length > 0) {
-    const delatnostiIds = toObjectIds(params.delatnosti);
-    if (negateDelatnost) {
-      query.delatnost = { $nin: delatnostiIds };
-    } else {
-      query.delatnost = { $in: delatnostiIds };
-    }
-  }
-
-  if (Array.isArray(params?.mesta) && params.mesta.length > 0) {
-    const mestaIds = toObjectIds(params.mesta);
-    if (negateMesto) {
-      query.mesto = { $nin: mestaIds };
-    } else {
-      query.mesto = { $in: mestaIds };
-    }
-  }
-
-  if (Array.isArray(params?.tipoviFirme) && params.tipoviFirme.length > 0) {
-    const tipoviFirmeIds = toObjectIds(params.tipoviFirme);
-    if (negateTipFirme) {
-      query.tip_firme = { $nin: tipoviFirmeIds };
-    } else {
-      query.tip_firme = { $in: tipoviFirmeIds };
-    }
-  }
-
-  if (Array.isArray(params?.velicineFirme) && params.velicineFirme.length > 0) {
-    query.velicina_firme = { $in: params.velicineFirme };
-  }
-
-  if (Array.isArray(params?.stanjaFirme) && params.stanjaFirme.length > 0) {
-    query.stanje_firme = { $in: params.stanjaFirme };
-  }
-
-  if (params?.jbkjs && params.jbkjs.length > 0) {
-    query.jbkjs = contains(params.jbkjs);
-  }
-
-  if (params?.maticniBroj && params.maticniBroj.length > 0) {
-    query.maticni_broj = contains(params.maticniBroj);
-  }
-
-  if (params?.komentar && params.komentar.length > 0) {
+  if (params.imeFirme) query.naziv_firme = contains(params.imeFirme);
+  if (params.pib) query.PIB = contains(params.pib);
+  if (params.email) query.e_mail = contains(params.email);
+  if (params.jbkjs) query.jbkjs = contains(params.jbkjs);
+  if (params.maticniBroj) query.maticni_broj = contains(params.maticniBroj);
+  if (params.komentar) {
     query.komentar = {
       $regex: searchPattern(params.komentar).replace(/\s+/g, "\\s*"),
       $options: "i",
     };
   }
 
-  query.$and = query.$and || [];
-  if (Array.isArray(params?.seminari) && params.seminari.length > 0) {
-    const seminarIds = params.seminari.map((s) => s);
+  // Ids are cast by hand: the export runs this query in an aggregation, where
+  // Mongoose casts nothing.
+  if (params.delatnosti?.length) {
+    const ids = toObjectIds(params.delatnosti);
+    query.delatnost = includedOrNegated(ids, params, NEGACIJA.delatnost);
+  }
+  if (params.mesta?.length) {
+    const ids = toObjectIds(params.mesta);
+    query.mesto = includedOrNegated(ids, params, NEGACIJA.mesto);
+  }
+  if (params.tipoviFirme?.length) {
+    const ids = toObjectIds(params.tipoviFirme);
+    query.tip_firme = includedOrNegated(ids, params, NEGACIJA.tipFirme);
+  }
+  if (params.velicineFirme?.length) {
+    query.velicina_firme = { $in: params.velicineFirme };
+  }
+  if (params.stanjaFirme?.length) {
+    query.stanje_firme = { $in: params.stanjaFirme };
+  }
+
+  if (params.seminari?.length) {
     const ids = await Seminar.distinct("prijave.firma_id", {
-      _id: { $in: seminarIds },
+      _id: { $in: params.seminari },
     });
-
-    if (negateSeminar) {
-      query.$and.push({ _id: { $nin: ids } });
-    } else {
-      query.$and.push({ _id: { $in: ids } });
-    }
+    and.push({ _id: includedOrNegated(ids, params, NEGACIJA.seminar) });
   }
-
-  if (
-    Array.isArray(params?.tipoviSeminara) &&
-    params.tipoviSeminara.length > 0
-  ) {
-    const seminarFilter: QueryFilter<SeminarType> = {
+  if (params.tipoviSeminara?.length) {
+    const ids = await Seminar.distinct("prijave.firma_id", {
       tipSeminara: { $in: params.tipoviSeminara },
-    };
-    const ids = await Seminar.distinct("prijave.firma_id", seminarFilter);
-    if (negateTipSeminara) {
-      query.$and.push({ _id: { $nin: ids } });
-    } else {
-      query.$and.push({ _id: { $in: ids } });
-    }
+    });
+    and.push({ _id: includedOrNegated(ids, params, NEGACIJA.tipSeminara) });
   }
 
-  const firmaStatusi = mailingStatusFilter(params?.firmaMailingStatus);
-  if (firmaStatusi) {
-    query.$and.push({
-      $or: [
-        { mailing_status: { $in: firmaStatusi } },
-        { e_mail: { $in: NO_EMAIL } },
-      ],
-    });
-  }
+  const firmaStatusi = mailingStatusFilter(params.firmaMailingStatus);
+  if (firmaStatusi) and.push(hasStatusOrNoEmail(firmaStatusi));
 
   // ____ ZAPOSLENI FILTERS ____
   const zaposleniQuery = createZaposleniQuery(params);
   if (Object.keys(zaposleniQuery).length > 0) {
-    query.$and.push({ zaposleni: { $elemMatch: zaposleniQuery } });
+    and.push({ zaposleni: { $elemMatch: zaposleniQuery } });
   }
 
-  const zaposleniStatusi = mailingStatusFilter(params?.zaposleniMailingStatus);
+  const zaposleniStatusi = mailingStatusFilter(params.zaposleniMailingStatus);
   if (zaposleniStatusi) {
     const withEmail = [zaposleniQuery, HAS_EMAIL];
-    query.$and.push({
+    and.push({
       $or: [
         {
           zaposleni: {
@@ -168,28 +122,25 @@ export const createFirmaQuery = async (
   }
 
   if (forExport) {
-    query.$and.push({
+    and.push({
       $or: [HAS_EMAIL, { zaposleni: { $elemMatch: HAS_EMAIL } }],
     });
   }
 
-  if (query.$and.length === 0) {
-    delete query.$and;
-  }
-
+  if (and.length) query.$and = and;
   return query;
 };
 
 const createZaposleniQuery = (params: ParametriPretrage) => {
   const zaposleniQuery: QueryFilter<Zaposleni> = {};
 
-  if (Array.isArray(params.radnaMesta) && params.radnaMesta.length > 0) {
-    const radnaMestaIds = toObjectIds(params.radnaMesta);
-    if (params.negacije?.includes(NEGACIJA.radnoMesto)) {
-      zaposleniQuery.radno_mesto = { $nin: radnaMestaIds };
-    } else {
-      zaposleniQuery.radno_mesto = { $in: radnaMestaIds };
-    }
+  if (params.radnaMesta?.length) {
+    const ids = toObjectIds(params.radnaMesta);
+    zaposleniQuery.radno_mesto = includedOrNegated(
+      ids,
+      params,
+      NEGACIJA.radnoMesto,
+    );
   }
 
   const words = params.imePrezime?.split(/\s+/).filter(Boolean);
@@ -203,7 +154,7 @@ const createZaposleniQuery = (params: ParametriPretrage) => {
     });
   }
 
-  if (params.emailZaposlenog && params.emailZaposlenog.length > 0) {
+  if (params.emailZaposlenog) {
     zaposleniQuery.e_mail = contains(params.emailZaposlenog);
   }
 
@@ -217,14 +168,7 @@ export const createZaposleniExportQuery = async (
   const filters = [createZaposleniQuery(params)];
 
   const statusi = mailingStatusFilter(params.zaposleniMailingStatus);
-  if (statusi) {
-    filters.push({
-      $or: [
-        { mailing_status: { $in: statusi } },
-        { e_mail: { $in: NO_EMAIL } },
-      ],
-    });
-  }
+  if (statusi) filters.push(hasStatusOrNoEmail(statusi));
 
   if (params.seminari?.length && !params.negacije?.includes(NEGACIJA.seminar)) {
     const ids = await Seminar.distinct("prijave.zaposleni_id", {

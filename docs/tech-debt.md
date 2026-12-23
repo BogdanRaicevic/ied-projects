@@ -74,7 +74,7 @@ all 12 report runs match the old code on local data. The other runs are the name
 - [ ] **`seminar.service.ts`, 695 → about 460 lines.** The report loads all 23279 companies with
   three lookups to show 50. Load names, page, then load details for that page: about 400 → 100 ms.
   `transformPrijavaToDb` and `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
-- [ ] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
+- [x] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
   helper for the repeated "in or not in, if any are selected" blocks.
 - [x] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is
   copied by hand.
