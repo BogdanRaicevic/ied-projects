@@ -55,7 +55,7 @@ on purpose: both get replaced.
 - [ ] **"Not found" has three answers.** Missing zaposleni, prijava or seminar gives `200 null`
   (update, delete), `204` (delete zaposleni) or `500` (update seminar, create prijava). Reproduced.
   Fix: service returns `null`, route sends 404.
-- [ ] **Expected refusals are 500s:** transferring someone who has left the company, deleting a
+- [x] **Expected refusals are 500s:** transferring someone who has left the company, deleting a
   transferred prijava, and a broken CSV upload. Fix: 409, 409 and 400.
 - [ ] **A malformed id in the URL is a 500** and a Sentry issue. Zod covers bodies, not URLs.
   Reproduced. Fix: one `createRouter()` that runs `zObjectId.parse` through `router.param`;

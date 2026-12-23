@@ -155,6 +155,9 @@ export const transferPrijava = async (
   if (!from || !prijava?.noShow || prijava.transferredTo) {
     throw new Error("Only a no-show that was not transferred yet can be moved");
   }
+  if (!(await Firma.exists({ "zaposleni._id": zaposleni_id }))) {
+    return "not_in_firma";
+  }
 
   const to = await insertPrijava(to_id, {
     // Without komercijalista, or the sale is counted for them twice.
@@ -170,7 +173,7 @@ export const transferPrijava = async (
     prisustvo,
     transferredFrom: transferOf(from),
   });
-  if (!to) return null;
+  if (!to) return "duplicate";
 
   const updated = await Seminar.findOneAndUpdate(
     {
@@ -227,7 +230,7 @@ export const deletePrijava = async (
     prijave: { $elemMatch: { zaposleni_id, transferredTo: { $ne: null } } },
   });
   if (isTransferred) {
-    throw new Error("Delete the prijava this one was transferred to first");
+    return "transferred";
   }
 
   await clearTransfersTo(seminar_id, zaposleni_id);
