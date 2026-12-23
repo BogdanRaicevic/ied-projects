@@ -12,6 +12,21 @@ export type TODO_ANY = any;
 export const escapeRegex = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const LETTER_GROUPS = ["cčć", "sš", "zž", "dđ"];
+
+// Searches ignore diacritics: "Cacak", "Čačak" and "čaćak" all find each other.
+// \p{M}* covers names stored as a letter plus a separate accent character.
+export const searchPattern = (value: string): string =>
+  escapeRegex(value.normalize("NFC")).replace(/[cčćsšzždđ]/gi, (letter) => {
+    const group = LETTER_GROUPS.find((g) => g.includes(letter.toLowerCase()));
+    return `[${group}]\\p{M}*`;
+  });
+
+export const contains = (value: string) => ({
+  $regex: searchPattern(value),
+  $options: "i",
+});
+
 // Every date-range search filter (seminari, racuni, audit log) is fed a
 // "datumDo"/"dateTo" from a date-only picker, which is midnight of the
 // selected day. Comparing with $lte against that midnight excludes the

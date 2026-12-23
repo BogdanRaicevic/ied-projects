@@ -15,7 +15,7 @@ import {
   type SeminarType,
 } from "./../models/seminar.model";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
-import { escapeRegex, toDateRangeFilter } from "../utils/utils";
+import { contains, escapeRegex, toDateRangeFilter } from "../utils/utils";
 import { appendKomentar } from "./komentar.service";
 import { resolveTipSeminaraId } from "./tip_seminara.service";
 
@@ -390,10 +390,7 @@ const buildFirmaQuery = (queryParams: FirmaSeminarSearchParams) => {
   const query: any = {};
 
   if (queryParams.nazivFirme) {
-    query.naziv_firme = {
-      $regex: escapeRegex(queryParams.nazivFirme),
-      $options: "i",
-    };
+    query.naziv_firme = contains(queryParams.nazivFirme);
   }
 
   if (queryParams.tipFirme && queryParams.tipFirme.length > 0) {
@@ -443,16 +440,10 @@ const aggregateSeminarsByFirma = async (
   // Match seminars based on filters
   const seminarMatch: any = {};
   if (queryParams.nazivSeminara) {
-    seminarMatch.naziv = {
-      $regex: escapeRegex(queryParams.nazivSeminara),
-      $options: "i",
-    };
+    seminarMatch.naziv = contains(queryParams.nazivSeminara);
   }
   if (queryParams.predavac) {
-    seminarMatch.predavac = {
-      $regex: escapeRegex(queryParams.predavac),
-      $options: "i",
-    };
+    seminarMatch.predavac = contains(queryParams.predavac);
   }
 
   if (queryParams.tipSeminara && queryParams.tipSeminara.length > 0) {

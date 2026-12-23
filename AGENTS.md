@@ -93,8 +93,12 @@ Details: [docs/backend.md](docs/backend.md), [docs/frontend.md](docs/frontend.md
 
 - Keep domain names in Serbian, matching existing code (`firma`, `zaposleni`,
   `prijava`, `racun`). Don't translate identifiers to English.
-- User-supplied strings used in `$regex` must go through `escapeRegex`
-  (`ied-be/src/utils/utils.ts`). There are tests for this; keep it that way.
+- Every search over typed text ignores case and diacritics, in both directions
+  ("Cacak" and "Čačak" find each other). BE: `contains(text)`, or
+  `searchPattern(text)` inside a bigger regex (`ied-be/src/utils/utils.ts`);
+  both escape user input, so never put a raw string in `$regex`. FE:
+  `Autocomplete` does it through `src/theme.ts`; elsewhere use `normalize`
+  from `HierarchyPicker/tree.ts`.
 - Validate every request body with `validateRequestBody(Schema)` and every
   query with `const q = Schema.parse(req.query)` inside the handler (a
   `ZodError` becomes a 400 in `zodErrorHandler` and stays out of Sentry).

@@ -1,4 +1,5 @@
 import CssBaseline from "@mui/material/CssBaseline";
+import { ThemeProvider } from "@mui/material/styles";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
@@ -12,6 +13,7 @@ import { ClerkProvider } from "@clerk/react";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { BrowserRouter } from "react-router-dom";
+import { theme } from "./theme";
 import { env } from "./utils/envVariables";
 
 const PUBLISHABLE_KEY = env.clerkPublishableKey;
@@ -22,13 +24,15 @@ if (!PUBLISHABLE_KEY) {
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <CssBaseline />
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
-      <BrowserRouter>
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <App />
-        </LocalizationProvider>
-      </BrowserRouter>
-    </ClerkProvider>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
+        <BrowserRouter>
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <App />
+          </LocalizationProvider>
+        </BrowserRouter>
+      </ClerkProvider>
+    </ThemeProvider>
   </React.StrictMode>,
 );

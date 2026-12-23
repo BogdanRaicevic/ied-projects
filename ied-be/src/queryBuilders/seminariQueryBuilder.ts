@@ -1,7 +1,7 @@
 import type { SeminarQueryParams } from "ied-shared";
 import type { QueryFilter } from "mongoose";
 import type { SeminarType } from "../models/seminar.model";
-import { escapeRegex, toDateRangeFilter } from "../utils/utils";
+import { contains, toDateRangeFilter } from "../utils/utils";
 
 export function createSeminarQuery(
   params: SeminarQueryParams,
@@ -9,15 +9,15 @@ export function createSeminarQuery(
   const query: QueryFilter<SeminarType> = {};
 
   if (params?.naziv && params.naziv.length > 0) {
-    query.naziv = { $regex: escapeRegex(params.naziv), $options: "i" }; // Case-insensitive partial match
+    query.naziv = contains(params.naziv);
   }
 
   if (params?.lokacija && params.lokacija.length > 0) {
-    query.lokacija = { $regex: escapeRegex(params.lokacija), $options: "i" }; // Case-insensitive partial match
+    query.lokacija = contains(params.lokacija);
   }
 
   if (params?.predavac && params.predavac.length > 0) {
-    query.predavac = { $regex: escapeRegex(params.predavac), $options: "i" }; // Case-insensitive partial match
+    query.predavac = contains(params.predavac);
   }
 
   const dateRange = toDateRangeFilter(params?.datumOd, params?.datumDo);
