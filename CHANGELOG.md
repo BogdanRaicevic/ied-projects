@@ -1,3 +1,9 @@
+## [1.38.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.0...v1.38.1) (2026-12-23)
+
+### Bug Fixes
+
+* keep a colleague's comment when a prijava is deleted or transferred ([94120d2](https://github.com/BogdanRaicevic/ied-projects/commit/94120d2bbfb99a7788b4c8647b022a8778faecbd))
+
 ## [1.38.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.37.0...v1.38.0) (2026-12-23)
 
 ### Features
