@@ -113,3 +113,18 @@ describe("firma.service search by zaposleni name", () => {
     ).toBe(0);
   });
 });
+
+describe("firma.service search paging", () => {
+  it("shows every firma once when they share a name", async () => {
+    await Firma.create(
+      Array.from({ length: 60 }, () => ({ naziv_firme: "Isto ime" })),
+    );
+    const ids: string[] = [];
+    for (let page = 0; page < 6; page++) {
+      const { firmas } = await search({ imeFirme: "Isto ime" }, page, 10);
+      ids.push(...firmas.map((f) => String(f._id)));
+    }
+
+    expect(new Set(ids).size).toBe(60);
+  });
+});

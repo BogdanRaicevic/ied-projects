@@ -33,8 +33,8 @@ on purpose: both get replaced.
   First document found wins; 67 of 1780 company+seminar pairs have invoices with different
   amounts. Reproduced. Needs a decision: newest invoice, or konacni before predracun? A konacni
   amount already has the avans deducted, so it understates the total.
-- [ ] **Paging can repeat or skip rows.** Search sorts by `naziv_firme` only (419 names are shared
-  by 1266 companies) and seminars by `datumi` only. Not reproduced; MongoDB does not promise an
+- [x] **Paging can repeat or skip rows.** Search sorts by `naziv_firme` only (419 names are shared
+  by 1266 companies) and seminars by `datumi` only. Reproduced on local data; MongoDB does not promise an
   order for equal values. Fix: add `_id: 1` to both sorts.
 
 ### 2. Failures nobody hears about, and Sentry
