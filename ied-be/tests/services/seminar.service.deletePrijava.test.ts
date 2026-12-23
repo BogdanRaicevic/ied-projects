@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Firma } from "../../src/models/firma.model";
 import { Seminar } from "../../src/models/seminar.model";
 import { deletePrijava } from "../../src/services/seminar.service";
@@ -44,5 +44,42 @@ describe("seminar.service deletePrijava", () => {
     const firma = await Firma.findById(firmaId).lean();
     expect(firma?.komentar).toBe("pozvati ponovo ");
     expect(firma?.zaposleni[0]?.komentar).toBe("");
+  });
+
+  it("keeps a line a colleague adds at the same moment", async () => {
+    const linija = "05.03.2026 - Ana Anić - Excel obuka - PRIJAVA";
+    const firma = await Firma.create({
+      naziv_firme: "Firma",
+      komentar: `zvati ${linija}`,
+      zaposleni: [{ ime: "Ana", prezime: "Anić", komentar: `\n${linija}` }],
+    });
+    const zaposleniId = String(firma.zaposleni[0]?._id);
+    const seminar = await Seminar.create({
+      naziv: "Excel obuka",
+      prijave: [
+        {
+          firma_id: firma._id,
+          firma_naziv: "Firma",
+          zaposleni_id: zaposleniId,
+          zaposleni_ime: "Ana",
+          zaposleni_prezime: "Anić",
+        },
+      ],
+    });
+    const updateOne = Firma.updateOne.bind(Firma);
+    vi.spyOn(Firma, "updateOne").mockImplementationOnce(((
+      ...args: Parameters<typeof updateOne>
+    ) =>
+      Firma.collection
+        .updateOne({ _id: firma._id }, [
+          { $set: { komentar: { $concat: ["$komentar", "\nkolega"] } } },
+        ])
+        .then(() => updateOne(...args))) as never);
+
+    await deletePrijava(zaposleniId, String(seminar._id));
+
+    const posle = await Firma.findById(firma._id).lean();
+    expect(posle?.komentar).toBe("zvati \nkolega");
+    expect(posle?.zaposleni[0]?.komentar).toBe("");
   });
 });
