@@ -1,3 +1,5 @@
+import { FirmaSeminarSearchParamsSchema } from "ied-shared";
+import { Types } from "mongoose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Delatnost } from "../../src/models/delatnosti.model";
 import { Firma } from "../../src/models/firma.model";
@@ -52,5 +54,44 @@ describe("seminar.service searchFirmaSeminars", () => {
 
     expect(firmas.length).toBeGreaterThan(0);
     expect(new Set(firmas.map((f) => f.delatnost))).toEqual(new Set(["IT"]));
+  });
+
+  it("filters by radno mesto: firme that employ someone with it", async () => {
+    const DIREKTOR = new Types.ObjectId();
+    const PRAVNIK = new Types.ObjectId();
+    const [alfa, beta] = await Firma.create([
+      {
+        naziv_firme: "Alfa",
+        zaposleni: [{ ime: "Ana", radno_mesto: DIREKTOR }],
+      },
+      {
+        naziv_firme: "Beta",
+        zaposleni: [{ ime: "Bora", radno_mesto: PRAVNIK }],
+      },
+    ]);
+    await Seminar.create({
+      naziv: "Radna mesta",
+      prijave: [alfa, beta].map((firma) => ({
+        firma_id: firma?._id,
+        firma_naziv: firma?.naziv_firme,
+        zaposleni_id: firma?.zaposleni[0]?._id,
+        prisustvo: "online",
+      })),
+    });
+    const nazivi = async (radnaMesta: Types.ObjectId[]) =>
+      (
+        await searchFirmaSeminars(
+          0,
+          100,
+          FirmaSeminarSearchParamsSchema.parse({
+            nazivSeminara: "Radna mesta",
+            radnaMesta: radnaMesta.map(String),
+          }),
+        )
+      ).firmas.map((f) => f.naziv);
+
+    expect(await nazivi([DIREKTOR])).toEqual(["Alfa"]);
+    expect(await nazivi([DIREKTOR, PRAVNIK])).toEqual(["Alfa", "Beta"]);
+    expect(await nazivi([])).toEqual(["Alfa", "Beta"]);
   });
 });

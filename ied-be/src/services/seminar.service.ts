@@ -14,6 +14,7 @@ import {
   Seminar,
   type SeminarType,
 } from "./../models/seminar.model";
+import { createFirmaQuery } from "../queryBuilders/firmaQueryBuilder";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
 import { contains, escapeRegex, toDateRangeFilter } from "../utils/utils";
 import { appendKomentar } from "./komentar.service";
@@ -254,7 +255,13 @@ export const searchFirmaSeminars = async (
   queryParams: FirmaSeminarSearchParams,
 ) => {
   // Step 1: Query and filter Firma collection
-  const firmaQuery = buildFirmaQuery(queryParams);
+  const firmaQuery = await createFirmaQuery({
+    imeFirme: queryParams.nazivFirme,
+    tipoviFirme: queryParams.tipFirme,
+    delatnosti: queryParams.delatnost,
+    radnaMesta: queryParams.radnaMesta,
+    velicineFirme: queryParams.velicineFirme,
+  });
 
   type FirmaProjection = {
     _id: Types.ObjectId;
@@ -383,32 +390,6 @@ const prepareSeminarData = async (seminarData: SeminarZodType) => {
   };
 
   return data;
-};
-
-// Helper: Build Firma query from search params
-const buildFirmaQuery = (queryParams: FirmaSeminarSearchParams) => {
-  const query: any = {};
-
-  if (queryParams.nazivFirme) {
-    query.naziv_firme = contains(queryParams.nazivFirme);
-  }
-
-  if (queryParams.tipFirme && queryParams.tipFirme.length > 0) {
-    query.tip_firme = { $in: queryParams.tipFirme };
-  }
-
-  if (queryParams.delatnost && queryParams.delatnost.length > 0) {
-    query.delatnost = { $in: queryParams.delatnost };
-  }
-
-  if (queryParams.velicineFirme && queryParams.velicineFirme.length > 0) {
-    query.velicina_firme = { $in: queryParams.velicineFirme };
-  }
-
-  // Note: radnaMesta filtering would require a more complex approach
-  // involving nested document queries on zaposleni array
-
-  return query;
 };
 
 type SeminarAggregationItem = {

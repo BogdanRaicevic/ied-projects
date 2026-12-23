@@ -5,10 +5,12 @@ import { addMonths } from "date-fns";
 import type {
   DelatnostFromDBType,
   FirmaSeminarSearchParams,
+  RadnoMestoFromDBType,
   TipFirmeFromDBType,
   TipSeminaraFromDB,
 } from "ied-shared";
 import { Controller, useForm } from "react-hook-form";
+import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
 import AutocompleteMultiple from "../Autocomplete/Multiple";
@@ -20,6 +22,7 @@ export default function ParametriPretrageFirmaSeminar({
   onSubmit: (data: FirmaSeminarSearchParams) => void;
 }) {
   const { delatnosti, tipoviFirme, velicineFirme } = useFetchPretragaData();
+  const { data: radnaMesta } = useGetRadnaMesta();
   const { data: tipoviSeminara, isLoading } = useFetchTipoviSeminara();
 
   const { control, handleSubmit, register } = useForm<FirmaSeminarSearchParams>(
@@ -88,21 +91,22 @@ export default function ParametriPretrageFirmaSeminar({
               )}
             />
           </Grid>
-          {/* <Grid size={4}>
-          <Controller
-            name="radnaMesta"
-            control={control}
-            render={({ field }) => (
-              <AutocompleteMultiple
-                placeholder="Radna mesta"
-                data={radnaMesta}
-                checkedValues={field.value}
-                onCheckedChange={field.onChange}
-                id={"radna-mesta"}
-              />
-            )}
-          />
-        </Grid> */}
+          <Grid size={4}>
+            <Controller
+              name="radnaMesta"
+              control={control}
+              render={({ field }) => (
+                <MultiSelectAutocomplete<RadnoMestoFromDBType>
+                  labelKey="radno_mesto"
+                  options={radnaMesta || []}
+                  value={field.value}
+                  onChange={field.onChange}
+                  inputLabel="Radno mesto"
+                  inputPlaceholder=""
+                />
+              )}
+            />
+          </Grid>
           <Grid size={4}>
             <Controller
               name="velicineFirme"
