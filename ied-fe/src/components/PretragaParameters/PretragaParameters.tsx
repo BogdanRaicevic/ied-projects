@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useGetMesta } from "../../hooks/mesto/useMestoQueries";
 import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
-import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
+import { useGetAllSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
 import {
@@ -102,27 +102,15 @@ export default function PretragaParameters() {
   const { data: tipoviSeminara, isLoading: isLoadingTipoviSeminara } =
     useFetchTipoviSeminara();
 
-  const { data: fetchedSeminars, isLoading: isLoadingSeminars } =
-    useSearchSeminari({
-      pageIndex: 0,
-      pageSize: 50,
-      queryParameters: {
-        naziv: "",
-        lokacija: "",
-        predavac: "",
-        tipSeminara: [],
-      },
-    });
+  const { data: seminari, isLoading: isLoadingSeminars } = useGetAllSeminari();
 
   const seminarOptions = useMemo(
     () =>
-      (fetchedSeminars?.seminari ?? [])
-        .filter((seminar) => typeof seminar._id === "string")
-        .map((seminar) => ({
-          _id: seminar._id as string,
-          naziv: `${formatDatumi(seminar.datumi)} - ${seminar.naziv}`,
-        })),
-    [fetchedSeminars],
+      (seminari ?? []).map(({ _id, naziv, datumi }) => ({
+        _id,
+        naziv: `${formatDatumi(datumi)} - ${naziv}`,
+      })),
+    [seminari],
   );
 
   const {

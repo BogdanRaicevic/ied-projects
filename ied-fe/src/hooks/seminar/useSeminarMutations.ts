@@ -31,14 +31,17 @@ const invalidatePrijava = (queryClient: QueryClient) => {
   });
 };
 
+const invalidateSeminari = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({ queryKey: seminarKeys.all });
+  queryClient.invalidateQueries({ queryKey: seminarKeys.options });
+};
+
 export function useDeleteSeminarMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (id: string) => deleteSeminar(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-    },
+    onSuccess: () => invalidateSeminari(queryClient),
   });
 }
 
@@ -47,9 +50,7 @@ export function useCreateSeminarMutation() {
 
   return useMutation({
     mutationFn: (seminarData: SeminarZodType) => createSeminar(seminarData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-    },
+    onSuccess: () => invalidateSeminari(queryClient),
   });
 }
 
@@ -58,9 +59,7 @@ export function useUpdateSeminarMutation() {
 
   return useMutation({
     mutationFn: (seminarData: SeminarZodType) => updateSeminar(seminarData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-    },
+    onSuccess: () => invalidateSeminari(queryClient),
   });
 }
 
