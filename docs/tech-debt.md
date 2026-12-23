@@ -29,10 +29,6 @@ on purpose: both get replaced.
 
 ### 1. Wrong results staff can see
 
-- [ ] **Deleting or transferring a prijava can erase a colleague's comment line.**
-  `removePrijavaComment` reads the comment, edits it in JS and writes it all back. Reproduced;
-  rare, needs two people in the same second. Fix: `$replaceAll` inside the database, sharing
-  the update in `komentar.service.ts`.
 - [ ] **The report's amount is picked at random when a company has several invoices for a seminar.**
   First document found wins; 67 of 1780 company+seminar pairs have invoices with different
   amounts. Reproduced. Needs a decision: newest invoice, or konacni before predracun? A konacni

@@ -17,7 +17,7 @@ import {
 import { createFirmaQuery } from "../queryBuilders/firmaQueryBuilder";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
 import { contains, escapeRegex, toDateRangeFilter } from "../utils/utils";
-import { appendKomentar } from "./komentar.service";
+import { appendKomentar, removeFromKomentar } from "./komentar.service";
 import { resolveTipSeminaraId } from "./tip_seminara.service";
 
 export const createSeminar = async (
@@ -636,34 +636,18 @@ async function removePrijavaComment(
     return;
   }
 
-  const updateOps: Record<string, any> = {};
-
-  if (firma.komentar) {
-    updateOps["komentar"] = firma.komentar.replace(regex, "");
-  }
-
   const zaposleni = firma.zaposleni.find(
     (z) => z._id.toString() === zaposleni_id,
   );
-
-  if (zaposleni?.komentar) {
-    updateOps["zaposleni.$[z].komentar"] = zaposleni.komentar.replace(
-      regex,
-      "",
-    );
-  }
-
-  if (Object.keys(updateOps).length > 0) {
-    const updateOptions: any = {};
-    if (updateOps["zaposleni.$[z].komentar"] !== undefined) {
-      updateOptions.arrayFilters = [
-        { "z._id": new Types.ObjectId(zaposleni_id) },
-      ];
-    }
-    await Firma.updateOne(
-      { _id: firma._id },
-      { $set: updateOps },
-      updateOptions,
+  const lines = [firma.komentar, zaposleni?.komentar].flatMap(
+    (komentar) => komentar?.match(regex) ?? [],
+  );
+  if (lines.length > 0) {
+    await removeFromKomentar(
+      firma._id,
+      // Sorted, so "\nline" goes before "line" and leaves no empty line behind.
+      [...new Set(lines)].sort(),
+      zaposleni?._id,
     );
   }
 }

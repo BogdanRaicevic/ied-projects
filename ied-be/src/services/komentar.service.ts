@@ -2,17 +2,16 @@ import { Types } from "mongoose";
 import { Firma } from "../models/firma.model";
 import { formatToLocalDate } from "../utils/docx.utils";
 
-// Appends "dd.MM.yyyy - text" in the database, so a line someone else just
-// added is kept. Returns false when the firma or zaposleni does not exist.
-export const appendKomentar = async (
-  firmaId: string | Types.ObjectId,
-  text: string,
-  zaposleniId?: string | Types.ObjectId,
+type Id = string | Types.ObjectId;
+
+// Changes the firma's and the zaposleni's komentar inside the database, so a
+// line someone else just added is kept. Returns false when either is missing.
+const updateKomentar = async (
+  firmaId: Id,
+  change: (current: object) => object,
+  zaposleniId?: Id,
 ) => {
-  const line = `\n${formatToLocalDate(new Date())}${text && ` - ${text}`}`;
-  const append = (field: string) => ({
-    $concat: [{ $ifNull: [field, ""] }, { $literal: line }],
-  });
+  const komentar = (field: string) => change({ $ifNull: [field, ""] });
   const id = zaposleniId && new Types.ObjectId(zaposleniId);
 
   const { matchedCount } = await Firma.updateOne(
@@ -20,7 +19,7 @@ export const appendKomentar = async (
     [
       {
         $set: {
-          komentar: append("$komentar"),
+          komentar: komentar("$komentar"),
           ...(id && {
             zaposleni: {
               $map: {
@@ -32,7 +31,7 @@ export const appendKomentar = async (
                     {
                       $mergeObjects: [
                         "$$z",
-                        { komentar: append("$$z.komentar") },
+                        { komentar: komentar("$$z.komentar") },
                       ],
                     },
                     "$$z",
@@ -48,3 +47,30 @@ export const appendKomentar = async (
   );
   return matchedCount > 0;
 };
+
+// Appends "dd.MM.yyyy - text".
+export const appendKomentar = (firmaId: Id, text: string, zaposleniId?: Id) => {
+  const line = `\n${formatToLocalDate(new Date())}${text && ` - ${text}`}`;
+  return updateKomentar(
+    firmaId,
+    (current) => ({ $concat: [current, { $literal: line }] }),
+    zaposleniId,
+  );
+};
+
+export const removeFromKomentar = (
+  firmaId: Id,
+  lines: string[],
+  zaposleniId?: Id,
+) =>
+  updateKomentar(
+    firmaId,
+    (current) =>
+      lines.reduce<object>(
+        (input, line) => ({
+          $replaceAll: { input, find: { $literal: line }, replacement: "" },
+        }),
+        current,
+      ),
+    zaposleniId,
+  );
