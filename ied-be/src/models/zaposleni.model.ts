@@ -3,16 +3,13 @@ import { Schema, Types } from "mongoose";
 
 export type Zaposleni = {
   _id: Types.ObjectId;
-  ID_kontakt_osoba: number;
-  ime: string;
-  prezime: string;
-  radno_mesto: Types.ObjectId;
-  telefon: string;
-  fax: string;
-  e_mail: string;
-  kontaktiran_puta: number;
-  ucesce_na_seminarima: number;
-  komentar: string;
+  ID_kontakt_osoba?: number;
+  ime?: string;
+  prezime?: string;
+  radno_mesto?: Types.ObjectId;
+  telefon?: string;
+  e_mail?: string;
+  komentar?: string;
   mailing_status: MailingStatus;
   created_at: Date;
   updated_at: Date;

@@ -78,10 +78,9 @@ all 12 report runs match the old code on local data. The other runs are the name
   helper for the repeated "in or not in, if any are selected" blocks.
 - [x] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is
   copied by hand.
-- [ ] **Model types are written by hand next to the schema and disagree with it.** `Zaposleni` lists
-  `fax`, `kontaktiran_puta` and `ucesce_na_seminarima`, which the schema doesn't have; optional
-  fields are typed as always present. Fix: `InferSchemaType`. Not prototyped; expect type errors
-  where a missing value was hidden.
+- [x] **`Zaposleni` and `FirmaType` disagree with their schemas.** `Zaposleni` lists `fax`,
+  `kontaktiran_puta` and `ucesce_na_seminarima`, which the schema doesn't have; optional fields
+  are typed as always present. Fix: correct both types by hand.
 - [ ] **Small leftovers:** `result || []` on lists that always exist, two copies of `chunkArray`
   (`chunk` is in es-toolkit), `{ zaposleni: 0 }` in the seminar search (no such field),
   `velicinaFirme` and `stanjeFirme` in `NEGACIJA` (nothing reads them), default page sizes repeated
@@ -108,6 +107,9 @@ all 12 report runs match the old code on local data. The other runs are the name
   give `useGetAllSeminari` a `staleTime` of an hour.
 - **"Predstavništvo" and "Predstavnistvo" are two delatnosti,** so filtering by one misses the
   other. Fix: merge them in Šifarnici, no code needed.
+- **Model types are written by hand next to the schema.** `InferRawDocTypeFromSchema` would derive
+  them, but Mongoose doesn't document it. Wait until it appears in the
+  [Mongoose docs](https://mongoosejs.com/docs/typescript/schemas.html).
 
 ## Accepted, rare
 
