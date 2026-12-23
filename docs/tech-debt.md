@@ -29,10 +29,8 @@ on purpose: both get replaced.
 
 ### 1. Wrong results staff can see
 
-- [ ] **The report's amount is picked at random when a company has several invoices for a seminar.**
-  First document found wins; 67 of 1780 company+seminar pairs have invoices with different
-  amounts. Reproduced. Needs a decision: newest invoice, or konacni before predracun? A konacni
-  amount already has the avans deducted, so it understates the total.
+- [x] **The report's amount came from the oldest invoice when a company had several.** Nothing on
+  screen showed it, so `ukupnaNaknada` and its invoice lookup were deleted.
 - [x] **Paging can repeat or skip rows.** Search sorts by `naziv_firme` only (419 names are shared
   by 1266 companies) and seminars by `datumi` only. Reproduced on local data; MongoDB does not promise an
   order for equal values. Fix: add `_id: 1` to both sorts.

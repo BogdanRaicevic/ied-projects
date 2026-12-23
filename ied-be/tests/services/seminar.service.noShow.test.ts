@@ -37,7 +37,7 @@ const statistics = async (firmaId: string) => {
 };
 
 describe("seminar.service setNoShow", () => {
-  it("leaves a no-show out of participants and money until it is undone", async () => {
+  it("leaves a no-show out of participants until it is undone", async () => {
     const { firmaId, seminarId, marko } = await createSeminarWithTwoPrijave();
 
     await setNoShow(seminarId, marko, true);
@@ -46,13 +46,13 @@ describe("seminar.service setNoShow", () => {
       totalUcesnici: 1,
       onlineUcesnici: 0,
       offlineUcesnici: 1,
-      seminars: [{ totalUcesnici: 1, ukupnaNaknada: 200 }],
+      seminars: [{ totalUcesnici: 1 }],
     });
 
     await setNoShow(seminarId, marko, false);
     expect(await statistics(firmaId)).toMatchObject({
       totalUcesnici: 2,
-      seminars: [{ ukupnaNaknada: 300 }],
+      seminars: [{ totalUcesnici: 2 }],
     });
   });
 
