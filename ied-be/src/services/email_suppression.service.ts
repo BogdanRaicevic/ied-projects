@@ -156,46 +156,40 @@ export const addSuppressedEmail = async (
     return result;
   }
 
-  try {
-    const chunks = chunkArray(entries, BULK_WRITE_CHUNK_SIZE);
+  const chunks = chunkArray(entries, BULK_WRITE_CHUNK_SIZE);
 
-    for (const chunk of chunks) {
-      // An import never overwrites a higher-ranked reason (see RANK).
-      const operations = chunk.flatMap(([email, reason]) =>
-        upsertReason(
-          email,
-          reason,
-          ALL_REASONS.filter((r) => outranks(r, reason)),
-        ),
+  for (const chunk of chunks) {
+    // An import never overwrites a higher-ranked reason (see RANK).
+    const operations = chunk.flatMap(([email, reason]) =>
+      upsertReason(
+        email,
+        reason,
+        ALL_REASONS.filter((r) => outranks(r, reason)),
+      ),
+    );
+
+    const bulkResult = await EmailSuppression.bulkWrite(operations, {
+      ordered: false,
+    });
+
+    result.upsertedCount += bulkResult.upsertedCount ?? 0;
+    result.modifiedCount += bulkResult.modifiedCount ?? 0;
+
+    // Contacts get the row's final reason: an import onto a higher-ranked
+    // row keeps that one.
+    const rows = await EmailSuppression.find(
+      { email: { $in: chunk.map(([email]) => email) } },
+      { email: 1, reason: 1 },
+    ).lean();
+    for (const status of new Set(rows.map((r) => r.reason))) {
+      await setStatusForEmails(
+        rows.filter((r) => r.reason === status).map((r) => r.email),
+        status,
       );
-
-      const bulkResult = await EmailSuppression.bulkWrite(operations, {
-        ordered: false,
-      });
-
-      result.upsertedCount += bulkResult.upsertedCount ?? 0;
-      result.modifiedCount += bulkResult.modifiedCount ?? 0;
-
-      // Contacts get the row's final reason: an import onto a higher-ranked
-      // row keeps that one.
-      const rows = await EmailSuppression.find(
-        { email: { $in: chunk.map(([email]) => email) } },
-        { email: 1, reason: 1 },
-      ).lean();
-      for (const status of new Set(rows.map((r) => r.reason))) {
-        await setStatusForEmails(
-          rows.filter((r) => r.reason === status).map((r) => r.email),
-          status,
-        );
-      }
     }
-
-    return result;
-  } catch (error) {
-    // This only catches unexpected errors in the orchestration, not individual items
-    console.error("Unexpected error in addSuppressedEmail:", error);
-    throw error;
   }
+
+  return result;
 };
 
 /**
@@ -231,32 +225,27 @@ export const setSuppressedEmail = async (
  * contact with it. Returns null (→ 409) for spam.
  */
 export const removeSuppressedEmail = async (email: string) => {
-  try {
-    const normalizedEmail = normalizeEmail(email);
-    // The reason filter makes the delete itself refuse a permanent row, even
-    // if an upload upgraded it a moment ago.
-    const { deletedCount } = await EmailSuppression.deleteOne({
+  const normalizedEmail = normalizeEmail(email);
+  // The reason filter makes the delete itself refuse a permanent row, even
+  // if an upload upgraded it a moment ago.
+  const { deletedCount } = await EmailSuppression.deleteOne({
+    email: normalizedEmail,
+    reason: { $nin: PERMANENT_REASONS },
+  }).exec();
+  // Nothing deleted: either permanent (refuse) or no row at all (legacy
+  // unsubscribed contact — re-subscribe still applies).
+  if (
+    deletedCount === 0 &&
+    (await EmailSuppression.exists({
       email: normalizedEmail,
-      reason: { $nin: PERMANENT_REASONS },
-    }).exec();
-    // Nothing deleted: either permanent (refuse) or no row at all (legacy
-    // unsubscribed contact — re-subscribe still applies).
-    if (
-      deletedCount === 0 &&
-      (await EmailSuppression.exists({
-        email: normalizedEmail,
-        reason: { $in: PERMANENT_REASONS },
-      }))
-    ) {
-      return null;
-    }
-
-    await setStatusForEmails([normalizedEmail], MAILING_STATUS.SUBSCRIBED);
-    return normalizedEmail;
-  } catch (error) {
-    console.error("Error removing suppressed email:", error);
-    throw error;
+      reason: { $in: PERMANENT_REASONS },
+    }))
+  ) {
+    return null;
   }
+
+  await setStatusForEmails([normalizedEmail], MAILING_STATUS.SUBSCRIBED);
+  return normalizedEmail;
 };
 
 export const deleteEmails = async (emails: string[]) => {
@@ -265,48 +254,43 @@ export const deleteEmails = async (emails: string[]) => {
     deleted: 0,
   };
 
-  try {
-    const normalizedEmails = [
-      ...new Set(emails.map(normalizeEmail).filter(Boolean)),
-    ];
+  const normalizedEmails = [
+    ...new Set(emails.map(normalizeEmail).filter(Boolean)),
+  ];
 
-    // Perform deletions
-    const [firmaResult, zaposleniResult] = await Promise.all([
-      Firma.updateMany(
-        { e_mail: { $in: normalizedEmails } },
-        // No email → SUBSCRIBED (a cleared bounce would otherwise stay red).
-        { $set: { e_mail: "", mailing_status: MAILING_STATUS.SUBSCRIBED } },
-        { collation: CASE_INSENSITIVE },
-      ).exec(),
-      Firma.updateMany(
-        { "zaposleni.e_mail": { $in: normalizedEmails } },
-        {
-          $set: {
-            "zaposleni.$[employee].e_mail": "",
-            "zaposleni.$[employee].mailing_status": MAILING_STATUS.SUBSCRIBED,
-          },
+  // Perform deletions
+  const [firmaResult, zaposleniResult] = await Promise.all([
+    Firma.updateMany(
+      { e_mail: { $in: normalizedEmails } },
+      // No email → SUBSCRIBED (a cleared bounce would otherwise stay red).
+      { $set: { e_mail: "", mailing_status: MAILING_STATUS.SUBSCRIBED } },
+      { collation: CASE_INSENSITIVE },
+    ).exec(),
+    Firma.updateMany(
+      { "zaposleni.e_mail": { $in: normalizedEmails } },
+      {
+        $set: {
+          "zaposleni.$[employee].e_mail": "",
+          "zaposleni.$[employee].mailing_status": MAILING_STATUS.SUBSCRIBED,
         },
-        {
-          arrayFilters: [{ "employee.e_mail": { $in: normalizedEmails } }],
-          collation: CASE_INSENSITIVE,
-        },
-      ).exec(),
-    ]);
+      },
+      {
+        arrayFilters: [{ "employee.e_mail": { $in: normalizedEmails } }],
+        collation: CASE_INSENSITIVE,
+      },
+    ).exec(),
+  ]);
 
-    results.deleted =
-      (firmaResult.modifiedCount || 0) + (zaposleniResult.modifiedCount || 0);
+  results.deleted =
+    (firmaResult.modifiedCount || 0) + (zaposleniResult.modifiedCount || 0);
 
-    // Log the summary
-    console.log(`Email deletion results:`, {
-      suggested: results.suggested,
-      deleted: results.deleted,
-    });
+  // Log the summary
+  console.log(`Email deletion results:`, {
+    suggested: results.suggested,
+    deleted: results.deleted,
+  });
 
-    return results;
-  } catch (error) {
-    console.error(`Email deletion error:`, error);
-    throw error;
-  }
+  return results;
 };
 
 export const isEmailSuppressed = async (email?: string) => {

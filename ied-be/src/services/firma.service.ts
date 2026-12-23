@@ -42,12 +42,7 @@ const syncMailingStatus = async (
 };
 
 export const findFirmaById = async (id: string): Promise<FirmaType | null> => {
-  try {
-    return await Firma.findById(id).lean();
-  } catch (error) {
-    console.error("Error finding firma by id:", error);
-    throw error;
-  }
+  return await Firma.findById(id).lean();
 };
 
 export const deleteFirmaById = async (
@@ -80,30 +75,25 @@ export const updateFirmaById = async (
   id: string,
   firmaData: Partial<FirmaInput>,
 ): Promise<FirmaType | null> => {
-  try {
-    await syncMailingStatus(
-      firmaData,
-      async () => (await Firma.findById(id, { e_mail: 1 }).lean())?.e_mail,
-    );
-    if (firmaData.tip_firme !== undefined) {
-      firmaData.tip_firme = await resolveTipFirmeId(firmaData.tip_firme);
-    }
-    if (firmaData.delatnost !== undefined) {
-      firmaData.delatnost = await resolveDelatnostId(firmaData.delatnost);
-    }
-    if (firmaData.mesto !== undefined) {
-      firmaData.mesto = await resolveMestoId(firmaData.mesto);
-    }
-
-    return await Firma.findOneAndUpdate(
-      { _id: id },
-      { $set: firmaData },
-      { returnDocument: "after", runValidators: true },
-    ).lean();
-  } catch (error) {
-    console.error("Error updating firma:", error);
-    throw error;
+  await syncMailingStatus(
+    firmaData,
+    async () => (await Firma.findById(id, { e_mail: 1 }).lean())?.e_mail,
+  );
+  if (firmaData.tip_firme !== undefined) {
+    firmaData.tip_firme = await resolveTipFirmeId(firmaData.tip_firme);
   }
+  if (firmaData.delatnost !== undefined) {
+    firmaData.delatnost = await resolveDelatnostId(firmaData.delatnost);
+  }
+  if (firmaData.mesto !== undefined) {
+    firmaData.mesto = await resolveMestoId(firmaData.mesto);
+  }
+
+  return await Firma.findOneAndUpdate(
+    { _id: id },
+    { $set: firmaData },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
 };
 
 export const search = async (
@@ -192,24 +182,19 @@ export const createZaposleni = async (
   firmaId: string,
   zaposleniData: ZaposleniType,
 ) => {
-  try {
-    zaposleniData.radno_mesto = await resolveRadnoMestoId(
-      zaposleniData.radno_mesto,
-    );
+  zaposleniData.radno_mesto = await resolveRadnoMestoId(
+    zaposleniData.radno_mesto,
+  );
 
-    zaposleniData.mailing_status = await statusForEmail(zaposleniData.e_mail);
+  zaposleniData.mailing_status = await statusForEmail(zaposleniData.e_mail);
 
-    const updatedFirma = await Firma.findByIdAndUpdate(
-      firmaId,
-      { $push: { zaposleni: zaposleniData } },
-      { returnDocument: "after", runValidators: true },
-    ).lean();
+  const updatedFirma = await Firma.findByIdAndUpdate(
+    firmaId,
+    { $push: { zaposleni: zaposleniData } },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
 
-    return updatedFirma;
-  } catch (error) {
-    console.error("Error creating zaposleni:", error);
-    throw error;
-  }
+  return updatedFirma;
 };
 
 export const updateZaposleni = async (
@@ -217,59 +202,49 @@ export const updateZaposleni = async (
   zaposleniId: string,
   zaposleniData: Partial<ZaposleniType>,
 ) => {
-  try {
-    // Partial update: radno_mesto may be missing.
-    if (zaposleniData.radno_mesto !== undefined) {
-      zaposleniData.radno_mesto = await resolveRadnoMestoId(
-        zaposleniData.radno_mesto,
-      );
-    }
-
-    await syncMailingStatus(
-      zaposleniData,
-      async () =>
-        (
-          await Firma.findOne(
-            { _id: firmaId, "zaposleni._id": zaposleniId },
-            { "zaposleni.$": 1 },
-          ).lean()
-        )?.zaposleni?.[0]?.e_mail,
+  // Partial update: radno_mesto may be missing.
+  if (zaposleniData.radno_mesto !== undefined) {
+    zaposleniData.radno_mesto = await resolveRadnoMestoId(
+      zaposleniData.radno_mesto,
     );
-    const updateObject: Record<string, unknown> = {};
-    for (const key in zaposleniData) {
-      updateObject[`zaposleni.$.${key}`] =
-        zaposleniData[key as keyof typeof zaposleniData];
-    }
-
-    const updatedFirma = await Firma.findOneAndUpdate(
-      { _id: firmaId, "zaposleni._id": zaposleniId },
-      { $set: updateObject },
-      {
-        returnDocument: "after",
-        runValidators: true,
-      },
-    ).lean();
-
-    return updatedFirma;
-  } catch (error) {
-    console.error("Error updating zaposleni:", error);
-    throw error;
   }
+
+  await syncMailingStatus(
+    zaposleniData,
+    async () =>
+      (
+        await Firma.findOne(
+          { _id: firmaId, "zaposleni._id": zaposleniId },
+          { "zaposleni.$": 1 },
+        ).lean()
+      )?.zaposleni?.[0]?.e_mail,
+  );
+  const updateObject: Record<string, unknown> = {};
+  for (const key in zaposleniData) {
+    updateObject[`zaposleni.$.${key}`] =
+      zaposleniData[key as keyof typeof zaposleniData];
+  }
+
+  const updatedFirma = await Firma.findOneAndUpdate(
+    { _id: firmaId, "zaposleni._id": zaposleniId },
+    { $set: updateObject },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  ).lean();
+
+  return updatedFirma;
 };
 
 export const deleteZaposleni = async (firmaId: string, zaposleniId: string) => {
-  try {
-    const updatedFirma = await Firma.findOneAndUpdate(
-      { _id: firmaId, "zaposleni._id": zaposleniId },
-      { $pull: { zaposleni: { _id: zaposleniId } } },
-      { returnDocument: "after" },
-    ).lean();
+  const updatedFirma = await Firma.findOneAndUpdate(
+    { _id: firmaId, "zaposleni._id": zaposleniId },
+    { $pull: { zaposleni: { _id: zaposleniId } } },
+    { returnDocument: "after" },
+  ).lean();
 
-    return updatedFirma;
-  } catch (error) {
-    console.error("Error deleting zaposleni:", error);
-    throw error;
-  }
+  return updatedFirma;
 };
 
 export const updateLastContact = async ({
@@ -283,31 +258,26 @@ export const updateLastContact = async ({
   contactType: ContactTypeEnum;
   userEmail: Email;
 }) => {
-  try {
-    if (
-      komentar !== undefined &&
-      !(await appendKomentar(firmaId, komentar, zaposleni_id))
-    ) {
-      return null;
-    }
+  if (
+    komentar !== undefined &&
+    !(await appendKomentar(firmaId, komentar, zaposleni_id))
+  ) {
+    return null;
+  }
 
-    const updatedFirma = await Firma.findByIdAndUpdate(
-      firmaId,
-      {
-        $push: {
-          last_contacted: {
-            e_mail: userEmail,
-            contact_type: contactType,
-            date: new Date(),
-          },
+  const updatedFirma = await Firma.findByIdAndUpdate(
+    firmaId,
+    {
+      $push: {
+        last_contacted: {
+          e_mail: userEmail,
+          contact_type: contactType,
+          date: new Date(),
         },
       },
-      { returnDocument: "after", runValidators: true },
-    ).lean();
+    },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
 
-    return updatedFirma;
-  } catch (error) {
-    console.error("Error adding last contacted:", error);
-    throw error;
-  }
+  return updatedFirma;
 };

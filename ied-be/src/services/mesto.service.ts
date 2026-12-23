@@ -18,13 +18,8 @@ const toDTO = (item: MestoDoc): MestoFromDBType => ({
 });
 
 export const getMesta = async (): Promise<MestoFromDBType[]> => {
-  try {
-    const result = await Mesto.find({}).sort({ naziv_mesto: 1 }).lean();
-    return result.map(toDTO);
-  } catch (error) {
-    console.error("Error finding mesta", error);
-    throw error;
-  }
+  const result = await Mesto.find({}).sort({ naziv_mesto: 1 }).lean();
+  return result.map(toDTO);
 };
 
 // "" or a row deleted while the form was open → no mesto.

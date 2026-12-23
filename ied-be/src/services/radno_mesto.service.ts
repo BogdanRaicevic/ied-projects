@@ -9,16 +9,11 @@ import { Pretrage } from "../models/pretrage.model";
 import { RadnoMesto } from "../models/radno_mesto.model";
 
 export const getAllRadnaMesta = async (): Promise<RadnoMestoFromDBType[]> => {
-  try {
-    const result = await RadnoMesto.find({}).sort({ radno_mesto: 1 }).lean();
-    return result.map((item) => ({
-      _id: item._id.toString(),
-      radno_mesto: item.radno_mesto,
-    }));
-  } catch (error) {
-    console.error("Error finding radna_mesta", error);
-    throw error;
-  }
+  const result = await RadnoMesto.find({}).sort({ radno_mesto: 1 }).lean();
+  return result.map((item) => ({
+    _id: item._id.toString(),
+    radno_mesto: item.radno_mesto,
+  }));
 };
 
 const CASE_INSENSITIVE = { locale: "en", strength: 2 };

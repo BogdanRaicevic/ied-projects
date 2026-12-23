@@ -9,16 +9,11 @@ import { Seminar } from "../models/seminar.model";
 import { TipSeminara } from "../models/tip_seminara.model";
 
 export const getAllTipSeminara = async (): Promise<TipSeminaraFromDB[]> => {
-  try {
-    const result = await TipSeminara.find({}).sort({ tipSeminara: 1 }).lean();
-    return result.map((item) => ({
-      _id: item._id.toString(),
-      tipSeminara: item.tipSeminara,
-    }));
-  } catch (error) {
-    console.error("Error finding tipSeminara", error);
-    throw error;
-  }
+  const result = await TipSeminara.find({}).sort({ tipSeminara: 1 }).lean();
+  return result.map((item) => ({
+    _id: item._id.toString(),
+    tipSeminara: item.tipSeminara,
+  }));
 };
 
 const CASE_INSENSITIVE = { locale: "en", strength: 2 };
