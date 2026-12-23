@@ -1,3 +1,10 @@
+## [1.38.4](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.3...v1.38.4) (2026-12-23)
+
+### Bug Fixes
+
+* explain refused transfers, deletes and CSV uploads instead of failing with a 500 ([f361915](https://github.com/BogdanRaicevic/ied-projects/commit/f3619159ecd93e48e34e77b76e06a55ed2880ca5))
+* save over a deleted pretraga under a new id ([be908be](https://github.com/BogdanRaicevic/ied-projects/commit/be908be080f6413c4d38e8bf736f722378d2f16f))
+
 ## [1.38.3](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.2...v1.38.3) (2026-12-23)
 
 ### Bug Fixes
