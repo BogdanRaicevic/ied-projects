@@ -29,18 +29,20 @@ on purpose: both get replaced.
 
 ### 1. Wrong results staff can see
 
-- [ ] **Zaposleni export ignores the name and email filters.** Searching "Marko Petrović" finds
-  10 companies; the export then returns all 82 people in them instead of the 8 Markos.
-  Reproduced. Likely on every export with those filters, and the list is used for mailing.
-  Fix: filter people with the same conditions as the search, in one aggregation
-  (`$match` → `$unwind` → `$match`), instead of the hand-written loop in
-  `exportSearchedZaposleniData`.
 - [ ] **"Radno mesto" on the company/seminar report does nothing.** The form offers it,
   `buildFirmaQuery` skips it. Reproduced. Fix: reuse `createFirmaQuery` there and delete
   `buildFirmaQuery`.
-- [ ] **Search by name reads only the first two words** and matches only the start of each field.
-  "Ana Marija Cvetić" and "Vesna Erić" (surname "Dujić Erić") find nothing. Reproduced; 1851 of
-  76909 people have such a name. Fix: every typed word must start a word of `ime` or `prezime`.
+- [ ] **Search without č, ć, š, ž, đ must work everywhere.** Typing "Cacak" should find "Čačak".
+  Today only the zaposleni name search (`matchDiacritics`) and the mesto picker do it.
+  - Backend, still missing: company name and komentar on Pretrage; seminar name, location and
+    predavac; company name, seminar name and predavac on the company/seminar report. Fix: one
+    `contains(text)` helper in `utils.ts` that includes `matchDiacritics`, used by every text filter
+    (emails and numbers don't need it). Invoice search gets it with v2.
+  - Frontend: MUI `Autocomplete` ignores accents by default but not đ. Reuse `normalize` from
+    `HierarchyPicker/tree.ts` in its filter, and check the search box in the tables.
+  - Decide one rule for a typed "ć": the name search finds only "ć", the mesto picker also "c" and "č".
+- [ ] **14 people can't be found by name.** Their č/ć/š/ž is stored as two characters (letter +
+  accent), so it never matches a typed one. Fix: a migration that runs `normalize("NFC")` on names.
 - [ ] **Deleting or transferring a prijava can erase a colleague's comment line.**
   `removePrijavaComment` reads the comment, edits it in JS and writes it all back. Reproduced;
   rare, needs two people in the same second. Fix: `$replaceAll` inside the database, sharing
@@ -63,8 +65,7 @@ on purpose: both get replaced.
   restarts it.
 - [ ] **Personal data reaches Sentry.** `beforeSend` redacts only error events. Emails from
   `GET /check-status?email=` are stored in traces, and production traces every request.
-  `console.*` arguments go to Sentry Logs: a whole zaposleni in `firma.service.ts`, up to 20
-  emails in `listmonk.service.ts`. Reproduced. Fix: `dataCollection.urlQueryParams: false`,
+  `console.*` arguments go to Sentry Logs: up to 20 emails in `listmonk.service.ts`. Reproduced. Fix: `dataCollection.urlQueryParams: false`,
   and log ids or counts only.
 - [ ] **19 `catch` blocks in services log the error and rethrow it.** Each failure is logged twice,
   because `errorWrapper` logs it again. Fix: delete the blocks.
@@ -90,10 +91,10 @@ on purpose: both get replaced.
 Prototyped on a scratch copy: all 226 backend tests pass, and 47 of 51 search and export runs plus
 all 12 report runs match the old code on local data. The other runs are the name-filter fixes above.
 
-- [ ] **`seminar.service.ts`, 711 → about 460 lines.** The report loads all 23279 companies with
+- [ ] **`seminar.service.ts`, 695 → about 460 lines.** The report loads all 23279 companies with
   three lookups to show 50. Load names, page, then load details for that page: about 400 → 100 ms.
   `transformPrijavaToDb` and `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
-- [ ] **`firmaQueryBuilder.ts`, 239 → about 185 lines,** including the export filter. One
+- [ ] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
   `contains(text)` helper replaces the repeated `$regex` + `escapeRegex` + `$options`.
 - [ ] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is
   copied by hand.

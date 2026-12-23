@@ -11,14 +11,13 @@ import type { Zaposleni } from "../models/zaposleni.model";
 import { escapeRegex } from "../utils/utils";
 
 // Statuses to filter by, or undefined when none or all are selected.
-export const mailingStatusFilter = (selected?: MailingStatus[]) =>
+const mailingStatusFilter = (selected?: MailingStatus[]) =>
   selected?.length &&
   new Set(selected).size < Object.keys(MAILING_STATUS).length
     ? selected
     : undefined;
 
-export const toObjectIds = (ids: string[]) =>
-  ids.map((id) => new Types.ObjectId(id));
+const toObjectIds = (ids: string[]) => ids.map((id) => new Types.ObjectId(id));
 
 const NO_EMAIL = [null, ""];
 const HAS_EMAIL = { e_mail: { $nin: NO_EMAIL } };
@@ -34,7 +33,6 @@ export const createFirmaQuery = async (
   const query: QueryFilter<FirmaType> = {};
 
   const negations = params?.negacije || [];
-  const negateRadnoMesto = negations.includes(NEGACIJA.radnoMesto);
   const negateTipFirme = negations.includes(NEGACIJA.tipFirme);
   const negateDelatnost = negations.includes(NEGACIJA.delatnost);
   const negateMesto = negations.includes(NEGACIJA.mesto);
@@ -146,83 +144,30 @@ export const createFirmaQuery = async (
   }
 
   // ____ ZAPOSLENI FILTERS ____
-  const zaposleniQuery: QueryFilter<Zaposleni> = {};
-
-  if (Array.isArray(params?.radnaMesta) && params.radnaMesta.length > 0) {
-    const radnaMestaIds = toObjectIds(params.radnaMesta);
-    if (negateRadnoMesto) {
-      zaposleniQuery.radno_mesto = { $nin: radnaMestaIds };
-    } else {
-      zaposleniQuery.radno_mesto = { $in: radnaMestaIds };
-    }
-  }
-
-  if (params?.imePrezime && params.imePrezime.length > 0) {
-    const nameParts = params.imePrezime.split(" ").filter(Boolean);
-    const ime = escapeRegex(nameParts[0] || "");
-    const prezime = escapeRegex(nameParts[1] || "");
-
-    if (nameParts.length === 1) {
-      zaposleniQuery.$or = [
-        { ime: { $regex: `^${ime}`, $options: "i" } },
-        { prezime: { $regex: `^${ime}`, $options: "i" } },
-      ];
-    } else {
-      zaposleniQuery.$or = [
-        {
-          ime: { $regex: `^${ime}`, $options: "i" },
-          prezime: { $regex: `^${prezime}`, $options: "i" },
-        },
-        {
-          ime: { $regex: `^${prezime}`, $options: "i" },
-          prezime: { $regex: `^${ime}`, $options: "i" },
-        },
-      ];
-    }
-  }
-
-  if (params?.emailZaposlenog && params.emailZaposlenog.length > 0) {
-    zaposleniQuery.e_mail = {
-      $regex: escapeRegex(params.emailZaposlenog),
-      $options: "i",
-    };
+  const zaposleniQuery = createZaposleniQuery(params);
+  if (Object.keys(zaposleniQuery).length > 0) {
+    query.$and.push({ zaposleni: { $elemMatch: zaposleniQuery } });
   }
 
   const zaposleniStatusi = mailingStatusFilter(params?.zaposleniMailingStatus);
-  const hasZaposleniFilter = Object.keys(zaposleniQuery).length > 0;
   if (zaposleniStatusi) {
+    const withEmail = [zaposleniQuery, HAS_EMAIL];
     query.$and.push({
       $or: [
         {
           zaposleni: {
             $elemMatch: {
-              ...zaposleniQuery,
-              mailing_status: { $in: zaposleniStatusi },
-              // Only a zaposleni with an email counts. $and, not e_mail:
-              // that key may already hold the emailZaposlenog regex.
-              $and: [HAS_EMAIL],
+              $and: [
+                ...withEmail,
+                { mailing_status: { $in: zaposleniStatusi } },
+              ],
             },
           },
         },
         // Exempt: no zaposleni matching the other filters has an email.
-        hasZaposleniFilter
-          ? {
-              $and: [
-                { zaposleni: { $elemMatch: zaposleniQuery } },
-                {
-                  zaposleni: {
-                    $not: {
-                      $elemMatch: { ...zaposleniQuery, $and: [HAS_EMAIL] },
-                    },
-                  },
-                },
-              ],
-            }
-          : { zaposleni: { $not: { $elemMatch: HAS_EMAIL } } },
+        { zaposleni: { $not: { $elemMatch: { $and: withEmail } } } },
       ],
     });
-  } else if (hasZaposleniFilter) {
-    query.$and.push({ zaposleni: { $elemMatch: zaposleniQuery } });
   }
 
   if (forExport) {
@@ -236,4 +181,77 @@ export const createFirmaQuery = async (
   }
 
   return query;
+};
+
+const DIACRITICS: Record<string, string> = {
+  c: "[cčć]",
+  s: "[sš]",
+  z: "[zž]",
+  d: "[dđ]",
+};
+
+// A typed plain letter also finds its Serbian forms; a typed "ć" finds only "ć".
+const matchDiacritics = (value: string) =>
+  escapeRegex(value).replace(
+    /[cszd]/gi,
+    (letter) => DIACRITICS[letter.toLowerCase()] ?? letter,
+  );
+
+const createZaposleniQuery = (params: ParametriPretrage) => {
+  const zaposleniQuery: QueryFilter<Zaposleni> = {};
+
+  if (Array.isArray(params.radnaMesta) && params.radnaMesta.length > 0) {
+    const radnaMestaIds = toObjectIds(params.radnaMesta);
+    if (params.negacije?.includes(NEGACIJA.radnoMesto)) {
+      zaposleniQuery.radno_mesto = { $nin: radnaMestaIds };
+    } else {
+      zaposleniQuery.radno_mesto = { $in: radnaMestaIds };
+    }
+  }
+
+  const words = params.imePrezime?.split(/\s+/).filter(Boolean);
+  if (words?.length) {
+    zaposleniQuery.$and = words.map((word) => {
+      const startsWord = {
+        $regex: `(^|[\\s-])${matchDiacritics(word)}`,
+        $options: "i",
+      };
+      return { $or: [{ ime: startsWord }, { prezime: startsWord }] };
+    });
+  }
+
+  if (params.emailZaposlenog && params.emailZaposlenog.length > 0) {
+    zaposleniQuery.e_mail = {
+      $regex: escapeRegex(params.emailZaposlenog),
+      $options: "i",
+    };
+  }
+
+  return zaposleniQuery;
+};
+
+// Which zaposleni of the matching firme go into the export.
+export const createZaposleniExportQuery = async (
+  params: ParametriPretrage,
+): Promise<QueryFilter<Zaposleni>> => {
+  const filters = [createZaposleniQuery(params)];
+
+  const statusi = mailingStatusFilter(params.zaposleniMailingStatus);
+  if (statusi) {
+    filters.push({
+      $or: [
+        { mailing_status: { $in: statusi } },
+        { e_mail: { $in: NO_EMAIL } },
+      ],
+    });
+  }
+
+  if (params.seminari?.length && !params.negacije?.includes(NEGACIJA.seminar)) {
+    const ids = await Seminar.distinct("prijave.zaposleni_id", {
+      _id: { $in: params.seminari },
+    });
+    filters.push({ _id: { $in: ids } });
+  }
+
+  return { $and: filters };
 };

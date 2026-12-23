@@ -7,22 +7,20 @@ import {
   type LastContactKomentar,
   MAILING_STATUS,
   type MailingStatus,
-  NEGACIJA,
   type ParametriPretrage,
   type ZaposleniType,
 } from "ied-shared";
 import { Firma, type FirmaType } from "../models/firma.model";
+import type { Zaposleni } from "../models/zaposleni.model";
 import {
   createFirmaQuery,
-  mailingStatusFilter,
-  toObjectIds,
+  createZaposleniExportQuery,
 } from "../queryBuilders/firmaQueryBuilder";
 import { resolveDelatnostId } from "./delatnost.service";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
 import { appendKomentar } from "./komentar.service";
 import { resolveMestoId } from "./mesto.service";
 import { resolveRadnoMestoId } from "./radno_mesto.service";
-import { getZaposleniIdsFromSeminars } from "./seminar.service";
 import { resolveTipFirmeId } from "./tip_firme.service";
 
 const statusForEmail = async (email?: string): Promise<MailingStatus> =>
@@ -167,86 +165,27 @@ export const exportSearchedFirmaData = async (
 export const exportSearchedZaposleniData = async (
   queryParameters: ParametriPretrage,
 ): Promise<ExportZaposlenih> => {
-  const exportParams = withExportStatus(
-    queryParameters,
-    "zaposleniMailingStatus",
-  );
-  const mongoQuery = await createFirmaQuery(exportParams, { forExport: true });
+  const params = withExportStatus(queryParameters, "zaposleniMailingStatus");
 
-  const seminarAttendees: string[] = await getZaposleniIdsFromSeminars(
-    queryParameters.seminari || [],
-  );
-
-  if (queryParameters.negacije?.includes(NEGACIJA.radnoMesto)) {
-    mongoQuery.zaposleni = {
-      $elemMatch: {
-        radno_mesto: { $nin: toObjectIds(queryParameters.radnaMesta ?? []) },
+  const zaposleni = await Firma.aggregate<
+    Partial<Zaposleni> & { firma_naziv: string }
+  >([
+    { $match: await createFirmaQuery(params, { forExport: true }) },
+    { $unwind: "$zaposleni" },
+    {
+      $replaceWith: {
+        $mergeObjects: ["$zaposleni", { firma_naziv: "$naziv_firme" }],
       },
-    };
-  }
+    },
+    { $match: await createZaposleniExportQuery(params) },
+    { $project: { ime: 1, prezime: 1, e_mail: 1, firma_naziv: 1 } },
+  ]);
 
-  const cursor = Firma.find(mongoQuery, {
-    naziv_firme: 1,
-    zaposleni: 1,
-    _id: 0,
-  })
-    .lean()
-    .cursor();
-
-  const res: ExportZaposlenih = [];
-  const statusi = mailingStatusFilter(exportParams.zaposleniMailingStatus);
-
-  // Streams firme one at a time: full zaposleni arrays are too big to load at once.
-  for await (const doc of cursor) {
-    if (doc.zaposleni) {
-      for (const z of doc.zaposleni) {
-        if (!z._id?.toString()) {
-          console.warn("Zaposleni missing _id:", z);
-          continue;
-        }
-
-        // Same rule as the query: the status filter only judges an email.
-        if (statusi && z.e_mail && !statusi.includes(z.mailing_status)) {
-          continue;
-        }
-
-        const isZaposleniInSeminar =
-          seminarAttendees?.includes(z._id.toString()) ?? false;
-        const isRadnoMestoNegated =
-          queryParameters.negacije?.includes(NEGACIJA.radnoMesto) ?? false;
-        const isRadnoMestoIncluded =
-          queryParameters.radnaMesta?.includes(z.radno_mesto?.toString()) ??
-          false;
-        const hasNoRadnaMestaFilter =
-          !queryParameters.radnaMesta ||
-          queryParameters.radnaMesta.length === 0;
-        // Skip if zaposleni is not in the specified seminars
-        const isNegateSeminar =
-          queryParameters.negacije?.includes(NEGACIJA.seminar) ?? false;
-        if (
-          !isNegateSeminar &&
-          queryParameters.seminari &&
-          queryParameters.seminari.length > 0 &&
-          !isZaposleniInSeminar
-        ) {
-          continue;
-        }
-
-        if (
-          hasNoRadnaMestaFilter ||
-          isRadnoMestoIncluded !== isRadnoMestoNegated
-        ) {
-          res.push({
-            imePrezime: [z.ime, z.prezime].filter(Boolean).join(" "),
-            firma_naziv: doc.naziv_firme,
-            e_mail: z.e_mail ?? "",
-          });
-        }
-      }
-    }
-  }
-
-  return res;
+  return zaposleni.map(({ ime, prezime, e_mail, firma_naziv }) => ({
+    imePrezime: [ime, prezime].filter(Boolean).join(" "),
+    firma_naziv,
+    e_mail: e_mail ?? "",
+  }));
 };
 
 export const createZaposleni = async (

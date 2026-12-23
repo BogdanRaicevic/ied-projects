@@ -139,4 +139,16 @@ describe("firma.service exports", () => {
       "Ema E",
     ]);
   });
+
+  it("zaposleni export contains only people matching the name filter", async () => {
+    expect(
+      (await zaposleni({ imePrezime: "Dina D" })).map((z) => z.imePrezime),
+    ).toEqual(["Dina D"]);
+  });
+
+  it("zaposleni export contains only people matching the email filter", async () => {
+    expect(
+      (await zaposleni({ emailZaposlenog: "dina@" })).map((z) => z.imePrezime),
+    ).toEqual(["Dina D"]);
+  });
 });
