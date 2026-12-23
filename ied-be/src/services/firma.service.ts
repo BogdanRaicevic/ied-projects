@@ -274,7 +274,7 @@ export const createZaposleni = async (
 export const updateZaposleni = async (
   firmaId: string,
   zaposleniId: string,
-  zaposleniData: Partial<ZaposleniType> & { firmaKomentar?: string },
+  zaposleniData: Partial<ZaposleniType>,
 ) => {
   try {
     // Partial update: komentar-only dialogs send no radno_mesto.
@@ -284,10 +284,8 @@ export const updateZaposleni = async (
       );
     }
 
-    const { firmaKomentar, ...zaposleniUpdateData } = zaposleniData;
-
     await syncMailingStatus(
-      zaposleniUpdateData,
+      zaposleniData,
       async () =>
         (
           await Firma.findOne(
@@ -297,13 +295,9 @@ export const updateZaposleni = async (
         )?.zaposleni?.[0]?.e_mail,
     );
     const updateObject: Record<string, unknown> = {};
-    for (const key in zaposleniUpdateData) {
+    for (const key in zaposleniData) {
       updateObject[`zaposleni.$.${key}`] =
-        zaposleniUpdateData[key as keyof typeof zaposleniUpdateData];
-    }
-
-    if (firmaKomentar) {
-      updateObject["komentar"] = firmaKomentar;
+        zaposleniData[key as keyof typeof zaposleniData];
     }
 
     const updatedFirma = await Firma.findOneAndUpdate(

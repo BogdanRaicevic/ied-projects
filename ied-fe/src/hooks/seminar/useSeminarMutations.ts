@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type {
   PrijavaZodType,
   SeminarZodType,
@@ -15,6 +19,17 @@ import {
   updateSeminar,
 } from "../../api/seminari.api";
 import { firmaKeys, seminarKeys } from "../queryKeys";
+
+// The BE also changes the PRIJAVA line in the firma and zaposleni komentar.
+const invalidatePrijava = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({ queryKey: seminarKeys.all });
+  // "all": refetchOnMount is off, so the cached firma page would keep the old
+  // komentar and write it back on save.
+  queryClient.invalidateQueries({
+    queryKey: firmaKeys.all,
+    refetchType: "all",
+  });
+};
 
 export function useDeleteSeminarMutation() {
   const queryClient = useQueryClient();
@@ -60,15 +75,7 @@ export function useDeletePrijavaMutation() {
       zaposleniId: string;
       seminarId: string;
     }) => deletePrijava(zaposleniId, seminarId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-      // "all": refetchOnMount is off, so the cached firma page would keep the old
-      // komentar and write it back on save.
-      queryClient.invalidateQueries({
-        queryKey: firmaKeys.all,
-        refetchType: "all",
-      });
-    },
+    onSuccess: () => invalidatePrijava(queryClient),
   });
 }
 
@@ -106,15 +113,7 @@ export function useTransferPrijavaMutation() {
       toId: string;
       prisustvo: PrijavaZodType["prisustvo"];
     }) => transferPrijava(zaposleniId, fromId, toId, prisustvo),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-      // "all": refetchOnMount is off, so the cached firma page would keep the old
-      // komentar and write it back on save.
-      queryClient.invalidateQueries({
-        queryKey: firmaKeys.all,
-        refetchType: "all",
-      });
-    },
+    onSuccess: () => invalidatePrijava(queryClient),
   });
 }
 
@@ -129,9 +128,7 @@ export function useCreatePrijavaMutation() {
       seminarId: string;
       prijava: PrijavaZodType;
     }) => createPrijava(seminarId, prijava),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-    },
+    onSuccess: () => invalidatePrijava(queryClient),
   });
 }
 

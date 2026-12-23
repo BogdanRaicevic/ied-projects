@@ -30,13 +30,11 @@ export default function PrijavaNaSeminarDialog({
   onClose,
   companyData,
   zaposleniData,
-  onSuccess,
 }: {
   open: boolean;
   onClose: () => void;
   companyData: FirmaType;
   zaposleniData: ZaposleniType;
-  onSuccess: (seminar: string) => void;
 }) {
   const createPrijavaMutation = useCreatePrijavaMutation();
   const { reset: resetPrijavaMutation } = createPrijavaMutation;
@@ -83,13 +81,7 @@ export default function PrijavaNaSeminarDialog({
     // Errors land in createPrijavaMutation.error and drive the alerts below.
     createPrijavaMutation.mutate(
       { seminarId: selectedSeminarId, prijava },
-      {
-        onSuccess: () =>
-          onSuccess(
-            fetchedSeminars?.seminari.find((s) => s._id === selectedSeminarId)
-              ?.naziv || "",
-          ),
-      },
+      { onSuccess: onClose },
     );
   };
 

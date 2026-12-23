@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Firma } from "../../src/models/firma.model";
 import { Seminar } from "../../src/models/seminar.model";
 import { createPrijava } from "../../src/services/seminar.service";
+import { formatToLocalDate } from "../../src/utils/docx.utils";
 
 // Regression coverage: createPrijava used to silently return null when the
 // zaposleni was already registered, and the route responded with
@@ -57,5 +58,25 @@ describe("seminar.service createPrijava", () => {
 
     const seminar = await Seminar.findById(seminarId).lean();
     expect(seminar?.prijave).toHaveLength(1);
+  });
+
+  it("adds one PRIJAVA line after the comments saved by others, also when registered twice", async () => {
+    await Firma.updateOne(
+      { _id: firmaId },
+      { komentar: "traže popust", "zaposleni.0.komentar": "zvati ujutru" },
+    );
+    const named = {
+      ...prijava(),
+      zaposleni_ime: "Marko",
+      zaposleni_prezime: "Markovic",
+    };
+
+    await createPrijava(seminarId, named);
+    await createPrijava(seminarId, named);
+
+    const firma = await Firma.findById(firmaId).lean();
+    const line = `\n${formatToLocalDate(new Date())} - Marko Markovic - Test Seminar - PRIJAVA`;
+    expect(firma?.komentar).toBe(`traže popust${line}`);
+    expect(firma?.zaposleni[0]?.komentar).toBe(`zvati ujutru${line}`);
   });
 });

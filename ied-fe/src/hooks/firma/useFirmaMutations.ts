@@ -163,9 +163,7 @@ export const useUpdateZaposleni = (firmaId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (
-      zaposleni: Partial<ZaposleniType> & { firmaKomentar?: string },
-    ) => {
+    mutationFn: async (zaposleni: Partial<ZaposleniType>) => {
       if (!zaposleni._id)
         throw new Error("Zaposleni ID is required for update");
       return await updateZaposleniInFirma(firmaId, zaposleni._id, zaposleni);
@@ -179,10 +177,6 @@ export const useUpdateZaposleni = (firmaId: string) => {
       if (firma) {
         const newFirmaState = {
           ...firma,
-          komentar:
-            updatedZaposleni.firmaKomentar !== undefined
-              ? updatedZaposleni.firmaKomentar
-              : firma.komentar,
           // Update the specific employee in the array
           zaposleni: (firma.zaposleni || []).map((z) =>
             z._id === updatedZaposleni._id ? { ...z, ...updatedZaposleni } : z,

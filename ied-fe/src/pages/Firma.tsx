@@ -1,5 +1,4 @@
 import { Alert, Box, Button, CircularProgress } from "@mui/material";
-import { format } from "date-fns/format";
 import { type FirmaType, MAILING_STATUS, type ZaposleniType } from "ied-shared";
 import type { MRT_Row } from "material-react-table";
 import { useEffect, useState } from "react";
@@ -102,24 +101,6 @@ export default function Firma() {
     useState(false);
   const handleClosePrijavaDialog = () => setOpenPrijavaNaSeminarDialog(false);
   const handleClose = () => setOpenZaposelniDialog(false);
-  const handlePrijavaSuccess = (seminar: string) => {
-    if (selectedRow) {
-      const zaposleni = selectedRow.original;
-
-      const imePrezime =
-        `${zaposleni.ime || ""} ${zaposleni.prezime || ""}`.trim();
-      const prijavaKomentar = `\n${format(new Date(), "dd.MM.yyyy")} - ${imePrezime} - ${seminar} - PRIJAVA`;
-      const newFirmaKomentar = `${firmaData?.komentar || ""}${prijavaKomentar}`;
-      const newZaposleniKomentar = `${zaposleni.komentar || ""}${prijavaKomentar}`;
-
-      updateZaposleniMutation.mutate({
-        _id: zaposleni._id,
-        komentar: newZaposleniKomentar,
-        firmaKomentar: newFirmaKomentar,
-      });
-    }
-    handleClosePrijavaDialog();
-  };
 
   const handleZaposleniSubmit = (zaposleniData: ZaposleniType) => {
     setErrorAlert(null);
@@ -243,7 +224,6 @@ export default function Firma() {
             onClose={handleClosePrijavaDialog}
             companyData={firmaData}
             zaposleniData={selectedRow?.original ?? defaultZaposleniData}
-            onSuccess={handlePrijavaSuccess}
           />
         </>
       )}

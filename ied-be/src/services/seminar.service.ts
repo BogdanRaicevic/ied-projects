@@ -74,10 +74,7 @@ export const getAllSeminars = async () => {
   return await Seminar.find({}, { naziv: 1, datumi: 1, _id: 1 }).lean();
 };
 
-export const createPrijava = async (
-  seminar_id: string,
-  prijava: PrijavaZodType,
-) => {
+const insertPrijava = async (seminar_id: string, prijava: PrijavaZodType) => {
   const transformedPrijava = transformPrijavaToDb(prijava as PrijavaZodType);
 
   const seminar = await Seminar.findById(seminar_id);
@@ -107,6 +104,20 @@ export const createPrijava = async (
   // Existence was already confirmed above, so null here means the $ne guard
   // rejected the update: the zaposleni is already registered.
   return updatedSeminar;
+};
+
+export const createPrijava = async (
+  seminar_id: string,
+  prijava: PrijavaZodType,
+) => {
+  const seminar = await insertPrijava(seminar_id, prijava);
+  if (seminar) {
+    // The prijava is saved by now, so a failed comment must not report it as failed.
+    await addPrijavaComment(transformPrijavaToDb(prijava), seminar.naziv).catch(
+      (error) => Sentry.captureException(error),
+    );
+  }
+  return seminar;
 };
 
 export const setNoShow = async (
@@ -143,7 +154,7 @@ export const transferPrijava = async (
     throw new Error("Only a no-show that was not transferred yet can be moved");
   }
 
-  const to = await createPrijava(to_id, {
+  const to = await insertPrijava(to_id, {
     // Without komercijalista, or the sale is counted for them twice.
     ...omit(prijava, [
       "_id",
@@ -623,7 +634,7 @@ const fetchRacuniForSeminars = async (
   return racuniMap;
 };
 
-// The same line the app writes when a zaposleni is registered.
+// Appends in the database, so a line someone else just added is kept.
 async function addPrijavaComment(prijava: PrijavaType, seminarNaziv: string) {
   const imePrezime =
     `${prijava.zaposleni_ime || ""} ${prijava.zaposleni_prezime || ""}`.trim();
@@ -633,7 +644,7 @@ async function addPrijavaComment(prijava: PrijavaType, seminarNaziv: string) {
   });
 
   await Firma.updateOne(
-    { _id: prijava.firma_id },
+    { _id: prijava.firma_id, "zaposleni._id": prijava.zaposleni_id },
     [
       {
         $set: {

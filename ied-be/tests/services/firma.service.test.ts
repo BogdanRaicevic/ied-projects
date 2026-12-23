@@ -304,7 +304,7 @@ describe("firma.service", () => {
         ],
       } as never);
 
-    it("changing only the email keeps the other fields and the _id", async () => {
+    it("changing only the email keeps the other fields, the _id and the other zaposleni", async () => {
       const firma = await withTwoZaposleni();
       const ana = firma.zaposleni[0]!;
 
@@ -321,22 +321,8 @@ describe("firma.service", () => {
         radno_mesto: developerId,
         e_mail: "nova@firma.rs",
       });
-    });
-
-    it("firmaKomentar updates the firma's komentar only, leaving every zaposleni as it was", async () => {
-      const firma = await withTwoZaposleni();
-      const [ana, bora] = firma.zaposleni;
-
-      const updated = await firmaService.updateZaposleni(
-        firma._id.toString(),
-        ana!._id.toString(),
-        { ime: "Ana", firmaKomentar: "novi komentar" },
-      );
-
-      expect(updated?.komentar).toBe("novi komentar");
-      expect(updated?.zaposleni[0]).not.toHaveProperty("firmaKomentar");
       expect(updated?.zaposleni[1]).toMatchObject({
-        _id: bora!._id,
+        _id: firma.zaposleni[1]!._id,
         ime: "Bora",
         e_mail: "bora@firma.rs",
       });
