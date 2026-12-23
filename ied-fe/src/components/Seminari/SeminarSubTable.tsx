@@ -19,7 +19,7 @@ const SeminarSubTable = ({ row }: { row: MRT_Row<SeminarZodType> }) => {
     if (!participants) return {};
     return participants.reduce(
       (acc, curr) => {
-        const key = curr.firma_naziv;
+        const key = curr.firma_id;
         if (!key) {
           return acc;
         }
@@ -57,10 +57,10 @@ const SeminarSubTable = ({ row }: { row: MRT_Row<SeminarZodType> }) => {
           </TableRow>
         </TableHead>
         <TableBody>
-          {Object.entries(groupedParticipants).map(([naziv_firme, prijave]) => {
+          {Object.entries(groupedParticipants).map(([firmaId, prijave]) => {
             return (
               <PrijaveSeminarTable
-                key={naziv_firme}
+                key={firmaId}
                 seminarId={row.original._id || ""}
                 seminarDates={row.original.datumi ?? []}
                 seminarName={row.original.naziv}

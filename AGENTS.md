@@ -56,7 +56,7 @@ build, lint and test on every PR to `main`.
   `models/<x>.model.ts`. Complex filters go in `queryBuilders/`.
 - **FE server data** → `api/<x>.api.ts` (axios call) → `hooks/<x>/use<X>Queries.ts`
   / `use<X>Mutations.ts` (TanStack Query) → component. Components must not
-  call `api/*` directly (some old ones do — see tech debt).
+  call `api/*` directly (some old ones do).
 - **DB data change** → new file `mongo-migrator/src/migrations/YYYYMMDDHHmm_snake_name.ts`
   exporting `up(db)`. There is no `down` and no transaction: a migration that
   fails halfway is re-run from the start next time, so make it safe to re-run.
@@ -75,8 +75,11 @@ Details: [docs/backend.md](docs/backend.md), [docs/frontend.md](docs/frontend.md
   `ponytail` skill before writing or reviewing code.
 - **Branch per task, one concern per PR.** For anything bigger than a small
   fix, propose a plan first and wait for approval.
-- **Do only what the task asks.** If you spot another problem, mention it
-  at the end — don't fix it in the same change.
+- **Do only what the task asks.** If you spot another problem, add it to
+  [docs/tech-debt.md](docs/tech-debt.md) and mention it at the end — don't
+  fix it in the same change.
+- **Reviewing a PR:** don't report what `docs/tech-debt.md` already lists,
+  unless the PR makes it worse. Say how likely a problem is in daily use.
 - **Ask before deciding direction.** New dependency, new pattern or folder,
   changed API shape, changed data model, deleting a feature: stop, propose
   it with a recommendation, and wait. Don't pick silently.
