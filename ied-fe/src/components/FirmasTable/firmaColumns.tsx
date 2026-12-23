@@ -1,6 +1,6 @@
 import { ContentCopy } from "@mui/icons-material";
 import BusinessIcon from "@mui/icons-material/Business";
-import { colors, Icon, Link } from "@mui/material";
+import { Box, colors, Icon, Link } from "@mui/material";
 import { FirmaSchema, type FirmaType } from "ied-shared";
 import type { MRT_ColumnDef } from "material-react-table";
 
@@ -111,5 +111,18 @@ export const firmaColumns = (
         whiteSpace: "pre-wrap", // Preserve line breaks and whitespace
       },
     },
+    // column-reverse starts the scroll at the bottom, where the newest comments are
+    Cell: ({ renderedCellValue }) => (
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column-reverse",
+          maxHeight: 120,
+          overflowY: "auto",
+        }}
+      >
+        <div>{renderedCellValue}</div>
+      </Box>
+    ),
   },
 ];
