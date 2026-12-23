@@ -28,6 +28,11 @@ import {
 const router = Router();
 const seminariAudit = createAuditMiddleware(Seminar);
 
+const TRANSFER_ERRORS = {
+  duplicate: "Osoba je već prijavljena na taj seminar.",
+  not_in_firma: "Osoba se više ne nalazi u ovoj firmi.",
+} as const;
+
 router.post(
   "/create",
   seminariAudit,
@@ -139,10 +144,8 @@ router.post(
       req.body.seminar_id,
       req.body.prisustvo,
     );
-    if (!seminar) {
-      res
-        .status(409)
-        .json({ message: "Osoba je već prijavljena na taj seminar." });
+    if (typeof seminar === "string") {
+      res.status(409).json({ message: TRANSFER_ERRORS[seminar] });
       return;
     }
     res.json(seminar);
@@ -156,6 +159,13 @@ router.delete(
   async (req, res) => {
     const { id: seminar_id, zaposleni_id } = req.params;
     const prijava = await deletePrijava(zaposleni_id, seminar_id);
+    if (prijava === "transferred") {
+      res.status(409).json({
+        message:
+          "Prijava je u međuvremenu prebačena na drugi seminar. Osvežite stranicu.",
+      });
+      return;
+    }
     res.status(200).json(prijava);
   },
 );

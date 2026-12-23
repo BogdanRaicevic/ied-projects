@@ -40,7 +40,7 @@ describe("seminar.service deletePrijava", () => {
       seminar._id.toString(),
     );
 
-    expect(updated?.prijave).toEqual([]);
+    expect(updated).toMatchObject({ prijave: [] });
     const firma = await Firma.findById(firmaId).lean();
     expect(firma?.komentar).toBe("pozvati ponovo ");
     expect(firma?.zaposleni[0]?.komentar).toBe("");

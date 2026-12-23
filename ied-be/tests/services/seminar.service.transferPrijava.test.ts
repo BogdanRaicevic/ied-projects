@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { describe, expect, it, vi } from "vitest";
 import { Firma } from "../../src/models/firma.model";
 import { Seminar } from "../../src/models/seminar.model";
+import { deleteZaposleni } from "../../src/services/firma.service";
 import {
   createSeminar,
   deletePrijava,
@@ -83,14 +84,25 @@ describe("seminar.service transferPrijava", () => {
     expect((await prijavaOf(missed, ana))?.transferredTo).toBeUndefined();
   });
 
-  it("returns null when the person is already registered there and changes nothing", async () => {
+  it("refuses when the person is already registered there and changes nothing", async () => {
     const { marko, missed, seminar } = await setup();
     const registered = await seminar("Registered", [marko]);
 
-    expect(
-      await transferPrijava(missed, marko, registered, "online"),
-    ).toBeNull();
+    expect(await transferPrijava(missed, marko, registered, "online")).toBe(
+      "duplicate",
+    );
     expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
+  });
+
+  it("refuses when the person is no longer in the firma and changes nothing", async () => {
+    const { marko, firmaId, missed, next } = await setup();
+    await deleteZaposleni(firmaId, marko);
+
+    expect(await transferPrijava(missed, marko, next, "online")).toBe(
+      "not_in_firma",
+    );
+    expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
+    expect(await prijavaOf(next, marko)).toBeUndefined();
   });
 
   it("refuses a second transfer and undoing the no-show of a transferred person", async () => {
@@ -196,7 +208,9 @@ describe("seminar.service transferPrijava", () => {
 
     expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
     expect((await prijavaOf(missed, ana))?.transferredTo).toBeDefined();
-    expect(await transferPrijava(missed, marko, next, "online")).not.toBeNull();
+    expect(await transferPrijava(missed, marko, next, "online")).toBeTypeOf(
+      "object",
+    );
   });
 
   it("frees everyone when the new seminar is deleted", async () => {
@@ -217,7 +231,7 @@ describe("seminar.service transferPrijava", () => {
     await setNoShow(next, marko, true);
     await transferPrijava(next, marko, third, "online");
 
-    await expect(deletePrijava(marko, next)).rejects.toThrow();
+    expect(await deletePrijava(marko, next)).toBe("transferred");
     expect(await prijavaOf(next, marko)).toBeDefined();
   });
 });

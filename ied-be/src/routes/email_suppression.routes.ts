@@ -47,7 +47,7 @@ router.put("/add-csv-list", rawCsvParser, async (req, res) => {
         skip_empty_lines: true,
       },
       (err, records) => {
-        if (err) reject(err);
+        if (err) reject(Object.assign(err, { status: 400 }));
         else resolve(records as SuppressedEmail[]);
       },
     );

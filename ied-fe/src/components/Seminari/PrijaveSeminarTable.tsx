@@ -84,12 +84,12 @@ export default function PrijaveSeminarTable({
   const noShow = useNoShowMutation();
   const noShowCount = prijave.filter((prijava) => prijava.noShow).length;
 
-  const onPrijavaDelete = async (zaposleni_id: string, seminar_id: string) => {
+  const onPrijavaDelete = (zaposleni_id: string, seminar_id: string) => {
     const confirmed = window.confirm(
       "Da li ste sigurni da želite da obrišete prijavu?",
     );
     if (confirmed) {
-      await deletePrijava.mutateAsync({
+      deletePrijava.mutate({
         zaposleniId: zaposleni_id,
         seminarId: seminar_id,
       });
@@ -244,6 +244,12 @@ export default function PrijaveSeminarTable({
               {noShow.isError && (
                 <Alert severity="error">
                   Greška pri čuvanju dolaska. Pokušajte ponovo.
+                </Alert>
+              )}
+              {deletePrijava.isError && (
+                <Alert severity="error">
+                  Brisanje prijave nije uspelo. Osvežite stranicu i pokušajte
+                  ponovo.
                 </Alert>
               )}
               <Table size="small" aria-label="prijave">
