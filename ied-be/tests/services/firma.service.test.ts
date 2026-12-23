@@ -1,10 +1,13 @@
+import { ContactTypes } from "ied-shared";
 import mongoose from "mongoose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Delatnost } from "../../src/models/delatnosti.model";
+import { Firma } from "../../src/models/firma.model";
 import { Mesto } from "../../src/models/mesto.model";
 import { RadnoMesto } from "../../src/models/radno_mesto.model";
 import { TipFirme } from "../../src/models/tip_firme.model";
 import * as firmaService from "../../src/services/firma.service";
+import { formatToLocalDate } from "../../src/utils/docx.utils";
 
 const mestoId = new mongoose.Types.ObjectId();
 const developerId = new mongoose.Types.ObjectId();
@@ -326,6 +329,70 @@ describe("firma.service", () => {
         ime: "Bora",
         e_mail: "bora@firma.rs",
       });
+    });
+  });
+
+  describe("updateLastContact", () => {
+    const today = formatToLocalDate(new Date());
+    const withKomentari = () =>
+      Firma.create({
+        naziv_firme: "Alfa",
+        komentar: "traže popust",
+        zaposleni: [
+          { ime: "Ana", komentar: "zvati ujutru" },
+          { ime: "Bora", komentar: "na odmoru" },
+        ],
+      });
+    const contact = (firmaId: string) => ({
+      firmaId,
+      userEmail: "prodaja@example.com",
+      contactType: ContactTypes.informativni_poziv,
+    });
+
+    it("adds the line to the firma and only the chosen zaposleni, and records the contact", async () => {
+      const firma = await withKomentari();
+
+      const updated = await firmaService.updateLastContact({
+        ...contact(firma._id.toString()),
+        komentar: "$cena je visoka",
+        zaposleni_id: firma.zaposleni[0]!._id.toString(),
+      });
+
+      const line = `\n${today} - $cena je visoka`;
+      expect(updated?.komentar).toBe(`traže popust${line}`);
+      expect(updated?.zaposleni.map((z) => z.komentar)).toEqual([
+        `zvati ujutru${line}`,
+        "na odmoru",
+      ]);
+      expect(updated?.last_contacted).toHaveLength(1);
+    });
+
+    it("adds only the date for an empty komentar and nothing without one", async () => {
+      const id = (await withKomentari())._id.toString();
+
+      await firmaService.updateLastContact(contact(id));
+      const updated = await firmaService.updateLastContact({
+        ...contact(id),
+        komentar: "",
+      });
+
+      expect(updated?.komentar).toBe(`traže popust\n${today}`);
+      expect(updated?.last_contacted).toHaveLength(2);
+    });
+
+    it("saves nothing when the zaposleni was deleted meanwhile", async () => {
+      const firma = await withKomentari();
+
+      const updated = await firmaService.updateLastContact({
+        ...contact(firma._id.toString()),
+        komentar: "zvala",
+        zaposleni_id: new mongoose.Types.ObjectId().toString(),
+      });
+
+      expect(updated).toBeNull();
+      const stored = await Firma.findById(firma._id).lean();
+      expect(stored?.komentar).toBe("traže popust");
+      expect(stored?.last_contacted).toHaveLength(0);
     });
   });
 

@@ -13,11 +13,9 @@ Each item: what happens, how likely it is, and the fix.
   and service, and don't send `prijave` from `SeminarForm`.
   Warning: changing only the schema and removing the `omit` deletes everyone from the
   seminar, because `prepareSeminarData` turns a missing list into an empty one.
-- **The company page saves whole comments from the browser.** The company form and the
-  "kontakt" dialog (`FirmaForm.tsx`) send the comment they loaded earlier, so a line a
-  colleague added in the meantime is lost. Fix: the kontakt dialog sends only its new line
-  and the backend appends it, as `addPrijavaComment` does; the form sends `komentar` only
-  when it was edited.
+- **Saving the company or zaposleni form saves the whole comment.** The form sends the
+  comment it loaded earlier, so a line a colleague added in the meantime is lost. Fix: send
+  `komentar` only when it was edited.
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.

@@ -4,6 +4,7 @@ import {
   type ExportFirma,
   type ExportZaposlenih,
   type FirmaType as FirmaInput,
+  type LastContactKomentar,
   MAILING_STATUS,
   type MailingStatus,
   NEGACIJA,
@@ -18,6 +19,7 @@ import {
 } from "../queryBuilders/firmaQueryBuilder";
 import { resolveDelatnostId } from "./delatnost.service";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
+import { appendKomentar } from "./komentar.service";
 import { resolveMestoId } from "./mesto.service";
 import { resolveRadnoMestoId } from "./radno_mesto.service";
 import { getZaposleniIdsFromSeminars } from "./seminar.service";
@@ -277,7 +279,7 @@ export const updateZaposleni = async (
   zaposleniData: Partial<ZaposleniType>,
 ) => {
   try {
-    // Partial update: komentar-only dialogs send no radno_mesto.
+    // Partial update: radno_mesto may be missing.
     if (zaposleniData.radno_mesto !== undefined) {
       zaposleniData.radno_mesto = await resolveRadnoMestoId(
         zaposleniData.radno_mesto,
@@ -335,12 +337,21 @@ export const updateLastContact = async ({
   firmaId,
   contactType,
   userEmail,
-}: {
+  komentar,
+  zaposleni_id,
+}: LastContactKomentar & {
   firmaId: string;
   contactType: ContactTypeEnum;
   userEmail: Email;
 }) => {
   try {
+    if (
+      komentar !== undefined &&
+      !(await appendKomentar(firmaId, komentar, zaposleni_id))
+    ) {
+      return null;
+    }
+
     const updatedFirma = await Firma.findByIdAndUpdate(
       firmaId,
       {

@@ -15,8 +15,8 @@ import {
   type SeminarType,
 } from "./../models/seminar.model";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
-import { formatToLocalDate } from "../utils/docx.utils";
 import { escapeRegex, toDateRangeFilter } from "../utils/utils";
+import { appendKomentar } from "./komentar.service";
 import { resolveTipSeminaraId } from "./tip_seminara.service";
 
 export const createSeminar = async (
@@ -634,43 +634,14 @@ const fetchRacuniForSeminars = async (
   return racuniMap;
 };
 
-// Appends in the database, so a line someone else just added is kept.
 async function addPrijavaComment(prijava: PrijavaType, seminarNaziv: string) {
   const imePrezime =
     `${prijava.zaposleni_ime || ""} ${prijava.zaposleni_prezime || ""}`.trim();
-  const line = `\n${formatToLocalDate(new Date())} - ${imePrezime} - ${seminarNaziv} - PRIJAVA`;
-  const append = (field: string) => ({
-    $concat: [{ $ifNull: [field, ""] }, line],
-  });
 
-  await Firma.updateOne(
-    { _id: prijava.firma_id, "zaposleni._id": prijava.zaposleni_id },
-    [
-      {
-        $set: {
-          komentar: append("$komentar"),
-          zaposleni: {
-            $map: {
-              input: "$zaposleni",
-              as: "z",
-              in: {
-                $cond: [
-                  { $eq: ["$$z._id", prijava.zaposleni_id] },
-                  {
-                    $mergeObjects: [
-                      "$$z",
-                      { komentar: append("$$z.komentar") },
-                    ],
-                  },
-                  "$$z",
-                ],
-              },
-            },
-          },
-        },
-      },
-    ],
-    { updatePipeline: true },
+  await appendKomentar(
+    prijava.firma_id,
+    `${imePrezime} - ${seminarNaziv} - PRIJAVA`,
+    prijava.zaposleni_id,
   );
 }
 
