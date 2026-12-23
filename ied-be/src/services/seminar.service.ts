@@ -247,22 +247,6 @@ export const deleteSeminar = async (id: string) => {
   return seminar;
 };
 
-export const getZaposleniIdsFromSeminars = async (
-  seminarIds: string[],
-): Promise<string[]> => {
-  if (seminarIds.length > 0) {
-    const seminars = await Seminar.find(
-      { _id: { $in: seminarIds } },
-      { "prijave.zaposleni_id": 1 },
-    ).lean<Pick<SeminarType, "prijave">[]>();
-
-    return seminars.flatMap((s) =>
-      s.prijave.map((p) => p.zaposleni_id.toString()),
-    );
-  }
-  return [];
-};
-
 // TODO: add indexes to optimize aggregation performance
 export const searchFirmaSeminars = async (
   pageIndex: number = 0,
