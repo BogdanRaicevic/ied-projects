@@ -29,9 +29,6 @@ on purpose: both get replaced.
 
 ### 1. Wrong results staff can see
 
-- [ ] **"Radno mesto" on the company/seminar report does nothing.** The form offers it,
-  `buildFirmaQuery` skips it. Reproduced. Fix: reuse `createFirmaQuery` there and delete
-  `buildFirmaQuery`.
 - [ ] **Deleting or transferring a prijava can erase a colleague's comment line.**
   `removePrijavaComment` reads the comment, edits it in JS and writes it all back. Reproduced;
   rare, needs two people in the same second. Fix: `$replaceAll` inside the database, sharing
