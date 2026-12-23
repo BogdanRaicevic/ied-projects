@@ -62,6 +62,12 @@ export function useDeletePrijavaMutation() {
     }) => deletePrijava(zaposleniId, seminarId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: seminarKeys.all });
+      // "all": refetchOnMount is off, so the cached firma page would keep the old
+      // komentar and write it back on save.
+      queryClient.invalidateQueries({
+        queryKey: firmaKeys.all,
+        refetchType: "all",
+      });
     },
   });
 }
@@ -102,7 +108,12 @@ export function useTransferPrijavaMutation() {
     }) => transferPrijava(zaposleniId, fromId, toId, prisustvo),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-      queryClient.invalidateQueries({ queryKey: firmaKeys.all });
+      // "all": refetchOnMount is off, so the cached firma page would keep the old
+      // komentar and write it back on save.
+      queryClient.invalidateQueries({
+        queryKey: firmaKeys.all,
+        refetchType: "all",
+      });
     },
   });
 }

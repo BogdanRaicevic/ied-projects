@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/node";
 import { omit } from "es-toolkit";
 import type {
   ExtendedSearchSeminarType,
@@ -176,7 +177,13 @@ export const transferPrijava = async (
     throw new Error("Someone else changed this prijava at the same time");
   }
 
-  await addPrijavaComment(prijava, to.naziv);
+  // The transfer is saved by now, so a failed comment must not report it as failed.
+  try {
+    await removePrijavaComment(from_id, zaposleni_id);
+    await addPrijavaComment(prijava, to.naziv);
+  } catch (error) {
+    Sentry.captureException(error);
+  }
   return updated;
 };
 
@@ -679,8 +686,8 @@ async function removePrijavaComment(
   const seminarNaziv = seminar.naziv;
 
   // Regex pattern:
-  // dd.MM.yyyy - escaped(imePrezime) - escaped(seminarNaziv) - PRIJAVA
-  const patternString = `\\d{2}\\.\\d{2}\\.\\d{4} - ${escapeRegex(imePrezime)} - ${escapeRegex(seminarNaziv)} - PRIJAVA`;
+  // line break, dd.MM.yyyy - escaped(imePrezime) - escaped(seminarNaziv) - PRIJAVA
+  const patternString = `\\n?\\d{2}\\.\\d{2}\\.\\d{4} - ${escapeRegex(imePrezime)} - ${escapeRegex(seminarNaziv)} - PRIJAVA`;
   const regex = new RegExp(patternString, "g");
 
   // Find and update Firma and Zaposleni comments

@@ -1,6 +1,6 @@
 import { SeminarSchema } from "ied-shared";
 import { Types } from "mongoose";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Firma } from "../../src/models/firma.model";
 import { Seminar } from "../../src/models/seminar.model";
 import {
@@ -125,21 +125,66 @@ describe("seminar.service transferPrijava", () => {
     expect(moved).toHaveLength(1);
   });
 
-  it("adds the PRIJAVA line to the firma and that zaposleni, and removes it with the prijava", async () => {
-    const { marko, ana, firmaId, missed, next } = await setup();
-    const komentari = async () => {
-      const firma = await Firma.findById(firmaId).lean();
-      const of = (id: string) =>
-        firma?.zaposleni.find((z) => String(z._id) === id)?.komentar;
-      return [firma?.komentar, of(marko), of(ana)];
-    };
-    const line = `\n${formatToLocalDate(new Date())} - Marko Marković - Next - PRIJAVA`;
+  const komentari = async (firmaId: string) => {
+    const firma = await Firma.findById(firmaId).lean();
+    return [
+      firma?.komentar,
+      ...(firma?.zaposleni.map((z) => z.komentar) ?? []),
+    ];
+  };
+  const today = formatToLocalDate(new Date());
+
+  it("replaces the old PRIJAVA line of the firma and that zaposleni, and removes the new one with the prijava", async () => {
+    const { marko, firmaId, missed, next } = await setup();
+    const old = "\n05.01.2027 - Marko Marković - Missed - PRIJAVA";
+    const anas = "\n05.01.2027 - Ana Anić - Missed - PRIJAVA";
+    await Firma.updateOne(
+      { _id: firmaId },
+      {
+        komentar: `zvati ponovo${old}${anas}`,
+        "zaposleni.0.komentar": old,
+        "zaposleni.1.komentar": anas,
+      },
+    );
+    const line = `\n${today} - Marko Marković - Next - PRIJAVA`;
 
     await transferPrijava(missed, marko, next, "online");
-    expect(await komentari()).toEqual([line, line, undefined]);
+    expect(await komentari(firmaId)).toEqual([
+      `zvati ponovo${anas}${line}`,
+      line,
+      anas,
+    ]);
 
     await deletePrijava(marko, next);
-    expect(await komentari()).toEqual(["\n", "\n", undefined]);
+    expect(await komentari(firmaId)).toEqual([`zvati ponovo${anas}`, "", anas]);
+  });
+
+  it("keeps the new PRIJAVA line when both seminars have the same name", async () => {
+    const { marko, firmaId, missed, seminar } = await setup();
+    const repeated = await seminar("Missed");
+    await Firma.updateOne(
+      { _id: firmaId },
+      { komentar: "\n05.01.2027 - Marko Marković - Missed - PRIJAVA" },
+    );
+
+    await transferPrijava(missed, marko, repeated, "online");
+
+    expect((await komentari(firmaId))[0]).toBe(
+      `\n${today} - Marko Marković - Missed - PRIJAVA`,
+    );
+  });
+
+  it("completes the transfer when the comment cannot be saved", async () => {
+    const { marko, missed, next } = await setup();
+    const failing = vi
+      .spyOn(Firma, "updateOne")
+      .mockRejectedValue(new Error("no connection"));
+
+    const result = await transferPrijava(missed, marko, next, "online");
+    failing.mockRestore();
+
+    expect(result).not.toBeNull();
+    expect(await prijavaOf(next, marko)).toBeDefined();
   });
 
   it("frees only that person when their new prijava is deleted", async () => {
