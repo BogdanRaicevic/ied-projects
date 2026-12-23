@@ -66,6 +66,16 @@ describe("pretrage.service", () => {
       expect(p).not.toHaveProperty("imeFirme");
     });
 
+    it("saving over a deleted pretraga adds it under a new id", async () => {
+      const obrisana = new Types.ObjectId().toString();
+
+      await savePretraga({ pib: "5" }, { id: obrisana, naziv: "vracena" });
+
+      const p = await ucitaj("vracena");
+      expect(p).toMatchObject({ pib: "5" });
+      expect(p._id).not.toBe(obrisana);
+    });
+
     it("saving without an id adds a new pretraga and leaves existing ones unchanged", async () => {
       await savePretraga({ imeFirme: "prva" }, { naziv: "prva" });
       const ukupno = await Pretrage.countDocuments();
