@@ -10,11 +10,12 @@ import {
   type ParametriPretrage,
   type ZaposleniType,
 } from "ied-shared";
+import type { PipelineStage, Types } from "mongoose";
 import { Firma, type FirmaType } from "../models/firma.model";
 import type { Zaposleni } from "../models/zaposleni.model";
 import {
   createFirmaQuery,
-  createZaposleniExportQuery,
+  createZaposleniListQuery,
 } from "../queryBuilders/firmaQueryBuilder";
 import { resolveDelatnostId } from "./delatnost.service";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
@@ -116,6 +117,48 @@ export const search = async (
   };
 };
 
+type ZaposleniRow = Zaposleni & {
+  firma_id: Types.ObjectId;
+  firma_naziv: string;
+};
+
+// One row per matching zaposleni of the matching firme.
+const zaposleniRows = async (
+  params: ParametriPretrage,
+): Promise<PipelineStage[]> => [
+  { $match: await createFirmaQuery(params) },
+  { $unwind: "$zaposleni" },
+  {
+    $replaceWith: {
+      $mergeObjects: [
+        "$zaposleni",
+        { firma_id: "$_id", firma_naziv: "$naziv_firme" },
+      ],
+    },
+  },
+  { $match: await createZaposleniListQuery(params) },
+];
+
+export const searchZaposleni = async (
+  queryParameters: ParametriPretrage,
+  pageIndex = 0,
+  pageSize = 50,
+) => {
+  const rows = await zaposleniRows(queryParameters);
+
+  const [zaposleni, [count]] = await Promise.all([
+    Firma.aggregate<ZaposleniRow>([
+      ...rows,
+      { $sort: { firma_naziv: 1, firma_id: 1, prezime: 1, ime: 1, _id: 1 } },
+      { $skip: pageIndex * pageSize },
+      { $limit: pageSize },
+    ]),
+    Firma.aggregate<{ total: number }>([...rows, { $count: "total" }]),
+  ]);
+
+  return { zaposleni, totalDocuments: count?.total ?? 0 };
+};
+
 // Each export applies only its own level's status filter, so a firma's email
 // isn't dropped because of its zaposleni (and vice versa). A missing filter
 // (e.g. an old FE bundle during a deploy) means SUBSCRIBED, never everything.
@@ -134,7 +177,6 @@ export const exportSearchedFirmaData = async (
 ): Promise<ExportFirma> => {
   const mongoQuery = await createFirmaQuery(
     withExportStatus(queryParameters, "firmaMailingStatus"),
-    { forExport: true },
   );
 
   const firme = await Firma.find(mongoQuery, {
@@ -157,17 +199,8 @@ export const exportSearchedZaposleniData = async (
 ): Promise<ExportZaposlenih> => {
   const params = withExportStatus(queryParameters, "zaposleniMailingStatus");
 
-  const zaposleni = await Firma.aggregate<
-    Partial<Zaposleni> & { firma_naziv: string }
-  >([
-    { $match: await createFirmaQuery(params, { forExport: true }) },
-    { $unwind: "$zaposleni" },
-    {
-      $replaceWith: {
-        $mergeObjects: ["$zaposleni", { firma_naziv: "$naziv_firme" }],
-      },
-    },
-    { $match: await createZaposleniExportQuery(params) },
+  const zaposleni = await Firma.aggregate<ZaposleniRow>([
+    ...(await zaposleniRows(params)),
     { $project: { ime: 1, prezime: 1, e_mail: 1, firma_naziv: 1 } },
   ]);
 
