@@ -18,9 +18,10 @@ Each item: what happens, how likely it is, and the fix.
   line or a colleague's line added since the form loaded is lost. Fix if it happens in
   practice: send the loaded comment too, answer 409 when the saved one differs, and ask the
   user to reload.
-- **A failed firma save erases what was typed.** `useUpdateFirma` puts the old firma back in
-  the cache on error, and `FirmaForm` resets to it. Happens on any server or network error
-  while saving. Fix: drop the optimistic update there; the form already shows the new values.
+- **Saving a zaposleni erases unsaved text in the firma form.** Both are on the Firma page,
+  and `FirmaForm` resets whenever the cached firma changes. Likely when someone edits both
+  before pressing "Sačuvaj". Fix: skip the reset while the form has unsaved changes; the
+  selects must first call `setValue` with `shouldDirty`, or their changes don't count.
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.
