@@ -1,3 +1,19 @@
+## [1.39.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.5...v1.39.0) (2026-12-24)
+
+### Features
+
+* add a zaposleni tab with seminar prijava to pretrage ([13d2bd8](https://github.com/BogdanRaicevic/ied-projects/commit/13d2bd846afbe4b289403a6a48265c422b15a00f))
+* add zaposleni search across all firme ([13b3638](https://github.com/BogdanRaicevic/ied-projects/commit/13b36389c226c4b60d31197872404c35ed0a177a))
+
+### Bug Fixes
+
+* address review comments on the zaposleni tab ([df06466](https://github.com/BogdanRaicevic/ied-projects/commit/df064665068c4dba61ce5088487310349a5135e0))
+* keep new komentar lines when saving from an outdated tab ([cb7f3c1](https://github.com/BogdanRaicevic/ied-projects/commit/cb7f3c1c44f2bb100b247ea82fc3b4aa36b06944))
+* keep the firma form when a reload fails and stop duplicated komentar text ([0153c9e](https://github.com/BogdanRaicevic/ied-projects/commit/0153c9eaf5ef2098dd177c8bc179149fd3d9329e))
+* keep the firme page after a tab switch and hide missing names ([63ba7d0](https://github.com/BogdanRaicevic/ied-projects/commit/63ba7d06939801d5c08972f1f8f58a5c84a220d0))
+* keep typed text when saving a firma fails ([725ed4b](https://github.com/BogdanRaicevic/ied-projects/commit/725ed4bab92d8252916d06ede3259230b1817950))
+* keep unsaved firma changes when a zaposleni is saved ([8214ab7](https://github.com/BogdanRaicevic/ied-projects/commit/8214ab755d0efc5103d50960688b70cae57c7d4e))
+
 ## [1.38.5](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.4...v1.38.5) (2026-12-23)
 
 ### Bug Fixes
