@@ -49,7 +49,9 @@ export const useZaposleniPretraga = (
       queryParameters,
     }),
     queryFn: () => fetchZaposleniPretraga(pageIndex, pageSize, queryParameters),
-    // Zaposleni are edited on another page; refetch on return to show changes.
+    // Zaposleni are edited on the firma page, which opens in a new browser tab;
+    // refetch on return to show changes.
     refetchOnMount: true,
+    refetchOnWindowFocus: true,
     placeholderData: keepPreviousData,
   });

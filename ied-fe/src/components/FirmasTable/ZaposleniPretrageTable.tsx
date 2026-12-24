@@ -69,6 +69,9 @@ export const ZaposleniPretrageTable = () => {
     data: useMemo(() => [...(res?.zaposleni ?? [])], [res, radnaMesta]),
     enableColumnOrdering: true,
     enableColumnPinning: true,
+    // The table has only one page of rows, so it would sort and filter just those.
+    enableSorting: false,
+    enableFilters: false,
     enableRowActions: true,
     renderRowActions: ({ row }) => (
       <Tooltip title="Prijavi na seminar">

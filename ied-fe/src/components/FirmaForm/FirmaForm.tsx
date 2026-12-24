@@ -94,7 +94,12 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     const after = inputCompany.komentar ?? "";
     loadedKomentar.current = after;
 
+    const shownStatus = getValues("mailing_status");
     reset(inputCompany, { keepDirtyValues: true });
+    // The server's status belongs to the saved email, not to the typed one.
+    if (getFieldState("e_mail").isDirty) {
+      setValue("mailing_status", shownStatus);
+    }
     if (getFieldState("komentar").isDirty) {
       const typed = getValues("komentar") ?? "";
       setValue("komentar", keepAddedLines(typed, before, after), {
