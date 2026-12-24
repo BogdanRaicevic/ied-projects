@@ -112,7 +112,7 @@ Do these in order, one PR each. Each item names the rule that would have prevent
 that fixes it also adds that rule to `docs/frontend.md`. "Reproduced" = a throwaway script showed it,
 the rest comes from reading the code. Counts are from the local copy of the data. Invoices were left out.
 
-- [ ] **1. A firma can't be saved because of its zaposleni.** `FirmaForm` loads and validates the whole
+- [x] **1. A firma can't be saved because of its zaposleni.** `FirmaForm` loads and validates the whole
   firma, so 409 firme are refused even when only the phone number changed: 408 have a zaposleni with
   `null` fields, 1 has a bad email. Reproduced. Saving from an old tab also overwrites a colleague's newer
   phone or address, because every field except `komentar` is always sent.

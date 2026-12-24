@@ -64,6 +64,13 @@ export const FirmaSchema = z.object({
   last_contacted: z.array(LastContactedFromDB).optional(),
 });
 
+// The firma's own fields. zaposleni and last_contacted are saved on their own.
+export const FirmaFormSchema = FirmaSchema.omit({
+  _id: true,
+  zaposleni: true,
+  last_contacted: true,
+});
+
 export type ZaposleniType = z.infer<typeof ZaposleniSchema>;
 export type FirmaType = z.infer<typeof FirmaSchema>;
 

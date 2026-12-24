@@ -35,6 +35,14 @@ react-hook-form + `zodResolver(<Schema from ied-shared>)`. For multi-section
 forms follow `components/RacunV2/` (FormProvider + `useFormContext` per
 section, defaults in `schema/`) — it's the reference implementation.
 
+**A form holds only the fields it edits and sends only the ones that changed.**
+
+- Schema: leave out what is saved elsewhere. `FirmaFormSchema` has no `zaposleni`,
+  so a zaposleni with bad data can't block saving the firma.
+- Editing: send only the dirty fields, as in `FirmaForm`. Someone who opened the
+  firma an hour ago and changes `telefon` must not put the old `adresa` back.
+- Creating: send everything.
+
 ## Styling
 
 MUI components + `sx`. Use `styled` from `@mui/material/styles` only for

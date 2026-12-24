@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   ContactTypeEnum,
+  FirmaFormSchema,
   FirmaSchema,
   LastContactKomentarSchema,
   ParametriPretrageSchema,
@@ -35,7 +36,7 @@ const ExportRequestSchema = z.object({
 
 // Ids come from the URL; zaposleni and last_contacted have their own routes.
 const CreateFirmaSchema = FirmaSchema.omit({ _id: true, last_contacted: true });
-const UpdateFirmaSchema = CreateFirmaSchema.omit({ zaposleni: true }).partial();
+const UpdateFirmaSchema = FirmaFormSchema.partial();
 const CreateZaposleniSchema = ZaposleniSchema.omit({ _id: true });
 const UpdateZaposleniSchema = CreateZaposleniSchema.partial();
 
