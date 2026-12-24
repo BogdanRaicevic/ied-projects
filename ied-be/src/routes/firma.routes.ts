@@ -19,6 +19,7 @@ import {
   exportSearchedZaposleniData,
   findFirmaById,
   search,
+  searchZaposleni,
   updateFirmaById,
   updateLastContact,
   updateZaposleni,
@@ -53,6 +54,15 @@ router.post(
   async (req, res) => {
     const { pageIndex, pageSize, queryParameters } = req.body;
     res.json(await search(queryParameters, pageIndex, pageSize));
+  },
+);
+
+router.post(
+  "/search-zaposleni",
+  validateRequestBody(SearchRequestSchema),
+  async (req, res) => {
+    const { pageIndex, pageSize, queryParameters } = req.body;
+    res.json(await searchZaposleni(queryParameters, pageIndex, pageSize));
   },
 );
 

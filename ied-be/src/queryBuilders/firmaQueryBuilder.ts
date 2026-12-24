@@ -37,11 +37,7 @@ const hasStatusOrNoEmail = (statusi: MailingStatus[]) => ({
 // A status filter only judges contacts that have an email: it never hides a
 // firma without its own email, nor one whose zaposleni (those matching the
 // other zaposleni filters) have none.
-// `forExport` also drops firme with no email anywhere (nothing to send to).
-export const createFirmaQuery = async (
-  params: ParametriPretrage,
-  { forExport = false } = {},
-) => {
+export const createFirmaQuery = async (params: ParametriPretrage) => {
   const query: QueryFilter<FirmaType> = {};
   const and: QueryFilter<FirmaType>[] = [];
 
@@ -95,7 +91,7 @@ export const createFirmaQuery = async (
   if (firmaStatusi) and.push(hasStatusOrNoEmail(firmaStatusi));
 
   // ____ ZAPOSLENI FILTERS ____
-  const zaposleniQuery = createZaposleniQuery(params);
+  const zaposleniQuery = createZaposleniBaseQuery(params);
   if (Object.keys(zaposleniQuery).length > 0) {
     and.push({ zaposleni: { $elemMatch: zaposleniQuery } });
   }
@@ -121,17 +117,11 @@ export const createFirmaQuery = async (
     });
   }
 
-  if (forExport) {
-    and.push({
-      $or: [HAS_EMAIL, { zaposleni: { $elemMatch: HAS_EMAIL } }],
-    });
-  }
-
   if (and.length) query.$and = and;
   return query;
 };
 
-const createZaposleniQuery = (params: ParametriPretrage) => {
+const createZaposleniBaseQuery = (params: ParametriPretrage) => {
   const zaposleniQuery: QueryFilter<Zaposleni> = {};
 
   if (params.radnaMesta?.length) {
@@ -161,11 +151,11 @@ const createZaposleniQuery = (params: ParametriPretrage) => {
   return zaposleniQuery;
 };
 
-// Which zaposleni of the matching firme go into the export.
-export const createZaposleniExportQuery = async (
+// Which zaposleni of the matching firme are listed (Pretrage tab, export).
+export const createZaposleniListQuery = async (
   params: ParametriPretrage,
 ): Promise<QueryFilter<Zaposleni>> => {
-  const filters = [createZaposleniQuery(params)];
+  const filters = [createZaposleniBaseQuery(params)];
 
   const statusi = mailingStatusFilter(params.zaposleniMailingStatus);
   if (statusi) filters.push(hasStatusOrNoEmail(statusi));

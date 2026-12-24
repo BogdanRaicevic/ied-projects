@@ -6,8 +6,7 @@ import {
   exportSearchedZaposleniData,
 } from "../../src/services/firma.service";
 
-// A status filter only judges contacts that have an email; export also drops
-// firme with no email anywhere.
+// A status filter only judges contacts that have an email.
 describe("firma.service exports", () => {
   beforeAll(() =>
     Firma.create([
@@ -26,7 +25,7 @@ describe("firma.service exports", () => {
         ],
       },
       { naziv_firme: "B", e_mail: "ok@example.com" },
-      { naziv_firme: "C" },
+      { naziv_firme: "C", zaposleni: [{ ime: "Ceca", prezime: "C" }] },
       {
         naziv_firme: "D",
         mailing_status: MAILING_STATUS.UNSUBSCRIBED,
@@ -50,14 +49,14 @@ describe("firma.service exports", () => {
       (a.imePrezime ?? "").localeCompare(b.imePrezime ?? ""),
     );
 
-  it("firme follow the filter; no own email is kept, no email anywhere is dropped", async () => {
+  it("firme follow the filter; those without an email are kept", async () => {
     expect(
       nazivi(
         await exportSearchedFirmaData({
           firmaMailingStatus: [MAILING_STATUS.SUBSCRIBED],
         }),
       ),
-    ).toEqual(["B", "D"]);
+    ).toEqual(["B", "C", "D"]);
     expect(
       nazivi(
         await exportSearchedFirmaData({
@@ -67,7 +66,7 @@ describe("firma.service exports", () => {
           ],
         }),
       ),
-    ).toEqual(["A", "D"]);
+    ).toEqual(["A", "C", "D"]);
   });
 
   it("zaposleni follow the filter, including bounce/spam; no email is kept", async () => {
@@ -77,6 +76,7 @@ describe("firma.service exports", () => {
       }),
     ).toEqual([
       { imePrezime: "Bora B", firma_naziv: "A", e_mail: "bora@example.com" },
+      { imePrezime: "Ceca C", firma_naziv: "C", e_mail: "" },
       { imePrezime: "Dina D", firma_naziv: "D", e_mail: "dina@example.com" },
       { imePrezime: "Ema E", firma_naziv: "D", e_mail: "" },
     ]);
@@ -86,6 +86,7 @@ describe("firma.service exports", () => {
       }),
     ).toEqual([
       { imePrezime: "Ana A", firma_naziv: "A", e_mail: "bounced@example.com" },
+      { imePrezime: "Ceca C", firma_naziv: "C", e_mail: "" },
     ]);
   });
 
@@ -97,7 +98,7 @@ describe("firma.service exports", () => {
           zaposleniMailingStatus: [MAILING_STATUS.SUBSCRIBED],
         }),
       ),
-    ).toEqual(["B", "D"]);
+    ).toEqual(["B", "C", "D"]);
   });
 
   it("each export applies only its own status filter", async () => {
@@ -110,7 +111,7 @@ describe("firma.service exports", () => {
           zaposleniMailingStatus: [HARD_BOUNCE],
         }),
       ),
-    ).toEqual(["B", "D"]);
+    ).toEqual(["B", "C", "D"]);
     // the bounced firma A doesn't drop its subscribed zaposleni Bora
     expect(
       (
@@ -119,22 +120,23 @@ describe("firma.service exports", () => {
           zaposleniMailingStatus: [SUBSCRIBED],
         })
       ).map((z) => z.imePrezime),
-    ).toEqual(["Bora B", "Dina D", "Ema E"]);
+    ).toEqual(["Bora B", "Ceca C", "Dina D", "Ema E"]);
   });
 
   it("an empty filter exports every status", async () => {
     expect(
       nazivi(await exportSearchedFirmaData({ firmaMailingStatus: [] })),
-    ).toEqual(["A", "B", "D"]);
+    ).toEqual(["A", "B", "C", "D"]);
     expect(
       await exportSearchedZaposleniData({ zaposleniMailingStatus: [] }),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
   });
 
   it("a missing filter (old FE bundle) exports only SUBSCRIBED", async () => {
-    expect(nazivi(await exportSearchedFirmaData({}))).toEqual(["B", "D"]);
+    expect(nazivi(await exportSearchedFirmaData({}))).toEqual(["B", "C", "D"]);
     expect((await zaposleni({})).map((z) => z.imePrezime)).toEqual([
       "Bora B",
+      "Ceca C",
       "Dina D",
       "Ema E",
     ]);
