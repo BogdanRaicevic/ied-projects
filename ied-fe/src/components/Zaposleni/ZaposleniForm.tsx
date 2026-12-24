@@ -35,7 +35,7 @@ export function ZaposleniForm({
     watch,
     setValue,
     trigger,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm<z.input<typeof ZaposleniSchema>, unknown, ZaposleniType>({
     resolver: zodResolver(ZaposleniSchema),
     defaultValues: {
@@ -60,6 +60,8 @@ export function ZaposleniForm({
       ...data,
       radno_mesto: selectedRadnoMesto || "",
     };
+    // The loaded komentar may miss lines added since; don't write it back.
+    if (zaposleni?._id && !dirtyFields.komentar) delete zaposleniData.komentar;
 
     onSubmit(zaposleniData);
   };
