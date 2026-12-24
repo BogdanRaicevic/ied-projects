@@ -6,18 +6,19 @@ import {
 } from "ied-shared";
 import { create } from "zustand";
 
+type Pagination = {
+  pageIndex: number;
+  pageSize: number;
+};
+
 type PretragaStore = {
   pretragaParameters: ParametriPretrage;
   appliedParameters: ParametriPretrage;
-  pagination: {
-    pageIndex: number;
-    pageSize: number;
-  };
+  pagination: Pagination;
+  zaposleniPagination: Pagination;
   setPretragaParameters: (params: Partial<ParametriPretrage>) => void;
-  setPaginationParameters: (pagination: {
-    pageIndex: number;
-    pageSize: number;
-  }) => void;
+  setPaginationParameters: (pagination: Pagination) => void;
+  setZaposleniPagination: (pagination: Pagination) => void;
   toggleNegation: (value: NegacijaType) => void;
   setAppliedParameters: () => void;
   loadFromStorage: () => void;
@@ -26,6 +27,7 @@ type PretragaStore = {
 
 const APPLIED_PRETRAGE = "appliedPretragaParameters";
 const PAGINATION_PRETRAGE = "tablePagination";
+const PAGINATION_ZAPOSLENI = "zaposleniTablePagination";
 
 const defaultPagination = {
   pageIndex: 0,
@@ -58,6 +60,7 @@ export const usePretragaStore = create<PretragaStore>((set, get) => ({
   pretragaParameters: defaultPretrageParameters,
   appliedParameters: defaultPretrageParameters,
   pagination: defaultPagination,
+  zaposleniPagination: defaultPagination,
   setPretragaParameters: (params) =>
     set((state) => ({
       pretragaParameters: {
@@ -74,6 +77,13 @@ export const usePretragaStore = create<PretragaStore>((set, get) => ({
       localStorage.setItem(PAGINATION_PRETRAGE, JSON.stringify(newPagination));
       return { pagination: newPagination };
     }),
+  setZaposleniPagination: (zaposleniPagination) => {
+    localStorage.setItem(
+      PAGINATION_ZAPOSLENI,
+      JSON.stringify(zaposleniPagination),
+    );
+    set({ zaposleniPagination });
+  },
   toggleNegation: (value) =>
     set((state) => {
       const currentNegacije = state.pretragaParameters.negacije || [];
@@ -91,7 +101,13 @@ export const usePretragaStore = create<PretragaStore>((set, get) => ({
   setAppliedParameters: () => {
     const { pretragaParameters } = get();
     localStorage.setItem(APPLIED_PRETRAGE, JSON.stringify(pretragaParameters));
-    set({ appliedParameters: pretragaParameters });
+    localStorage.removeItem(PAGINATION_PRETRAGE);
+    localStorage.removeItem(PAGINATION_ZAPOSLENI);
+    set({
+      appliedParameters: pretragaParameters,
+      pagination: defaultPagination,
+      zaposleniPagination: defaultPagination,
+    });
   },
   loadFromStorage: () => {
     const saved = ParametriPretrageSchema.safeParse(
@@ -107,9 +123,13 @@ export const usePretragaStore = create<PretragaStore>((set, get) => ({
     set({ appliedParameters, pretragaParameters: appliedParameters });
 
     const savedPagination = localStorage.getItem(PAGINATION_PRETRAGE);
+    const savedZaposleniPagination = localStorage.getItem(PAGINATION_ZAPOSLENI);
     set({
       pagination: savedPagination
         ? JSON.parse(savedPagination)
+        : defaultPagination,
+      zaposleniPagination: savedZaposleniPagination
+        ? JSON.parse(savedZaposleniPagination)
         : defaultPagination,
     });
   },
@@ -118,8 +138,10 @@ export const usePretragaStore = create<PretragaStore>((set, get) => ({
       pretragaParameters: defaultPretrageParameters,
       appliedParameters: defaultPretrageParameters,
       pagination: defaultPagination,
+      zaposleniPagination: defaultPagination,
     });
     localStorage.removeItem(PAGINATION_PRETRAGE);
+    localStorage.removeItem(PAGINATION_ZAPOSLENI);
     localStorage.removeItem(APPLIED_PRETRAGE);
   },
 }));

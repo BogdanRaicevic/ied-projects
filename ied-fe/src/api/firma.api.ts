@@ -26,6 +26,25 @@ export const fetchFirmaPretrage = async (
   return response.data;
 };
 
+export type ZaposleniPretragaRow = ZaposleniType & {
+  firma_id: string;
+  firma_naziv: string;
+  firma_email?: string;
+  firma_telefon?: string;
+};
+
+export const fetchZaposleniPretraga = async (
+  pageIndex: number,
+  pageSize: number,
+  queryParameters: ParametriPretrage,
+): Promise<{ zaposleni: ZaposleniPretragaRow[]; totalDocuments: number }> => {
+  const response = await axiosInstanceWithAuth.post(
+    `/api/firma/search-zaposleni`,
+    { pageIndex, pageSize, queryParameters },
+  );
+  return response.data;
+};
+
 export const fetchSingleFirma = async (id: string): Promise<FirmaType> => {
   const response = await axiosInstanceWithAuth.get(`/api/firma/${id}`);
   return response.data;

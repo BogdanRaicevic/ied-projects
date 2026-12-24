@@ -115,7 +115,6 @@ export default function PretragaParameters() {
 
   const {
     setPretragaParameters,
-    setPaginationParameters,
     setAppliedParameters,
     appliedParameters,
     loadFromStorage,
@@ -147,10 +146,9 @@ export default function PretragaParameters() {
   const onSubmit = useCallback(
     (data: ParametriPretrage) => {
       setPretragaParameters(data);
-      setPaginationParameters({ pageIndex: 0, pageSize: 50 });
       setAppliedParameters();
     },
-    [setPretragaParameters, setPaginationParameters, setAppliedParameters],
+    [setPretragaParameters, setAppliedParameters],
   );
 
   const toggleNegation = useCallback((field: any, val: string) => {

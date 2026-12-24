@@ -4,9 +4,9 @@ import { ZaposleniSchema, type ZaposleniType } from "ied-shared";
 import type { MRT_ColumnDef } from "material-react-table";
 
 // radnaMesta: id → name; undefined while the list loads.
-export const zaposleniColumns = (
+export const zaposleniColumns = <T extends ZaposleniType>(
   radnaMesta?: Map<string, string>,
-): MRT_ColumnDef<ZaposleniType>[] => [
+): MRT_ColumnDef<T>[] => [
   {
     header: "R. BR.",
     accessorKey: "rowNumber",

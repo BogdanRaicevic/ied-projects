@@ -1,8 +1,9 @@
 import { ContentCopy } from "@mui/icons-material";
-import BusinessIcon from "@mui/icons-material/Business";
-import { Box, colors, Icon, Link } from "@mui/material";
+import { colors } from "@mui/material";
 import { FirmaSchema, type FirmaType } from "ied-shared";
 import type { MRT_ColumnDef } from "material-react-table";
+import { FirmaLink } from "./FirmaLink";
+import { KomentarBox } from "./KomentarBox";
 
 export const firmaColumns = (
   tipoviFirme?: Map<string, string>,
@@ -33,23 +34,9 @@ export const firmaColumns = (
   {
     header: "Naziv kompanije",
     accessorKey: "naziv_firme",
-    Cell: ({ row }: { row: { original: FirmaType } }) => {
-      const firma = row.original;
-      return (
-        <Link
-          href={`/Firma/${firma._id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          sx={{ display: "inline-flex", alignItems: "center" }}
-        >
-          <Icon
-            component={BusinessIcon}
-            sx={{ fontSize: 20, marginRight: 0.5 }}
-          />
-          {firma.naziv_firme}
-        </Link>
-      );
-    },
+    Cell: ({ row }) => (
+      <FirmaLink id={row.original._id} naziv={row.original.naziv_firme} />
+    ),
   },
   {
     header: "Email",
@@ -111,18 +98,8 @@ export const firmaColumns = (
         whiteSpace: "pre-wrap", // Preserve line breaks and whitespace
       },
     },
-    // column-reverse starts the scroll at the bottom, where the newest comments are
     Cell: ({ renderedCellValue }) => (
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column-reverse",
-          maxHeight: 120,
-          overflowY: "auto",
-        }}
-      >
-        <div>{renderedCellValue}</div>
-      </Box>
+      <KomentarBox>{renderedCellValue}</KomentarBox>
     ),
   },
 ];
