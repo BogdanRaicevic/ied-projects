@@ -6,6 +6,8 @@ export const firmaKeys = {
   detail: (firmaId?: string) => [...firmaKeys.all, "detail", firmaId] as const,
   searches: () => [...firmaKeys.all, "search"] as const,
   search: (params: object) => [...firmaKeys.searches(), params] as const,
+  zaposleniSearch: (params: object) =>
+    [...firmaKeys.searches(), "zaposleni", params] as const,
 };
 
 export const seminarKeys = {

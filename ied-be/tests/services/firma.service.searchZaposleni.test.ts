@@ -15,6 +15,8 @@ describe("firma.service searchZaposleni", () => {
     Firma.create([
       {
         naziv_firme: "Beta",
+        e_mail: "beta@example.com",
+        telefon: "011111",
         zaposleni: [
           { ime: "Bogdan", prezime: "Zorić", e_mail: "zoric@example.com" },
           { ime: "Ana", prezime: "Anić", e_mail: "ana@example.com" },
@@ -73,6 +75,19 @@ describe("firma.service searchZaposleni", () => {
         imeFirme: "Beta",
       }),
     ).toEqual(["Babić", "Zorić"]);
+  });
+
+  it("returns the firma contact next to the person's own", async () => {
+    const { zaposleni } = await searchZaposleni({ imePrezime: "Zorić" });
+
+    expect(zaposleni).toMatchObject([
+      {
+        e_mail: "zoric@example.com",
+        firma_naziv: "Beta",
+        firma_email: "beta@example.com",
+        firma_telefon: "011111",
+      },
+    ]);
   });
 
   it("hides people of a firma that the firma status filter hides", async () => {

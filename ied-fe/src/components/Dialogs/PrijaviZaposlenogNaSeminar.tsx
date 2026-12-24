@@ -33,7 +33,7 @@ export default function PrijavaNaSeminarDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  companyData: FirmaType;
+  companyData: Pick<FirmaType, "_id" | "naziv_firme" | "e_mail" | "telefon">;
   zaposleniData: ZaposleniType;
 }) {
   const createPrijavaMutation = useCreatePrijavaMutation();

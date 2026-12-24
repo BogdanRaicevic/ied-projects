@@ -1,6 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { FirmaType, ParametriPretrage } from "ied-shared";
-import { fetchFirmaPretrage, fetchSingleFirma } from "../../api/firma.api";
+import {
+  fetchFirmaPretrage,
+  fetchSingleFirma,
+  fetchZaposleniPretraga,
+} from "../../api/firma.api";
 import { firmaKeys } from "../queryKeys";
 
 export const useGetFirma = (firmaId?: string) => {
@@ -29,6 +33,23 @@ export const useFirmaPretrage = (
     queryKey: firmaKeys.search({ pageIndex, pageSize, queryParameters }),
     queryFn: () => fetchFirmaPretrage(pageSize, pageIndex, queryParameters),
     // Firme are edited on another page; refetch on return to show changes.
+    refetchOnMount: true,
+    placeholderData: keepPreviousData,
+  });
+
+export const useZaposleniPretraga = (
+  pageIndex: number,
+  pageSize: number,
+  queryParameters: ParametriPretrage,
+) =>
+  useQuery({
+    queryKey: firmaKeys.zaposleniSearch({
+      pageIndex,
+      pageSize,
+      queryParameters,
+    }),
+    queryFn: () => fetchZaposleniPretraga(pageIndex, pageSize, queryParameters),
+    // Zaposleni are edited on another page; refetch on return to show changes.
     refetchOnMount: true,
     placeholderData: keepPreviousData,
   });

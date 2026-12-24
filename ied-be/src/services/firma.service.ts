@@ -120,6 +120,8 @@ export const search = async (
 type ZaposleniRow = Zaposleni & {
   firma_id: Types.ObjectId;
   firma_naziv: string;
+  firma_email?: string;
+  firma_telefon?: string;
 };
 
 // One row per matching zaposleni of the matching firme.
@@ -132,7 +134,12 @@ const zaposleniRows = async (
     $replaceWith: {
       $mergeObjects: [
         "$zaposleni",
-        { firma_id: "$_id", firma_naziv: "$naziv_firme" },
+        {
+          firma_id: "$_id",
+          firma_naziv: "$naziv_firme",
+          firma_email: "$e_mail",
+          firma_telefon: "$telefon",
+        },
       ],
     },
   },
