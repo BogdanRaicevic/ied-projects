@@ -59,10 +59,15 @@ export const useUpdateFirma = (firmaId: string | null) => {
       return updatedFirma.data; // Ensure this matches Partial<FirmaType>
     },
     // No optimistic update: rolling it back resets the form and erases typed text.
-    onSuccess: () => {
+    onSuccess: (savedFirma) => {
       if (!firmaId) {
         return;
       }
+      // The refetch can fail, and the cache must not keep the old firma then.
+      queryClient.setQueryData<FirmaType>(
+        firmaKeys.detail(firmaId),
+        (cached) => cached && { ...cached, ...savedFirma },
+      );
       queryClient.invalidateQueries({ queryKey: firmaKeys.detail(firmaId) });
     },
   });

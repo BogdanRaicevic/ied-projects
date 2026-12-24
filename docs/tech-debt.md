@@ -15,16 +15,16 @@ Each item: what happens, how likely it is, and the fix.
   seminar, because `prepareSeminarData` turns a missing list into an empty one.
 - **Editing a comment in an outdated tab overwrites newer lines.** The firma and zaposleni
   forms send `komentar` only when it was edited, but then they send all of it, so a PRIJAVA
-  line or a colleague's line added since the form loaded is lost. Fix if it happens in
+  line or a colleague's change made since the form loaded is lost. Fix if it happens in
   practice: send the loaded comment too, answer 409 when the saved one differs, and ask the
   user to reload.
 - **Text typed while a firma save is running is lost.** `reset(savedCompany)` in `FirmaForm`
   replaces it with the saved version. Rare, the save takes a fraction of a second. Fix:
   disable the fields while saving.
-- **The mailing switch can show the old email's status.** Rare: type a new email in the firma
-  form, don't save, then save a zaposleni. The switch is right again when the email field
-  loses focus, and the backend works out the status itself. Fix: when `e_mail` is unsaved,
-  put `mailing_status` back after the `reset` in `FirmaForm`.
+- **The Firme table on Pretrage sorts and filters only the page on screen.** The rows come
+  one page at a time, so a name on another page is not found. It also stays old after a firma
+  is edited in another browser tab. Fix: same as in `ZaposleniPretrageTable` and
+  `useZaposleniPretraga` (`enableSorting` and `enableFilters` off, `refetchOnWindowFocus` on).
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.
@@ -105,6 +105,49 @@ all 12 report runs match the old code on local data. The other runs are the name
   and router before veličina and stanje firme become the fifth and sixth copy.
 - [ ] **Indexes are not needed yet.** `firmas` and `seminari` have none besides `_id`, but the slowest
   lookup takes about 55 ms. Remove the "add indexes" TODO; revisit if a query passes 300 ms.
+
+## Frontend cleanup (review of 2026-12-24)
+
+Do these in order, one PR each. Each item names the rule that would have prevented the bug; the PR
+that fixes it also adds that rule to `docs/frontend.md`. "Reproduced" = a throwaway script showed it,
+the rest comes from reading the code. Counts are from the local copy of the data. Invoices were left out.
+
+- [ ] **1. A firma can't be saved because of its zaposleni.** `FirmaForm` loads and validates the whole
+  firma, so 409 firme are refused even when only the phone number changed: 408 have a zaposleni with
+  `null` fields, 1 has a bad email. Reproduced. Saving from an old tab also overwrites a colleague's newer
+  phone or address, because every field except `komentar` is always sent.
+  Rule: a form holds only the fields it edits and sends only the ones that changed.
+  Fix: leave `zaposleni` and `last_contacted` out of the form schema, send only the dirty fields.
+- [ ] **2. The zaposleni and seminar forms send everything too.** `ZaposleniForm` also keeps `radno_mesto`
+  in a `useState` next to the form, so the form doesn't know it changed. Same rule.
+  Fix: as in 1, and every input that isn't a plain text field goes through `Controller`. Fix "Seminar
+  edit accepts `prijave`" above in the same PR.
+- [ ] **3. Pretrage filters live in four places:** the form, `pretragaParameters`, `appliedParameters` and
+  `localStorage`. Search Beograd, change the filter to Novi Sad, don't click Pretraži: the table shows
+  Beograd, the export gives Novi Sad, "Zapamti pretragu" saves Beograd. Picking a saved pretraga merges it
+  into the previous filters, so the 4 of 67 without `imePrezime` keep the old name. Reproduced (the merge).
+  Rule: every piece of data has one owner: server data in TanStack Query, typed text in the form,
+  applied filters in the store.
+  Fix: drop `pretragaParameters`, start a saved pretraga from the defaults.
+  To decide: should the export and "Zapamti pretragu" use the filters the table shows? Proposal: yes.
+- [ ] **4. Failures nobody sees.** The CSV export, saving or deleting a pretraga, the mailing switch and
+  deleting a zaposleni only write to the console. The "Uspešno" message in `SeminarForm` is lost when its
+  dialog closes. Rule: every failed action shows a message.
+  Fix: one app-wide snackbar. To decide: see "Success feedback" in `docs/ui.md`.
+- [ ] **5. Lists show old data by default.** `refetchOnMount: false` and `refetchOnWindowFocus: false` in
+  `App.tsx` stop even invalidated queries from reloading when a page opens again, so each hook works
+  around them, and the ones that don't go stale (see "The Firme table on Pretrage" above).
+  Rule: data is fresh by default; a query that may be older says so with `staleTime`.
+  Fix: remove both `refetchOn…: false` defaults, give lookups a long `staleTime`, delete the workarounds.
+  Only after 1 and 2, so a reload can't touch typed text. To decide: it changes the `QueryClient` defaults.
+- [ ] **6. `FirmaForm` builds its fields from `firmaFormMetadata`,** but `tip_firme`, `delatnost`, `mesto`
+  and `e_mail` already need special cases. Rule: write form fields out by hand.
+  Fix: plain fields as in `SeminarForm`, delete `firmaFormMetadata.tsx` and `schemas/metadata.ts`.
+- [ ] **7. `komentar` is one text that people and the system both edit.** About 8 past fixes come from
+  this, and so do "Editing a comment in an outdated tab" and "PRIJAVA lines are found by text" above.
+  Rule: what several people add to is a list of entries, never one text.
+  Fix: entries with text, author, date and registration id; the old text becomes the first entry (22067 of
+  23279 firme have one). To decide: data model change, needs its own plan and a migration.
 
 ## Optional improvements
 
