@@ -17,7 +17,11 @@ export const FirmasTable = () => {
   const { pagination, setPaginationParameters, appliedParameters } =
     usePretragaStore();
 
-  const { data: res, isFetching } = useFirmaPretrage(
+  const {
+    data: res,
+    isPending,
+    isFetching,
+  } = useFirmaPretrage(
     pagination.pageIndex,
     pagination.pageSize,
     appliedParameters,
@@ -55,6 +59,7 @@ export const FirmasTable = () => {
     enablePagination: true,
     state: {
       pagination,
+      isLoading: isPending,
       showProgressBars: isFetching,
     },
     rowCount: res?.totalDocuments ?? 0,

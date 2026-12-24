@@ -24,7 +24,7 @@ export const zaposleniColumns = <T extends ZaposleniType>(
   },
   {
     header: "Ime i Prezime",
-    accessorFn: (row) => `${row.ime} ${row.prezime}`,
+    accessorFn: (row) => [row.ime, row.prezime].filter(Boolean).join(" "),
   },
   {
     header: "Email",
