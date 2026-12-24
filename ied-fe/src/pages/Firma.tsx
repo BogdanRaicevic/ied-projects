@@ -147,7 +147,7 @@ export default function Firma() {
     );
   }
 
-  if (isError) {
+  if (isError && !firmaData) {
     return (
       <Alert severity="error" sx={{ mt: 4 }}>
         Greška prilikom učitavanja podataka o firmi: {error.message}
@@ -158,6 +158,12 @@ export default function Firma() {
   return (
     <>
       <h1>Firma: {firmaData?.naziv_firme}</h1>
+
+      {isError && (
+        <Alert severity="warning">
+          Podaci o firmi nisu osveženi. Sačuvajte izmene i osvežite stranicu.
+        </Alert>
+      )}
 
       <FirmaForm
         key={id} // unsaved changes must not carry over to another firma

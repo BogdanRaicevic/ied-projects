@@ -85,6 +85,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
   const isSubmitting =
     createFirmaMutation.isPending || updateFirmaMutation.isPending;
 
+  // The last komentar known to be on the server.
   const loadedKomentar = useRef(inputCompany.komentar ?? "");
 
   // The firma also reloads when a zaposleni is saved, so keep unsaved changes.
@@ -134,6 +135,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
 
       updateFirmaMutation.mutate(firmaOnly, {
         onSuccess: (savedCompany) => {
+          loadedKomentar.current = savedCompany.komentar ?? "";
           reset(savedCompany);
         },
       });
@@ -184,7 +186,8 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
         { komentar: watch("komentar") },
         {
           onSuccess: (saved) => {
-            resetField("komentar", { defaultValue: saved.komentar ?? "" });
+            loadedKomentar.current = saved.komentar ?? "";
+            resetField("komentar", { defaultValue: loadedKomentar.current });
             addContact();
           },
         },
