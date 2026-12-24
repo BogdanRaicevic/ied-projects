@@ -13,9 +13,14 @@ Each item: what happens, how likely it is, and the fix.
   and service, and don't send `prijave` from `SeminarForm`.
   Warning: changing only the schema and removing the `omit` deletes everyone from the
   seminar, because `prepareSeminarData` turns a missing list into an empty one.
-- **Saving the company or zaposleni form saves the whole comment.** The form sends the
-  comment it loaded earlier, so a line a colleague added in the meantime is lost. Fix: send
-  `komentar` only when it was edited.
+- **Editing a comment in an outdated tab overwrites newer lines.** The firma and zaposleni
+  forms send `komentar` only when it was edited, but then they send all of it, so a PRIJAVA
+  line or a colleague's line added since the form loaded is lost. Fix if it happens in
+  practice: send the loaded comment too, answer 409 when the saved one differs, and ask the
+  user to reload.
+- **A failed firma save erases what was typed.** `useUpdateFirma` puts the old firma back in
+  the cache on error, and `FirmaForm` resets to it. Happens on any server or network error
+  while saving. Fix: drop the optimistic update there; the form already shows the new values.
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.

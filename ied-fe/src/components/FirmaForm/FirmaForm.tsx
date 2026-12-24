@@ -112,6 +112,8 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
         last_contacted: _omitLastContacted,
         ...firmaOnly
       } = cleanData;
+      // The loaded komentar may miss lines added since; don't write it back.
+      if (!dirtyFields.komentar) delete firmaOnly.komentar;
 
       updateFirmaMutation.mutate(firmaOnly, {
         onSuccess: (savedCompany) => {
