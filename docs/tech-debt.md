@@ -18,6 +18,13 @@ Each item: what happens, how likely it is, and the fix.
   line or a colleague's line added since the form loaded is lost. Fix if it happens in
   practice: send the loaded comment too, answer 409 when the saved one differs, and ask the
   user to reload.
+- **Text typed while a firma save is running is lost.** `reset(savedCompany)` in `FirmaForm`
+  replaces it with the saved version. Rare, the save takes a fraction of a second. Fix:
+  disable the fields while saving.
+- **The mailing switch can show the old email's status.** Rare: type a new email in the firma
+  form, don't save, then save a zaposleni. The switch is right again when the email field
+  loses focus, and the backend works out the status itself. Fix: when `e_mail` is unsaved,
+  put `mailing_status` back after the `reset` in `FirmaForm`.
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.
