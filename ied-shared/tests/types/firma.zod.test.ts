@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { FirmaSchema, ZaposleniSchema } from "../../src/types/firma.zod";
+import {
+  FirmaFormSchema,
+  FirmaSchema,
+  ZaposleniSchema,
+} from "../../src/types/firma.zod";
 import { ContactTypes } from "../../src/types/last_contacted.zod";
 
 describe("FirmaSchema", () => {
@@ -27,6 +31,15 @@ describe("FirmaSchema", () => {
     expect(firma.last_contacted?.[0]?.date).toEqual(
       new Date("2026-03-05T10:00:00.000Z"),
     );
+  });
+});
+
+describe("FirmaFormSchema", () => {
+  it("accepts a firma whose zaposleni has invalid data", () => {
+    const zaposleni = [{ ime: null, e_mail: "not-an-email" }];
+
+    expect(FirmaSchema.safeParse({ zaposleni }).success).toBe(false);
+    expect(FirmaFormSchema.safeParse({ zaposleni }).success).toBe(true);
   });
 });
 

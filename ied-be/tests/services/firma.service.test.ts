@@ -161,6 +161,18 @@ describe("firma.service", () => {
       expect(updated?.mesto).toEqual(mestoId);
     });
 
+    it("changes nothing when no field is sent", async () => {
+      const created = await firmaService.create(sampleFirmaData);
+
+      const updated = await firmaService.updateFirmaById(
+        created._id.toString(),
+        {},
+      );
+
+      expect(updated?.naziv_firme).toBe(sampleFirmaData.naziv_firme);
+      expect(updated?.mailing_status).toBe(created.mailing_status);
+    });
+
     it("clears mesto when it is sent empty", async () => {
       const created = await firmaService.create(sampleFirmaData);
 

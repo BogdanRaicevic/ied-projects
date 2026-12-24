@@ -13,10 +13,10 @@ import {
   Typography,
 } from "@mui/material";
 import { differenceInCalendarDays, formatDate, isToday } from "date-fns";
-import { isNil } from "es-toolkit";
+import { isNil, pickBy } from "es-toolkit";
 import {
   ContactTypes,
-  FirmaSchema,
+  FirmaFormSchema,
   type FirmaType,
   MAILING_STATUS,
   type ZaposleniType,
@@ -48,7 +48,8 @@ type FirmaFormProps = {
   inputCompany: FirmaType;
 };
 
-type FirmaFormInput = z.input<typeof FirmaSchema>;
+type FirmaFormInput = z.input<typeof FirmaFormSchema>;
+type FirmaFormOutput = z.output<typeof FirmaFormSchema>;
 
 export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
   const {
@@ -62,8 +63,8 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     getValues,
     getFieldState,
     resetField,
-  } = useForm<FirmaFormInput, unknown, FirmaType>({
-    resolver: zodResolver(FirmaSchema),
+  } = useForm<FirmaFormInput, unknown, FirmaFormOutput>({
+    resolver: zodResolver(FirmaFormSchema),
     defaultValues: inputCompany,
   });
 
@@ -115,30 +116,12 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     console.error("Form validation errors:", errors);
   };
 
-  const onSubmit = (data: FirmaType) => {
-    const cleanData = {
-      ...data,
-      zaposleni:
-        data.zaposleni?.map((z) => {
-          if (z._id?.startsWith("temp")) {
-            const { _id, ...rest } = z;
-            return rest;
-          }
-          return z;
-        }) || [],
-    };
-
+  const onSubmit = (data: FirmaFormOutput) => {
     if (isEditing) {
-      // We have an ID, so we are updating (exclude data maintained by dedicated mutations)
-      const {
-        zaposleni: _omitZaposleni,
-        last_contacted: _omitLastContacted,
-        ...firmaOnly
-      } = cleanData;
-      // The loaded komentar may miss lines added since; don't write it back.
-      if (!dirtyFields.komentar) delete firmaOnly.komentar;
+      // Sending an unchanged field would overwrite a colleague's newer value.
+      const changed = pickBy(data, (_value, key) => Boolean(dirtyFields[key]));
 
-      updateFirmaMutation.mutate(firmaOnly, {
+      updateFirmaMutation.mutate(changed, {
         onSuccess: (savedCompany) => {
           loadedKomentar.current = savedCompany.komentar ?? "";
           reset(savedCompany);
@@ -146,7 +129,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
       });
     } else {
       // No ID, so we are creating a new firma
-      createFirmaMutation.mutate(cleanData, {
+      createFirmaMutation.mutate(data, {
         onSuccess: (savedCompany) => {
           reset(savedCompany);
         },
@@ -209,7 +192,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
 
       return (
         <TextField
-          {...register(item.key as keyof FirmaType)}
+          {...register(item.key as keyof FirmaFormInput)}
           label={item.label}
           slotProps={{
             input: {
@@ -249,7 +232,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     if (item.inputType === InputTypesSchema.enum.TextMultiline) {
       return (
         <TextField
-          {...register(item.key as keyof FirmaType)}
+          {...register(item.key as keyof FirmaFormInput)}
           label={item.label}
           slotProps={{
             input: {
@@ -325,9 +308,9 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
         <AutocompleteSingle
           data={optionsData}
           placeholder={item.label}
-          preselected={watch(item.key as keyof FirmaType) as string}
+          preselected={watch(item.key as keyof FirmaFormInput) as string}
           onChange={(newValue) => {
-            setValue(item.key as keyof FirmaType, newValue, {
+            setValue(item.key as keyof FirmaFormInput, newValue, {
               shouldDirty: true,
             });
           }}
@@ -641,40 +624,6 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
                 : deleteFirmaMutation.isSuccess
                   ? "Firma uspešno obrisana!"
                   : null}
-          </Alert>
-        )}
-
-        {/* TODO: Remove this and substitute with a more generic error handling */}
-        {Array.isArray(errors.zaposleni) && errors.zaposleni.some(Boolean) && (
-          <Alert severity="error" sx={{ width: "100%", mb: 2 }}>
-            <ul style={{ margin: 0, paddingLeft: 20 }}>
-              {errors.zaposleni.map((zErr, idx) =>
-                zErr
-                  ? Object.entries(zErr).map(([field, errObj]) => {
-                      // Get the problematic value if available
-                      const value =
-                        inputCompany.zaposleni?.[idx]?.[
-                          field as keyof ZaposleniType
-                        ];
-                      return (
-                        <li key={field + idx}>
-                          Zaposleni #{idx + 1} - <b>{field}</b>
-                          {value !== undefined && (
-                            <>
-                              (
-                              <span style={{ color: "#d32f2f" }}>
-                                {String(value)}
-                              </span>
-                              )
-                            </>
-                          )}
-                          : {(errObj as any)?.message}
-                        </li>
-                      );
-                    })
-                  : null,
-              )}
-            </ul>
           </Alert>
         )}
       </Grid>

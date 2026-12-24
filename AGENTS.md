@@ -51,6 +51,7 @@ build, lint and test on every PR to `main`.
   an empty field into 0. Coerce only query params, and declare the input:
   `z.coerce.number<number | string>()`. Forms with a resolver:
   `useForm<z.input<typeof S>, unknown, z.output<typeof S>>` — no casts.
+  A form holds only the fields it edits; an edit sends only the changed ones.
 - **BE endpoint** → `routes/<x>.routes.ts` (HTTP only: validate, call service,
   respond) → `services/<x>.service.ts` (business logic + DB) →
   `models/<x>.model.ts`. Complex filters go in `queryBuilders/`.
