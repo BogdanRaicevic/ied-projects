@@ -58,35 +58,8 @@ export const useUpdateFirma = (firmaId: string | null) => {
       const updatedFirma = await updateFirma(firmaId, firmaData);
       return updatedFirma.data; // Ensure this matches Partial<FirmaType>
     },
-    onMutate: async (updatedFirma) => {
-      if (!firmaId) {
-        return;
-      }
-      await queryClient.cancelQueries({ queryKey: firmaKeys.detail(firmaId) });
-      const previousFirma = queryClient.getQueryData<FirmaType>(
-        firmaKeys.detail(firmaId),
-      );
-
-      if (previousFirma) {
-        queryClient.setQueryData<FirmaType>(firmaKeys.detail(firmaId), {
-          ...previousFirma,
-          ...updatedFirma,
-        });
-      }
-      return { previousFirma };
-    },
-    onError: (_err, _updatedFirma, context) => {
-      if (!firmaId) {
-        return;
-      }
-      if (context?.previousFirma) {
-        queryClient.setQueryData<FirmaType>(
-          firmaKeys.detail(firmaId),
-          context.previousFirma,
-        );
-      }
-    },
-    onSettled: () => {
+    // No optimistic update: rolling it back resets the form and erases typed text.
+    onSuccess: () => {
       if (!firmaId) {
         return;
       }
