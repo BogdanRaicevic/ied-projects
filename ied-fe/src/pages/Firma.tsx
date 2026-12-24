@@ -160,6 +160,7 @@ export default function Firma() {
       <h1>Firma: {firmaData?.naziv_firme}</h1>
 
       <FirmaForm
+        key={id} // unsaved changes must not carry over to another firma
         inputCompany={firmaData || defaultFirmaData} // do we need default company data
       />
       {firmaData?._id && (

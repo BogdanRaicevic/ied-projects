@@ -21,7 +21,7 @@ import {
   MAILING_STATUS,
   type ZaposleniType,
 } from "ied-shared";
-import { Activity, type FC, useEffect, useState } from "react";
+import { Activity, type FC, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useEmailSuppression } from "../../hooks/firma/useEmailSuppression";
@@ -38,6 +38,7 @@ import {
   InputTypesSchema,
   type Metadata,
 } from "../../schemas/metadata";
+import { keepAddedLines } from "../../utils/komentar";
 import AutocompleteSingle from "../Autocomplete/Single";
 import KontaktKomentarDialog from "../Dialogs/KontaktKomentarDialog";
 import MailingListSwitch from "../MailingListSwitch";
@@ -58,6 +59,9 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     watch,
     setValue,
     trigger,
+    getValues,
+    getFieldState,
+    resetField,
   } = useForm<FirmaFormInput, unknown, FirmaType>({
     resolver: zodResolver(FirmaSchema),
     defaultValues: inputCompany,
@@ -81,12 +85,25 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
   const isSubmitting =
     createFirmaMutation.isPending || updateFirmaMutation.isPending;
 
+  const loadedKomentar = useRef(inputCompany.komentar ?? "");
+
+  // The firma also reloads when a zaposleni is saved, so keep unsaved changes.
   useEffect(() => {
-    reset(inputCompany);
+    const before = loadedKomentar.current;
+    const after = inputCompany.komentar ?? "";
+    loadedKomentar.current = after;
+
+    reset(inputCompany, { keepDirtyValues: true });
+    if (getFieldState("komentar").isDirty) {
+      const typed = getValues("komentar") ?? "";
+      setValue("komentar", keepAddedLines(typed, before, after), {
+        shouldDirty: true,
+      });
+    }
     if (inputCompany?.e_mail) {
       trigger("e_mail");
     }
-  }, [inputCompany, reset, trigger]);
+  }, [inputCompany, reset, trigger, getFieldState, getValues, setValue]);
 
   const onError = (errors: any) => {
     console.error("Form validation errors:", errors);
@@ -161,11 +178,16 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
         zaposleni_id: selectedZaposleni?._id,
       });
 
-    // The form reloads after the contact is saved, so keep what was typed.
+    // Save what was typed first, so the contact line lands under it.
     if (dirtyFields.komentar) {
       updateFirmaMutation.mutate(
         { komentar: watch("komentar") },
-        { onSuccess: addContact },
+        {
+          onSuccess: (saved) => {
+            resetField("komentar", { defaultValue: saved.komentar ?? "" });
+            addContact();
+          },
+        },
       );
     } else {
       addContact();
@@ -249,7 +271,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
           isOptionEqualToValue={(option, value) => option._id === value._id}
           renderInput={(params) => <TextField {...params} label={item.label} />}
           onChange={(_event, newValue) => {
-            setValue("tip_firme", newValue?._id ?? "");
+            setValue("tip_firme", newValue?._id ?? "", { shouldDirty: true });
           }}
           value={
             tipoviFirme?.find((option) => option._id === watch("tip_firme")) ??
@@ -268,7 +290,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
           isOptionEqualToValue={(option, value) => option._id === value._id}
           renderInput={(params) => <TextField {...params} label={item.label} />}
           onChange={(_event, newValue) => {
-            setValue("delatnost", newValue?._id ?? "");
+            setValue("delatnost", newValue?._id ?? "", { shouldDirty: true });
           }}
           value={
             delatnosti?.find((option) => option._id === watch("delatnost")) ??
@@ -297,7 +319,9 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
           placeholder={item.label}
           preselected={watch(item.key as keyof FirmaType) as string}
           onChange={(newValue) => {
-            setValue(item.key as keyof FirmaType, newValue);
+            setValue(item.key as keyof FirmaType, newValue, {
+              shouldDirty: true,
+            });
           }}
         />
       );
@@ -525,7 +549,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
             isOptionEqualToValue={(option, value) => option._id === value._id}
             renderInput={(params) => <TextField {...params} label="Mesto" />}
             onChange={(_event, newValue) => {
-              setValue("mesto", newValue?._id ?? "");
+              setValue("mesto", newValue?._id ?? "", { shouldDirty: true });
             }}
             value={
               mesta?.find((option) => option._id === watch("mesto")) ?? null
