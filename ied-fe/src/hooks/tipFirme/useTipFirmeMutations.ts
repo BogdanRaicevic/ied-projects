@@ -53,6 +53,7 @@ export const useDeleteTipFirme = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { successMessage: "Uspešno obrisano." },
     mutationFn: deleteTipFirme,
     onSuccess: () =>
       invalidate(queryClient, [

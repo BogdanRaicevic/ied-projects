@@ -1,5 +1,4 @@
 import {
-  Alert,
   Autocomplete,
   Box,
   Button,
@@ -37,8 +36,6 @@ export default function PrijavaNaSeminarDialog({
   zaposleniData: ZaposleniType;
 }) {
   const createPrijavaMutation = useCreatePrijavaMutation();
-  const { reset: resetPrijavaMutation } = createPrijavaMutation;
-  const isDuplicate = createPrijavaMutation.error?.cause === "duplicate";
   const [selectedSeminarId, setSelectedSeminarId] = useState<string>("");
   const [prisustvo, setPrisustvo] =
     useState<Pick<PrijavaZodType, "prisustvo">["prisustvo"]>("online");
@@ -50,13 +47,12 @@ export default function PrijavaNaSeminarDialog({
 
   useEffect(() => {
     if (open) {
-      resetPrijavaMutation();
       setSelectedSeminarId("");
       setPrisustvo("online");
       setVrstaPrijave("email");
       setKomercijalista(undefined);
     }
-  }, [open, resetPrijavaMutation]);
+  }, [open]);
 
   const handleSavePrijava = () => {
     if (!companyData?._id || !zaposleniData?._id || !selectedSeminarId) {
@@ -78,7 +74,6 @@ export default function PrijavaNaSeminarDialog({
       komercijalista: komercijalista || undefined,
     };
 
-    // Errors land in createPrijavaMutation.error and drive the alerts below.
     createPrijavaMutation.mutate(
       { seminarId: selectedSeminarId, prijava },
       { onSuccess: onClose },
@@ -119,7 +114,7 @@ export default function PrijavaNaSeminarDialog({
   return (
     <Dialog
       open={open}
-      // Reopening runs reset(), which detaches a running save and drops its onSuccess.
+      // Closing mid-save would let the old request's onSuccess close a reopened dialog.
       onClose={createPrijavaMutation.isPending ? undefined : onClose}
       maxWidth="lg"
     >
@@ -287,16 +282,6 @@ export default function PrijavaNaSeminarDialog({
           </Grid>
         </Grid>
       </DialogContent>
-      {createPrijavaMutation.error && !isDuplicate && (
-        <Alert severity="error" sx={{ m: 2 }}>
-          Neuspešno čuvanje prijave na seminar
-        </Alert>
-      )}
-      {isDuplicate && (
-        <Alert severity="warning" sx={{ m: 2 }}>
-          Zaposleni je već prijavljen na seminar
-        </Alert>
-      )}
       <DialogActions>
         <Button
           disabled={

@@ -68,9 +68,6 @@ export const useEmailSuppression = (
       status === MAILING_STATUS.SUBSCRIBED
         ? removeEmailFromSuppressionList(emailToChange)
         : addEmailToSuppressionList(emailToChange, status),
-    onError: (error) => {
-      console.error("Error handling mailing list change:", error);
-    },
     onSettled: async () => {
       await Promise.all([
         handleEmailChange(),

@@ -1,11 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Alert,
   Autocomplete,
   Button,
   FormControl,
   Grid,
-  Snackbar,
   TextField,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -14,7 +12,7 @@ import {
   type SeminarFormType,
   type SeminarZodType,
 } from "ied-shared";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Controller,
   type SubmitHandler,
@@ -71,12 +69,6 @@ export default function SeminarForm({
     console.error("errors", errors);
   }
 
-  const [alertOpen, setAlertOpen] = useState(false);
-  const [alertSeverity, setAlertSeverity] = useState<"success" | "error">(
-    "success",
-  );
-  const [alertMessage, setAlertMessage] = useState("");
-
   const createSeminarMutation = useCreateSeminarMutation();
   const updateSeminarMutation = useUpdateSeminarMutation();
   const isPending =
@@ -97,29 +89,19 @@ export default function SeminarForm({
     }
   }, [seminar, reset]);
 
-  const onSubmit: SubmitHandler<SeminarFormType> = async (data) => {
-    try {
-      if (seminar?._id) {
-        await updateSeminarMutation.mutateAsync({
-          id: seminar._id,
-          changes: changedFields(data, dirtyFields),
-        });
-        setAlertMessage("Uspešno izmenjen seminar");
-      } else {
-        await createSeminarMutation.mutateAsync(data);
-        setAlertMessage("Uspešno kreiran seminar");
-      }
+  const handleSaved = () => {
+    onDialogClose?.();
+    onSuccess?.();
+  };
 
-      setAlertSeverity("success");
-      setAlertOpen(true);
-      // TODO: Fix missing snackbar because of dialog unmount
-      onDialogClose?.();
-      onSuccess?.();
-    } catch (_error) {
-      console.error("Failed to save seminar:", _error);
-      setAlertSeverity("error");
-      setAlertMessage("Greška prilikom čuvanja seminara");
-      setAlertOpen(true);
+  const onSubmit: SubmitHandler<SeminarFormType> = (data) => {
+    if (seminar?._id) {
+      updateSeminarMutation.mutate(
+        { id: seminar._id, changes: changedFields(data, dirtyFields) },
+        { onSuccess: handleSaved },
+      );
+    } else {
+      createSeminarMutation.mutate(data, { onSuccess: handleSaved });
     }
   };
 
@@ -334,16 +316,6 @@ export default function SeminarForm({
             ? "Čuvanje..."
             : (seminar?._id ? "Izmeni" : "Kreiraj") + " seminar"}
         </Button>
-        <Snackbar
-          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-          open={alertOpen}
-          autoHideDuration={6000}
-          onClose={() => setAlertOpen(false)}
-        >
-          <Alert severity={alertSeverity} onClose={() => setAlertOpen(false)}>
-            {alertMessage}
-          </Alert>
-        </Snackbar>
       </Grid>
     </>
   );

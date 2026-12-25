@@ -4,6 +4,7 @@ import ForwardToInboxIcon from "@mui/icons-material/ForwardToInbox";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import TableViewIcon from "@mui/icons-material/TableView";
 import { Box, SpeedDial, SpeedDialAction, SpeedDialIcon } from "@mui/material";
+import { useMutation } from "@tanstack/react-query";
 import type { SeminarZodType } from "ied-shared";
 import { memo, useMemo, useState } from "react";
 import {
@@ -18,30 +19,29 @@ import CertificateNumberDialog, {
   type CertificateDialogSubmitValues,
 } from "./CertificateNumberDialog";
 
-const exportDataToCSV = async (
-  seminar: Partial<SeminarZodType>,
-  exportSubject: "seminar" | "klijenti",
-  csvData: string,
-) => {
-  try {
-    // Prepend BOM for Excel to recognize UTF-8 encoding of special Serbian characters
-    const bom = "\uFEFF";
-    const blob = new Blob([bom + csvData], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
+const exportDataToCSV = async ({
+  seminar,
+  exportSubject,
+  csvData,
+}: {
+  seminar: Partial<SeminarZodType>;
+  exportSubject: "seminar" | "klijenti";
+  csvData: string;
+}) => {
+  // Prepend BOM for Excel to recognize UTF-8 encoding of special Serbian characters
+  const bom = "\uFEFF";
+  const blob = new Blob([bom + csvData], {
+    type: "text/csv;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(blob);
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${seminar.naziv}-${exportSubject}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch (error) {
-    // TODO: show error snackbar or toast
-    console.error("Error exporting data:", error);
-  }
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${seminar.naziv}-${exportSubject}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 };
 
 const SeminariTableActionCell = memo(
@@ -57,29 +57,22 @@ const SeminariTableActionCell = memo(
       [seminar.prijave],
     );
     const deleteSeminarMutation = useDeleteSeminarMutation();
+    const exportCsv = useMutation({
+      meta: { successMessage: "Fajl je preuzet." },
+      mutationFn: exportDataToCSV,
+    });
     const [isCertificateDialogOpen, setIsCertificateDialogOpen] =
       useState(false);
     const [isSpeedDialOpen, setIsSpeedDialOpen] = useState(false);
-    // Local validation message; server errors come from the mutation.
     const [submitError, setSubmitError] = useState<string | null>(null);
     const generateSertifikati = useGenerateSertifikatiMutation();
-    const errorMessage =
-      submitError ??
-      (generateSertifikati.error
-        ? generateSertifikati.error.message ||
-          "Došlo je do greške prilikom generisanja sertifikata."
-        : null);
-    const clearErrors = () => {
-      setSubmitError(null);
-      generateSertifikati.reset();
-    };
 
     const closeSpeedDial = () => setIsSpeedDialOpen(false);
     const openSpeedDial = () => setIsSpeedDialOpen(true);
 
-    const handleDelete = async (id: string) => {
+    const handleDelete = (id: string) => {
       if (window.confirm("Da li ste sigurni da želite da obrišete seminar?")) {
-        await deleteSeminarMutation.mutateAsync(id);
+        deleteSeminarMutation.mutate(id);
       }
     };
 
@@ -93,7 +86,7 @@ const SeminariTableActionCell = memo(
         .join("\n");
 
       csv += data;
-      exportDataToCSV(seminar, "klijenti", csv);
+      exportCsv.mutate({ seminar, exportSubject: "klijenti", csvData: csv });
     };
 
     const handleExportSeminarTable = (seminar: Partial<SeminarZodType>) => {
@@ -106,7 +99,7 @@ const SeminariTableActionCell = memo(
           })
           .join("\n");
 
-      exportDataToCSV(seminar, "seminar", csvRows);
+      exportCsv.mutate({ seminar, exportSubject: "seminar", csvData: csvRows });
     };
 
     const dialogMessages = useMemo(() => {
@@ -147,12 +140,12 @@ const SeminariTableActionCell = memo(
         );
       }
 
-      if (errorMessage) {
-        messages.unshift(errorMessage);
+      if (submitError) {
+        messages.unshift(submitError);
       }
 
       return messages;
-    }, [seminar.datumi, seminar.naziv, prijave, errorMessage]);
+    }, [seminar.datumi, seminar.naziv, prijave, submitError]);
 
     const disableDialogConfirm = useMemo(() => {
       if (!prijave.length || !seminar.naziv || !seminar.datumi?.length) {
@@ -167,7 +160,7 @@ const SeminariTableActionCell = memo(
     }, [seminar.datumi, seminar.naziv, prijave]);
 
     const handleOpenCertificateDialog = () => {
-      clearErrors();
+      setSubmitError(null);
       setIsCertificateDialogOpen(true);
     };
 
@@ -176,7 +169,7 @@ const SeminariTableActionCell = memo(
         return;
       }
 
-      clearErrors();
+      setSubmitError(null);
       setIsCertificateDialogOpen(false);
     };
 
@@ -285,7 +278,7 @@ const SeminariTableActionCell = memo(
           inputLabel="Početni broj sertifikata"
           alertMessages={dialogMessages}
           alertSeverity={
-            disableDialogConfirm || errorMessage ? "error" : "warning"
+            disableDialogConfirm || submitError ? "error" : "warning"
           }
           disableConfirm={disableDialogConfirm}
           isSubmitting={generateSertifikati.isPending}

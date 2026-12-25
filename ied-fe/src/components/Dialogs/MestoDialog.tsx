@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Alert,
   Autocomplete,
   Button,
   Dialog,
@@ -10,7 +9,6 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import {
   MESTO_TIP,
   type MestoFromDBType,
@@ -53,7 +51,6 @@ export default function MestoDialog({
 }: Props) {
   const create = useCreateMesto();
   const update = useUpdateMesto();
-  const error = create.error ?? update.error;
 
   const {
     control,
@@ -167,12 +164,6 @@ export default function MestoDialog({
               />
             )}
           />
-          {error && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {(axios.isAxiosError(error) && error.response?.data?.message) ||
-                "Čuvanje nije uspelo."}
-            </Alert>
-          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>Odustani</Button>

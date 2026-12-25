@@ -39,11 +39,6 @@ export const useCreateNewFirma = () => {
         navigate(`/firma/${data._id}`);
       }
     },
-
-    onError: (error) => {
-      // Handle any creation errors, e.g., show a toast notification.
-      console.error("Error creating new firma:", error);
-    },
   });
 };
 
@@ -78,6 +73,7 @@ export const useDeleteFirma = (firmaId: string | null) => {
   const navigate = useNavigate(); // Initialize navigate
 
   return useMutation({
+    meta: { successMessage: "Uspešno obrisano." },
     mutationFn: async () => {
       if (!firmaId) {
         throw new Error("Firma ID is required for deletion");
@@ -89,9 +85,6 @@ export const useDeleteFirma = (firmaId: string | null) => {
       queryClient.invalidateQueries({ queryKey: firmaKeys.searches() });
       // 2. Navigate the user away from the page of the deleted item.
       navigate("/pretrage"); // Or your main list route
-    },
-    onError: (error) => {
-      console.error("Error deleting firma:", error);
     },
   });
 };
@@ -191,6 +184,7 @@ export const useDeleteZaposleni = (firmaId?: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { successMessage: "Uspešno obrisano." },
     mutationFn: async (zaposleniId?: string) => {
       if (!firmaId) {
         throw new Error("Firma ID is required for update");
@@ -267,9 +261,6 @@ export const useAddLastContact = (firmaId: string | null) => {
         return;
       }
       queryClient.invalidateQueries({ queryKey: firmaKeys.detail(firmaId) });
-    },
-    onError: (error) => {
-      console.error("Error updating last contact in firma:", error);
     },
   });
 };

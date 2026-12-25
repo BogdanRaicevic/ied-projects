@@ -53,6 +53,7 @@ export const useDeleteDelatnost = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { successMessage: "Uspešno obrisano." },
     mutationFn: deleteDelatnost,
     onSuccess: () =>
       invalidate(queryClient, [

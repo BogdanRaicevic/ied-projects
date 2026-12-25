@@ -2,7 +2,7 @@ import { Alert, Box, Grid, Stack } from "@mui/material";
 import { type RacunV2Form, TipRacuna } from "ied-shared";
 import { useState } from "react";
 import { useWatch } from "react-hook-form";
-import { generateAndDownloadRacunV2Pdf } from "../../api/racuni_v2.api";
+import { useGenerateRacunV2Pdf } from "../../hooks/racunV2/useRacunV2Mutations";
 import PageTitle from "../PageTitle";
 import { useRacunV2Form } from "./hooks/useRacunV2Form";
 import { AvansniLayout } from "./layouts/AvansniLayout";
@@ -12,13 +12,11 @@ import { RacunLayout } from "./layouts/RacunLayout";
 import { RacunV2TabsShell } from "./RacunV2TabsShell";
 import { SummaryPanel } from "./SummaryPanel";
 
-const DEFAULT_SUBMIT_ERROR = "Generisanje PDF-a nije uspelo. Pokušajte ponovo.";
-
 export function RacunV2Content() {
   const { control, handleSubmit, setValue } = useRacunV2Form();
   const [currencyWarningDismissed, setCurrencyWarningDismissed] =
     useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const generatePdf = useGenerateRacunV2Pdf();
   const tipRacuna = useWatch({
     control,
     name: "tipRacuna",
@@ -30,20 +28,9 @@ export function RacunV2Content() {
     setValue("tipRacuna", nextTab, { shouldDirty: true, shouldTouch: true });
   };
 
-  // Defined inside the component so we can surface failures via local state.
-  // RHF's `handleSubmit` already toggles `formState.isSubmitting` around this
-  // await, so no manual loading flag is needed.
+  // Awaited so `formState.isSubmitting` stays true until the PDF is ready.
   const submitForGeneration = async (data: RacunV2Form): Promise<void> => {
-    setSubmitError(null);
-    try {
-      await generateAndDownloadRacunV2Pdf(data);
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error && error.message
-          ? error.message
-          : DEFAULT_SUBMIT_ERROR,
-      );
-    }
+    await generatePdf.mutateAsync(data).catch(() => {}); // queryClient.ts shows the error
   };
 
   return (
@@ -74,12 +61,6 @@ export function RacunV2Content() {
                 >
                   Prikaz valute je samo vizuelni. NBS kurs, PDV režim izvoza i
                   dvojezičan DOCX dolaze u Phase 6.
-                </Alert>
-              ) : null}
-
-              {submitError ? (
-                <Alert severity="error" onClose={() => setSubmitError(null)}>
-                  {submitError}
                 </Alert>
               ) : null}
 

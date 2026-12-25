@@ -19,12 +19,17 @@ axiosInstanceWithAuth.interceptors.request.use(
 
 // One place to log failed requests; callers get the original AxiosError.
 // Log only safe fields: error.config holds the Authorization header.
-axiosInstanceWithAuth.interceptors.response.use(undefined, (error) => {
+axiosInstanceWithAuth.interceptors.response.use(undefined, async (error) => {
   console.error(
     `API ${error.config?.method?.toUpperCase()} ${error.config?.url} failed:`,
     error.response?.status ?? error.code,
     error.message,
   );
+  // A failed download gets its JSON error as a Blob.
+  const data = error.response?.data;
+  if (data instanceof Blob && data.type.includes("application/json")) {
+    error.response.data = JSON.parse(await data.text());
+  }
   return Promise.reject(error);
 });
 

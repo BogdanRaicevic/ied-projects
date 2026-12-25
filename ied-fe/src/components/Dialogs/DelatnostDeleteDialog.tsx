@@ -11,7 +11,6 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import { DELATNOST_FALLBACK, type DelatnostFromDBType } from "ied-shared";
 import { useState } from "react";
 import { useDeleteDelatnost } from "../../hooks/delatnost/useDelatnostMutations";
@@ -76,13 +75,6 @@ export default function DelatnostDeleteDialog({ delatnost, onClose }: Props) {
             label={`Ukloni iz svih zapisa (postaje „${DELATNOST_FALLBACK}“)`}
           />
         </RadioGroup>
-        {remove.error && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {(axios.isAxiosError(remove.error) &&
-              remove.error.response?.data?.message) ||
-              "Brisanje nije uspelo."}
-          </Alert>
-        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Odustani</Button>

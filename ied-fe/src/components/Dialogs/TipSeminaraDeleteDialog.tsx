@@ -11,7 +11,6 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import { TIP_SEMINARA_FALLBACK, type TipSeminaraFromDB } from "ied-shared";
 import { useState } from "react";
 import { useDeleteTipSeminara } from "../../hooks/tipSeminara/useTipSeminaraMutations";
@@ -81,13 +80,6 @@ export default function TipSeminaraDeleteDialog({
             label={`Ukloni iz svih zapisa (postaje „${TIP_SEMINARA_FALLBACK}“)`}
           />
         </RadioGroup>
-        {remove.error && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {(axios.isAxiosError(remove.error) &&
-              remove.error.response?.data?.message) ||
-              "Brisanje nije uspelo."}
-          </Alert>
-        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Odustani</Button>

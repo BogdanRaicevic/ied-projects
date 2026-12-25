@@ -41,6 +41,7 @@ export function useDeleteSeminarMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { successMessage: "Uspešno obrisano." },
     mutationFn: (id: string) => deleteSeminar(id),
     onSettled: () => invalidateSeminari(queryClient),
   });
@@ -76,6 +77,7 @@ export function useDeletePrijavaMutation() {
       zaposleniId: string;
       seminarId: string;
     }) => deletePrijava(zaposleniId, seminarId),
+    meta: { successMessage: "Uspešno obrisano." },
     onSettled: () => invalidatePrijava(queryClient),
   });
 }
@@ -137,6 +139,6 @@ export function useGenerateSertifikatiMutation() {
   return useMutation({
     mutationFn: (sertifikati: SertifikatType[]) =>
       generateSertifikatPdfBatch(sertifikati),
-    onError: (error) => console.error("Error generating certificates:", error),
+    meta: { successMessage: "Sertifikati su preuzeti." },
   });
 }

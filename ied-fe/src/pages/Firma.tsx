@@ -50,7 +50,6 @@ export default function Firma() {
   const updateZaposleniMutation = useUpdateZaposleni(id!);
   const deleteZaposleniMutation = useDeleteZaposleni(id!);
 
-  const [errorAlert, setErrorAlert] = useState<string | null>(null);
   const [warningAlert, setWarningAlert] = useState<string | null>(null);
 
   const [selectedRow, setSelectedRow] = useState<MRT_Row<ZaposleniType> | null>(
@@ -87,7 +86,6 @@ export default function Firma() {
 
   const handleEdit = (row: MRT_Row<ZaposleniType>) => {
     setSelectedRow(row);
-    setErrorAlert(null);
     setOpenZaposelniDialog(true);
   };
 
@@ -102,7 +100,6 @@ export default function Firma() {
   const handleClose = () => setOpenZaposelniDialog(false);
 
   const handleZaposleniSubmit = (zaposleniData: Partial<ZaposleniType>) => {
-    setErrorAlert(null);
     const isEditing = !!zaposleniData._id;
 
     if (isEditing) {
@@ -110,12 +107,6 @@ export default function Firma() {
       updateZaposleniMutation.mutate(zaposleniData, {
         onSuccess: () => {
           setOpenZaposelniDialog(false); // Close dialog on success
-        },
-        onError: (error) => {
-          // The hook handles the optimistic rollback. We can show an alert.
-          setErrorAlert(
-            `Greška prilikom ažuriranja zaposlenog: ${error.message}`,
-          );
         },
       });
     } else {
@@ -125,11 +116,6 @@ export default function Firma() {
       addZaposleniMutation.mutate(newZaposleniData, {
         onSuccess: () => {
           setOpenZaposelniDialog(false); // Close dialog on success
-        },
-        onError: (error) => {
-          setErrorAlert(
-            `Greška prilikom dodavanja zaposlenog: ${error.message}`,
-          );
         },
       });
     }
@@ -179,21 +165,11 @@ export default function Firma() {
             type="button"
             onClick={() => {
               setSelectedRow(null);
-              setErrorAlert(null);
               setOpenZaposelniDialog(true);
             }}
           >
             Dodaj zaposlenog
           </Button>
-          {errorAlert && (
-            <Alert
-              severity="error"
-              sx={{ mb: 2 }}
-              onClose={() => setErrorAlert(null)}
-            >
-              {errorAlert}
-            </Alert>
-          )}
           {warningAlert && (
             <Alert
               severity="warning"
@@ -223,7 +199,6 @@ export default function Firma() {
               addZaposleniMutation.isPending ||
               updateZaposleniMutation.isPending
             }
-            errorMessage={errorAlert}
           />
           <PrijavaNaSeminarDialog
             open={openPrijavaNaSeminarDialog}

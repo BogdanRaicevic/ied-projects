@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -8,7 +7,6 @@ import {
   DialogTitle,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import { type TipSeminaraFromDB, TipSeminaraSchema } from "ied-shared";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -25,7 +23,6 @@ type Props = {
 export default function TipSeminaraDialog({ tipSeminara, onClose }: Props) {
   const create = useCreateTipSeminara();
   const rename = useRenameTipSeminara();
-  const error = create.error ?? rename.error;
 
   const {
     control,
@@ -68,12 +65,6 @@ export default function TipSeminaraDialog({ tipSeminara, onClose }: Props) {
               />
             )}
           />
-          {error && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {(axios.isAxiosError(error) && error.response?.data?.message) ||
-                "Čuvanje nije uspelo."}
-            </Alert>
-          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>Odustani</Button>

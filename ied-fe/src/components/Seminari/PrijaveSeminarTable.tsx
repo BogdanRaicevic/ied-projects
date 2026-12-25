@@ -7,7 +7,6 @@ import PersonIcon from "@mui/icons-material/Person";
 import PersonOffIcon from "@mui/icons-material/PersonOff";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import {
-  Alert,
   Badge,
   Box,
   Chip,
@@ -66,19 +65,8 @@ export default function PrijaveSeminarTable({
   );
   const [transferring, setTransferring] = useState<PrijavaZodType | null>(null);
   const [certificateName, setCertificateName] = useState("");
-  // Local validation message; server errors come from the mutation.
   const [submitError, setSubmitError] = useState<string | null>(null);
   const generateSertifikati = useGenerateSertifikatiMutation();
-  const errorMessage =
-    submitError ??
-    (generateSertifikati.error
-      ? generateSertifikati.error.message ||
-        "Došlo je do greške prilikom generisanja sertifikata."
-      : null);
-  const clearErrors = () => {
-    setSubmitError(null);
-    generateSertifikati.reset();
-  };
 
   const deletePrijava = useDeletePrijavaMutation();
   const noShow = useNoShowMutation();
@@ -110,7 +98,7 @@ export default function PrijaveSeminarTable({
   const handleOpenCertificateDialog = (prijava: PrijavaZodType) => {
     setSelectedPrijava(prijava);
     setCertificateName(getPrijavaFullName(prijava));
-    clearErrors();
+    setSubmitError(null);
   };
 
   const handleCloseCertificateDialog = () => {
@@ -119,7 +107,7 @@ export default function PrijaveSeminarTable({
     }
 
     setSelectedPrijava(null);
-    clearErrors();
+    setSubmitError(null);
   };
 
   const selectedWarning = selectedPrijava
@@ -127,7 +115,7 @@ export default function PrijaveSeminarTable({
     : "Prijava nije izabrana.";
 
   const dialogMessages = [
-    ...(errorMessage ? [errorMessage] : []),
+    ...(submitError ? [submitError] : []),
     ...(selectedWarning ? [selectedWarning] : []),
   ];
 
@@ -241,17 +229,6 @@ export default function PrijaveSeminarTable({
               <Typography variant="h6" gutterBottom component="div">
                 Prijavljeni
               </Typography>
-              {noShow.isError && (
-                <Alert severity="error">
-                  Greška pri čuvanju dolaska. Pokušajte ponovo.
-                </Alert>
-              )}
-              {deletePrijava.isError && (
-                <Alert severity="error">
-                  Brisanje prijave nije uspelo. Osvežite stranicu i pokušajte
-                  ponovo.
-                </Alert>
-              )}
               <Table size="small" aria-label="prijave">
                 <TableHead>
                   <TableRow>
@@ -393,7 +370,7 @@ export default function PrijaveSeminarTable({
           value: certificateName,
           onChange: (value) => {
             setCertificateName(value);
-            clearErrors();
+            setSubmitError(null);
           },
         }}
         onClose={handleCloseCertificateDialog}
