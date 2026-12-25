@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Alert,
   Autocomplete,
   Box,
   Button,
@@ -140,15 +139,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
       "Da li ste sigurni da želite da obrišete firmu?",
     );
     if (confirmed) {
-      deleteFirmaMutation.mutate(undefined, {
-        onSuccess: () => {
-          console.log("Firma successfully deleted and navigated.");
-        },
-        onError: (error) => {
-          // The component's main error alert will already show this.
-          console.error("Failed to delete firma:", error);
-        },
-      });
+      deleteFirmaMutation.mutate();
     }
   };
 
@@ -411,12 +402,6 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
                   >
                     Kontaktirana informativno
                   </Button>
-
-                  {updateLastContactMutation.isError && (
-                    <Typography variant="caption" color="error.main">
-                      Greška: {updateLastContactMutation.error?.message}
-                    </Typography>
-                  )}
                 </Box>
 
                 <Activity
@@ -597,33 +582,6 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
             </Button>
           )}
         </Grid>
-
-        {/* Displaying errors from the mutation hooks */}
-        {(createFirmaMutation.isError ||
-          updateFirmaMutation.isError ||
-          deleteFirmaMutation.isError) && ( // Include delete error
-          <Alert severity="error" sx={{ width: "100%", mt: 2 }}>
-            Greška:{" "}
-            {createFirmaMutation.error?.message ||
-              updateFirmaMutation.error?.message ||
-              deleteFirmaMutation.error?.message}
-          </Alert>
-        )}
-
-        {/* Displaying success messages from the mutation hooks */}
-        {(createFirmaMutation.isSuccess ||
-          updateFirmaMutation.isSuccess ||
-          deleteFirmaMutation.isSuccess) && (
-          <Alert severity="success" sx={{ width: "100%", mt: 2 }}>
-            {createFirmaMutation.isSuccess
-              ? "Firma uspešno sačuvana!"
-              : updateFirmaMutation.isSuccess
-                ? "Firma uspešno ažurirana!"
-                : deleteFirmaMutation.isSuccess
-                  ? "Firma uspešno obrisana!"
-                  : null}
-          </Alert>
-        )}
       </Grid>
       <KontaktKomentarDialog
         open={isKontaktDialogOpen}

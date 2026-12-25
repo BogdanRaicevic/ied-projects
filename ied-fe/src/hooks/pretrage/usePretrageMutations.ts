@@ -21,6 +21,7 @@ export const useDeletePretraga = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { successMessage: "Uspešno obrisano." },
     mutationFn: deletePretraga,
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: pretrageKeys.all });

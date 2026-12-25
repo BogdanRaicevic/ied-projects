@@ -121,10 +121,10 @@ the rest comes from reading the code. Counts are from the local copy of the data
   applied filters in the store.
   Fix: one copy, `filters` in the store, with `localStorage` as its backup. The Pretraži button is gone,
   because it is what made "typed" and "searched" two different things.
-- [ ] **4. Failures nobody sees.** The CSV export, saving or deleting a pretraga, the mailing switch and
+- [x] **4. Failures nobody sees.** The CSV export, saving or deleting a pretraga, the mailing switch and
   deleting a zaposleni only write to the console. The "Uspešno" message in `SeminarForm` is lost when its
   dialog closes. Rule: every failed action shows a message.
-  Fix: one app-wide snackbar. To decide: see "Success feedback" in `docs/ui.md`.
+  Fix: one app-wide message for every mutation (`queryClient.ts`). Invoices v1 keep their own.
 - [ ] **5. Lists show old data by default.** `refetchOnMount: false` and `refetchOnWindowFocus: false` in
   `App.tsx` stop even invalidated queries from reloading when a page opens again, so each hook works
   around them, and the ones that don't go stale (see "The Firme table on Pretrage" above).

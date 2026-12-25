@@ -11,7 +11,8 @@ companies all day. Favour dense, predictable screens over pretty ones.
 | Tables | `material-react-table` (`useMaterialReactTable`) | `Seminari/SeminariTable.tsx` |
 | Forms | RHF + zodResolver; multi-section forms like RacunV2 | `RacunV2/` |
 | Dialogs | MUI `Dialog`, one component per dialog in `components/Dialogs/` | `Dialogs/PretragaSaveDialog.tsx` |
-| Error / info inside a screen | MUI `<Alert severity=…>` near what failed | `FirmaForm.tsx` |
+| Result of an action (save, delete, export) | Shown for every `useMutation` by the app-wide messages: 4 s each, stacked. No own alert or snackbar | `queryClient.ts`, `AppMessage/` |
+| Data that didn't load, warnings | MUI `<Alert severity=…>` in its place on the screen | `pages/Firma.tsx` |
 | Loading | `CircularProgress` (or `Skeleton` for lists) while a query is pending; disable the submit button while a mutation is pending | `pages/Firma.tsx`, `pages/Seminari.tsx` |
 | Labels & messages | Serbian, **with** diacritics (`želite`, `obrišete`), sentence case | |
 | Dates shown to users | `dd.MM.yyyy` via `date-fns` `format` | `KontaktKomentarDialog.tsx` |
@@ -28,9 +29,6 @@ one of the existing ones; ask.
 
 - **Delete confirmation** — currently `window.confirm(...)` in 5 places.
   Likely direction: one shared `ConfirmDialog`.
-- **Success feedback** ("Sačuvano") — ad-hoc `Snackbar` + local state in
-  `SeminarForm.tsx` and `pages/Racuni.tsx`, nothing elsewhere. Likely
-  direction: one app-wide snackbar.
 - **Theme** — `src/theme.ts` only sets the shared `Autocomplete` filter; colours
   are hardcoded in places (e.g. `ApplicationNavBar.tsx`).
 - **Table defaults** — each table sets its own `enable*` options and there's

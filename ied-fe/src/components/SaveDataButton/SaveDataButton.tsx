@@ -1,5 +1,6 @@
 import DownloadIcon from "@mui/icons-material/Download";
 import Button from "@mui/material/Button";
+import { useMutation } from "@tanstack/react-query";
 import { strToU8, zipSync } from "fflate";
 import type { ParametriPretrage } from "ied-shared";
 import { exportFirmaData, exportZaposleniData } from "../../api/firma.api";
@@ -35,8 +36,9 @@ export default function ExportDataButton({
     URL.revokeObjectURL(url);
   };
 
-  const handleExport = async () => {
-    try {
+  const exportData = useMutation({
+    meta: { successMessage: "Fajl je preuzet." },
+    mutationFn: async () => {
       const csvs = buildExportCsvs(
         exportSubject === "firma"
           ? { subject: "firma", data: await exportFirmaData(queryParameters) }
@@ -53,16 +55,14 @@ export default function ExportDataButton({
       });
 
       downloadZip(zipped);
-    } catch (error) {
-      console.error("Error exporting data:", error);
-    }
-  };
+    },
+  });
 
   return (
     <Button
       startIcon={<DownloadIcon />}
-      disabled={isWaiting}
-      onClick={handleExport}
+      disabled={isWaiting || exportData.isPending}
+      onClick={() => exportData.mutate()}
       variant="contained"
       sx={{ m: 1 }}
       size="large"

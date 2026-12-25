@@ -11,7 +11,6 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import { useMemo, useState } from "react";
 import { useDeleteMesto } from "../../hooks/mesto/useMestoMutations";
 import {
@@ -92,13 +91,6 @@ export default function MestoDeleteDialog({ node, tree, onClose }: Props) {
               />
             </RadioGroup>
           </>
-        )}
-        {remove.error && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {(axios.isAxiosError(remove.error) &&
-              remove.error.response?.data?.message) ||
-              "Brisanje nije uspelo."}
-          </Alert>
         )}
       </DialogContent>
       <DialogActions>

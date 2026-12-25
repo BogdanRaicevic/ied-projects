@@ -1,4 +1,4 @@
-import { Alert, Box, Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { Box, Dialog, DialogContent, DialogTitle } from "@mui/material";
 import type { ZaposleniType } from "ied-shared";
 import { ZaposleniForm } from "../Zaposleni/ZaposleniForm";
 
@@ -8,7 +8,6 @@ type ZaposleniDialogProps = {
   onClose: () => void;
   onSubmit: (data: Partial<ZaposleniType>) => void;
   isSaving: boolean;
-  errorMessage: string | null;
 };
 
 const ZaposleniDialog: React.FC<ZaposleniDialogProps> = ({
@@ -17,7 +16,6 @@ const ZaposleniDialog: React.FC<ZaposleniDialogProps> = ({
   onClose,
   onSubmit,
   isSaving,
-  errorMessage,
 }) => {
   return (
     <Dialog
@@ -28,7 +26,6 @@ const ZaposleniDialog: React.FC<ZaposleniDialogProps> = ({
     >
       <DialogTitle>Zaposleni</DialogTitle>
       <DialogContent>
-        {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
         <Box sx={{ p: 2 }}>
           <ZaposleniForm
             zaposleni={zaposleni}

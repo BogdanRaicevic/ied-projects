@@ -1,40 +1,20 @@
-import axios from "axios";
 import type { RacunV2Form } from "ied-shared";
 import axiosInstanceWithAuth from "./interceptors/auth";
 
 export const generateAndDownloadRacunV2Pdf = async (
   racunData: RacunV2Form,
 ): Promise<void> => {
-  try {
-    const response = await axiosInstanceWithAuth.post<Blob>(
-      "/api/racuni-v2/generate",
-      racunData,
-      {
-        responseType: "blob",
-      },
-    );
+  const response = await axiosInstanceWithAuth.post<Blob>(
+    "/api/racuni-v2/generate",
+    racunData,
+    { responseType: "blob" },
+  );
 
-    await throwBlobResponseError(
-      response.data,
-      response.headers["content-type"],
-      "Failed to generate Racun V2 PDF",
-    );
-
-    triggerBlobDownload(
-      response.data,
-      response.headers["content-disposition"],
-      getFallbackFileName(racunData),
-    );
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
-      await throwBlobResponseError(
-        error.response.data,
-        error.response.headers?.["content-type"],
-        "Failed to generate Racun V2 PDF",
-      );
-    }
-    throw error;
-  }
+  triggerBlobDownload(
+    response.data,
+    response.headers["content-disposition"],
+    getFallbackFileName(racunData),
+  );
 };
 
 const headerToString = (headerValue: unknown): string | undefined =>
@@ -74,25 +54,6 @@ const getFileNameFromDisposition = (contentDispositionHeader: unknown) => {
 
   const standardMatch = disposition.match(/filename=["']?([^"';\n]+)["']?/i);
   return standardMatch?.[1] || null;
-};
-
-const throwBlobResponseError = async (
-  data: Blob,
-  contentTypeHeader: unknown,
-  fallbackMessage: string,
-) => {
-  const contentType = headerToString(contentTypeHeader);
-  if (!contentType?.includes("application/json")) {
-    return;
-  }
-
-  const errorData = JSON.parse(await data.text());
-  throw new Error(
-    errorData.details ||
-      errorData.error ||
-      errorData.message ||
-      fallbackMessage,
-  );
 };
 
 const getFallbackFileName = (racunData: RacunV2Form): string => {

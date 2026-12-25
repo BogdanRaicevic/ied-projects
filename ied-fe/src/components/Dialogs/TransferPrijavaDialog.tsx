@@ -11,7 +11,6 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import { format, startOfToday } from "date-fns";
 import type { PrijavaZodType, SeminarZodType } from "ied-shared";
 import { useState } from "react";
@@ -116,14 +115,6 @@ export default function TransferPrijavaDialog({
         {isError && (
           <Alert severity="error" sx={{ mt: 2 }}>
             Greška pri učitavanju seminara.
-          </Alert>
-        )}
-        {transfer.error && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {(axios.isAxiosError(transfer.error) &&
-              transfer.error.response?.status === 409 &&
-              transfer.error.response.data?.message) ||
-              "Prebacivanje nije uspelo. Osvežite stranicu i pokušajte ponovo."}
           </Alert>
         )}
       </DialogContent>

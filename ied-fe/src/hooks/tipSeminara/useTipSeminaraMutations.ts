@@ -40,6 +40,7 @@ export const useDeleteTipSeminara = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { successMessage: "Uspešno obrisano." },
     mutationFn: deleteTipSeminara,
     onSuccess: () =>
       Promise.all(

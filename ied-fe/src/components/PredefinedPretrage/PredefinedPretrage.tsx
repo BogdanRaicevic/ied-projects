@@ -32,38 +32,24 @@ export default function PredefinedPretrage() {
 
   const { filters, replaceFilters } = usePretragaStore();
 
-  const handleSavePretraga = async (nazivPretrage: string, isNew: boolean) => {
-    try {
-      await savePretragaMutation.mutateAsync({
+  const handleSavePretraga = (nazivPretrage: string, isNew: boolean) => {
+    savePretragaMutation.mutate(
+      {
         queryParameters: filters,
         pretraga: {
           naziv: isNew ? nazivPretrage : selectedPretraga.naziv,
           id: isNew ? undefined : selectedPretraga.id,
         },
-      });
-      setOpenPretrageSaveDialog(false);
-    } catch (error) {
-      // TODO: show error snackbar or toast
-      console.error("Failed to save pretraga:", error);
-    }
+      },
+      { onSuccess: () => setOpenPretrageSaveDialog(false) },
+    );
   };
 
   const handlePretrageSaveClose = () => setOpenPretrageSaveDialog(false);
 
-  const handleDeletePretraga = async () => {
-    if (
-      window.confirm("Da li ste sigurni da zelite da obriste pretragu?") &&
-      selectedPretraga
-    ) {
-      try {
-        await deletePretragaMutation.mutateAsync({ id: selectedPretraga.id });
-      } catch (error) {
-        // TODO: show error snackbar or toast
-        console.error("Failed to delete pretraga:", error);
-      }
-    } else {
-      // TODO: show error snackbar or toast
-      console.error("No option selected for deletion");
+  const handleDeletePretraga = () => {
+    if (window.confirm("Da li ste sigurni da zelite da obriste pretragu?")) {
+      deletePretragaMutation.mutate({ id: selectedPretraga.id });
     }
   };
 

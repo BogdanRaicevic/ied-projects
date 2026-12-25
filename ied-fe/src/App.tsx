@@ -1,10 +1,12 @@
 import { RedirectToSignIn, Show } from "@clerk/react";
 import { Box, CircularProgress } from "@mui/material";
 import Container from "@mui/material/Container";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import AppMessage from "./components/AppMessage";
 import Navigation from "./components/Navigation";
+import { queryClient } from "./queryClient";
 import { env } from "./utils/envVariables";
 
 // Each page becomes its own chunk, downloaded on first visit.
@@ -15,16 +17,6 @@ const Pretrage = lazy(() => import("./pages/Pretrage"));
 const Racuni = lazy(() => import("./pages/Racuni"));
 const RacuniV2 = lazy(() => import("./pages/RacuniV2"));
 const Seminari = lazy(() => import("./pages/Seminari"));
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      retry: false,
-    },
-  },
-});
 
 function App() {
   return (
@@ -58,6 +50,7 @@ function App() {
           </Suspense>
         </Show>
       </Container>
+      <AppMessage />
     </QueryClientProvider>
   );
 }

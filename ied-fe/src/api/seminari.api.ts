@@ -1,4 +1,3 @@
-import axios from "axios";
 import type {
   FirmaSeminarSearchParams,
   PrijavaZodType,
@@ -71,21 +70,12 @@ export const createPrijava = async (
   const payload = {
     ...prijava,
   };
-  try {
-    const response = await axiosInstanceWithAuth.post(
-      `/api/seminari/create-prijava/${seminar_id}`,
-      payload,
-    );
+  const response = await axiosInstanceWithAuth.post(
+    `/api/seminari/create-prijava/${seminar_id}`,
+    payload,
+  );
 
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 409) {
-      throw new Error("Zaposleni je već prijavljen na seminar", {
-        cause: "duplicate",
-      });
-    }
-    throw error;
-  }
+  return response.data;
 };
 
 export const setNoShow = async (

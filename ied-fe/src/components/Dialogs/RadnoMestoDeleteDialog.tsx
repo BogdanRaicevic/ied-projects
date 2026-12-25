@@ -11,7 +11,6 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import { RADNO_MESTO_FALLBACK, type RadnoMestoFromDBType } from "ied-shared";
 import { useState } from "react";
 import { useDeleteRadnoMesto } from "../../hooks/radnoMesto/useRadnoMestoMutations";
@@ -78,13 +77,6 @@ export default function RadnoMestoDeleteDialog({ radnoMesto, onClose }: Props) {
             label={`Ukloni iz svih zapisa (postaje „${RADNO_MESTO_FALLBACK}“)`}
           />
         </RadioGroup>
-        {remove.error && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {(axios.isAxiosError(remove.error) &&
-              remove.error.response?.data?.message) ||
-              "Brisanje nije uspelo."}
-          </Alert>
-        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Odustani</Button>

@@ -23,6 +23,9 @@ component → hooks/<domain>/use<X>Queries.ts → api/<x>.api.ts → BE
 ```
 
 - Read data with `useQuery`, write with `useMutation` + `invalidateQueries`.
+- Every action is a `useMutation`, also an export: `queryClient.ts` then shows its result. A failed one
+  shows the BE's `message`, or a general text for a 500. Components don't show or log errors. For a
+  success text other than "Uspešno sačuvano." set `meta: { successMessage }`.
 - Do **not** fetch in `useEffect` + `useState`; several older components do
   (PretrageRacuna, Racuni page). Migrate
   them when you touch them.
