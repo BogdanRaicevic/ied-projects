@@ -101,7 +101,7 @@ export default function Firma() {
   const handleClosePrijavaDialog = () => setOpenPrijavaNaSeminarDialog(false);
   const handleClose = () => setOpenZaposelniDialog(false);
 
-  const handleZaposleniSubmit = (zaposleniData: ZaposleniType) => {
+  const handleZaposleniSubmit = (zaposleniData: Partial<ZaposleniType>) => {
     setErrorAlert(null);
     const isEditing = !!zaposleniData._id;
 

@@ -39,9 +39,11 @@ section, defaults in `schema/`) — it's the reference implementation.
 
 - Schema: leave out what is saved elsewhere. `FirmaFormSchema` has no `zaposleni`,
   so a zaposleni with bad data can't block saving the firma.
-- Editing: send only the dirty fields, as in `FirmaForm`. Someone who opened the
+- Editing: send `changedFields(data, dirtyFields)` (`utils/form.ts`). Someone who opened the
   firma an hour ago and changes `telefon` must not put the old `adresa` back.
 - Creating: send everything.
+- Plain text fields use `register`, every other input `Controller`. A value kept in
+  `useState` next to the form never becomes dirty, so it wouldn't be sent.
 
 ## Styling
 
