@@ -30,19 +30,16 @@ export const createSeminar = async (
 
 export const updateSeminar = async (
   id: string,
-  { tipSeminara, ...rest }: UpdateSeminarType,
+  changes: UpdateSeminarType,
 ): Promise<SeminarType> => {
-  const updatedSeminar = await Seminar.findByIdAndUpdate(
-    id,
-    {
-      ...rest,
-      // Partial update: tipSeminara may be missing.
-      ...(tipSeminara !== undefined && {
-        tipSeminara: await resolveTipSeminaraId(tipSeminara),
-      }),
-    },
-    { returnDocument: "after" },
-  ).lean();
+  // A cleared or deleted tip is saved as "nema".
+  if (changes.tipSeminara !== undefined) {
+    changes.tipSeminara = await resolveTipSeminaraId(changes.tipSeminara);
+  }
+
+  const updatedSeminar = await Seminar.findByIdAndUpdate(id, changes, {
+    returnDocument: "after",
+  }).lean();
 
   if (!updatedSeminar) {
     throw new Error("Seminar not found");
