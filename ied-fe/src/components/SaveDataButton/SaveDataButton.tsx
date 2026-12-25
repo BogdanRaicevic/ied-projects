@@ -9,12 +9,14 @@ type SaveButton = {
   queryParameters: ParametriPretrage;
   fileName: string;
   exportSubject: "firma" | "zaposleni";
+  isWaiting: boolean;
 };
 
 export default function ExportDataButton({
   queryParameters,
   fileName,
   exportSubject,
+  isWaiting,
 }: SaveButton) {
   const downloadZip = (zipped: Uint8Array) => {
     // Copy into a fresh ArrayBuffer so the Blob part is typed as ArrayBuffer
@@ -59,13 +61,15 @@ export default function ExportDataButton({
   return (
     <Button
       startIcon={<DownloadIcon />}
+      loading={isWaiting}
+      loadingPosition="start"
       onClick={handleExport}
       variant="contained"
       sx={{ m: 1 }}
       size="large"
       color="info"
     >
-      Export {exportSubject}
+      {isWaiting ? "Čekam primenu filtera…" : `Export ${exportSubject}`}
     </Button>
   );
 }
