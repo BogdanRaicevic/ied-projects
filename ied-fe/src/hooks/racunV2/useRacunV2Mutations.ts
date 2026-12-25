@@ -3,6 +3,6 @@ import { generateAndDownloadRacunV2Pdf } from "../../api/racuni_v2.api";
 
 export const useGenerateRacunV2Pdf = () =>
   useMutation({
-    meta: { successMessage: "Račun je preuzet." },
+    meta: { successMessage: "Preuzimanje je pokrenuto." },
     mutationFn: generateAndDownloadRacunV2Pdf,
   });

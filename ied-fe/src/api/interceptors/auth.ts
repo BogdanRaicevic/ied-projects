@@ -28,7 +28,10 @@ axiosInstanceWithAuth.interceptors.response.use(undefined, async (error) => {
   // A failed download gets its JSON error as a Blob.
   const data = error.response?.data;
   if (data instanceof Blob && data.type.includes("application/json")) {
-    error.response.data = JSON.parse(await data.text());
+    error.response.data = await data
+      .text()
+      .then(JSON.parse)
+      .catch(() => data);
   }
   return Promise.reject(error);
 });

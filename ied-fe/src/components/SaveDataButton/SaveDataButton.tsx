@@ -37,7 +37,7 @@ export default function ExportDataButton({
   };
 
   const exportData = useMutation({
-    meta: { successMessage: "Fajl je preuzet." },
+    meta: { successMessage: "Preuzimanje je pokrenuto." },
     mutationFn: async () => {
       const csvs = buildExportCsvs(
         exportSubject === "firma"
