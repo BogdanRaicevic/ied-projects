@@ -1,4 +1,4 @@
-import { Alert, Collapse, Snackbar, Stack } from "@mui/material";
+import { Alert, Collapse, Portal, Snackbar, Stack } from "@mui/material";
 import { useState } from "react";
 import { type Message, useMessageStore } from "../../store/message.store";
 
@@ -34,22 +34,28 @@ function MessageItem({ id, severity, text }: Message) {
 export default function AppMessage() {
   const messages = useMessageStore((state) => state.messages);
 
+  if (messages.length === 0) return null;
+
+  // An open dialog hides everything already on the page from screen readers, so
+  // this is added to the end of the page only when there is a message.
   return (
-    <Stack
-      sx={{
-        position: "fixed",
-        bottom: 24,
-        left: 0,
-        right: 0,
-        zIndex: "snackbar",
-        flexDirection: "column-reverse",
-        alignItems: "center",
-        pointerEvents: "none",
-      }}
-    >
-      {messages.map((message) => (
-        <MessageItem key={message.id} {...message} />
-      ))}
-    </Stack>
+    <Portal>
+      <Stack
+        sx={{
+          position: "fixed",
+          bottom: 24,
+          left: 0,
+          right: 0,
+          zIndex: "snackbar",
+          flexDirection: "column-reverse",
+          alignItems: "center",
+          pointerEvents: "none",
+        }}
+      >
+        {messages.map((message) => (
+          <MessageItem key={message.id} {...message} />
+        ))}
+      </Stack>
+    </Portal>
   );
 }

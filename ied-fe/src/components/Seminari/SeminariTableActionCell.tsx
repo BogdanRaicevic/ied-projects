@@ -58,7 +58,7 @@ const SeminariTableActionCell = memo(
     );
     const deleteSeminarMutation = useDeleteSeminarMutation();
     const exportCsv = useMutation({
-      meta: { successMessage: "Fajl je preuzet." },
+      meta: { successMessage: "Preuzimanje je pokrenuto." },
       mutationFn: exportDataToCSV,
     });
     const [isCertificateDialogOpen, setIsCertificateDialogOpen] =

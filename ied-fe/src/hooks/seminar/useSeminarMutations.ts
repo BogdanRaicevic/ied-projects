@@ -139,6 +139,6 @@ export function useGenerateSertifikatiMutation() {
   return useMutation({
     mutationFn: (sertifikati: SertifikatType[]) =>
       generateSertifikatPdfBatch(sertifikati),
-    meta: { successMessage: "Sertifikati su preuzeti." },
+    meta: { successMessage: "Preuzimanje je pokrenuto." },
   });
 }
