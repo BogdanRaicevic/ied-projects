@@ -6,7 +6,6 @@ import {
   DialogTitle,
   Grid,
   TextField,
-  Typography,
 } from "@mui/material";
 import { Box } from "@mui/system";
 import { Activity, useEffect, useState } from "react";
@@ -57,12 +56,6 @@ export default function PretrageSaveDialog({
               >
                 Sačuvaj preko postojeće
               </Button>
-              <Box sx={{ m: 1 }}>
-                <Typography variant="body2" color="textSecondary">
-                  Pre čuvanja pretrage, pritisnite dugme "Pretraži" kako bi se
-                  sačuvali najnoviji parametri.
-                </Typography>
-              </Box>
             </Box>
           </Grid>
 

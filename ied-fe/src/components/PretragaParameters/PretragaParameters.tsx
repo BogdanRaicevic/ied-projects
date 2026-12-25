@@ -1,27 +1,24 @@
 import AddBoxIcon from "@mui/icons-material/AddBox";
-import SearchIcon from "@mui/icons-material/Search";
-import { Badge, Box, Button, Grid, TextField } from "@mui/material";
+import { Box, Button, Chip, Grid, TextField } from "@mui/material";
+import { xor } from "es-toolkit";
 import {
   type DelatnostFromDBType,
   MAILING_STATUS,
   MAILING_STATUS_LABEL,
   NEGACIJA,
+  type NegacijaType,
   type ParametriPretrage,
   type RadnoMestoFromDBType,
   type TipFirmeFromDBType,
   type TipSeminaraFromDB,
 } from "ied-shared";
-import { useCallback, useEffect, useMemo } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useMemo } from "react";
 import { useGetMesta } from "../../hooks/mesto/useMestoQueries";
 import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
 import { useGetAllSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
-import {
-  defaultPretrageParameters,
-  usePretragaStore,
-} from "../../store/pretragaParameters.store";
+import { usePretragaStore } from "../../store/pretragaParameters.store";
 import { formatDatumi } from "../../utils/helpers";
 import MultiSelectAutocomplete from "../Autocomplete/MultiSelectAutocomplete";
 import CheckboxList from "../CheckboxList";
@@ -113,293 +110,136 @@ export default function PretragaParameters() {
     [seminari],
   );
 
-  const {
-    setPretragaParameters,
-    setAppliedParameters,
-    appliedParameters,
-    loadFromStorage,
-  } = usePretragaStore();
+  const filters = usePretragaStore((state) => state.filters);
+  const setFilter = usePretragaStore((state) => state.setFilter);
+  const filterCount = countUsedPretragaParameters(filters);
 
-  const { control, handleSubmit, reset } = useForm<ParametriPretrage>({
-    defaultValues: defaultPretrageParameters,
-  });
-
-  const watchedPretragaParameters = useWatch({ control });
-  const selectedPretragaFilterCount = useMemo(
-    () =>
-      countUsedPretragaParameters({
-        ...defaultPretrageParameters,
-        ...watchedPretragaParameters,
-      }),
-    [watchedPretragaParameters],
+  const negacije = filters.negacije ?? [];
+  const negationCheckbox = (value: NegacijaType) => (
+    <NegationCheckbox
+      value={value}
+      negationChecked={negacije.includes(value)}
+      onNegationChange={() => setFilter({ negacije: xor(negacije, [value]) })}
+    />
   );
-
-  useEffect(() => {
-    loadFromStorage();
-  }, [loadFromStorage]);
-
-  // Effect to update the form when storePretragaParameters changes (e.g., after loading from localStorage)
-  useEffect(() => {
-    reset(appliedParameters);
-  }, [appliedParameters, reset]);
-
-  const onSubmit = useCallback(
-    (data: ParametriPretrage) => {
-      setPretragaParameters(data);
-      setAppliedParameters();
-    },
-    [setPretragaParameters, setAppliedParameters],
-  );
-
-  const toggleNegation = useCallback((field: any, val: string) => {
-    if (field.value?.includes(val)) {
-      field.onChange(field.value.filter((v: string) => v !== val));
-    } else {
-      field.onChange([...(field.value || []), val]);
-    }
-  }, []);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <>
       <Grid container spacing={2} marginTop={2}>
         <Grid size={8}>
           <Grid container direction="column" gap={2}>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <Controller
-                  name="radnaMesta"
-                  control={control}
-                  render={({ field }) => (
-                    <MultiSelectAutocomplete<RadnoMestoFromDBType>
-                      labelKey="radno_mesto"
-                      options={radnaMesta || []}
-                      value={field.value || []}
-                      onChange={field.onChange}
-                      inputLabel="Radno Mesto"
-                      inputPlaceholder={
-                        isLoadingRadnaMesta ? "Učitavanje..." : ""
-                      }
-                    />
-                  )}
+                <MultiSelectAutocomplete<RadnoMestoFromDBType>
+                  labelKey="radno_mesto"
+                  options={radnaMesta || []}
+                  value={filters.radnaMesta ?? []}
+                  onChange={(radnaMesta) => setFilter({ radnaMesta })}
+                  inputLabel="Radno Mesto"
+                  inputPlaceholder={isLoadingRadnaMesta ? "Učitavanje..." : ""}
                 />
               </Grid>
               <Grid px={2} size={2}>
-                <Controller
-                  name="negacije"
-                  control={control}
-                  render={({ field }) => (
-                    <NegationCheckbox
-                      value={NEGACIJA.radnoMesto}
-                      negationChecked={
-                        field.value?.includes(NEGACIJA.radnoMesto) || false
-                      }
-                      onNegationChange={(val) => toggleNegation(field, val)}
-                    />
-                  )}
-                />
+                {negationCheckbox(NEGACIJA.radnoMesto)}
               </Grid>
             </Grid>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <Controller
-                  name="tipoviFirme"
-                  control={control}
-                  render={({ field }) => (
-                    <MultiSelectAutocomplete<TipFirmeFromDBType>
-                      labelKey="tip_firme"
-                      options={tipoviFirme || []}
-                      value={field.value || []}
-                      onChange={field.onChange}
-                      inputLabel="Tip Firme"
-                      inputPlaceholder=""
-                    />
-                  )}
+                <MultiSelectAutocomplete<TipFirmeFromDBType>
+                  labelKey="tip_firme"
+                  options={tipoviFirme || []}
+                  value={filters.tipoviFirme ?? []}
+                  onChange={(tipoviFirme) => setFilter({ tipoviFirme })}
+                  inputLabel="Tip Firme"
+                  inputPlaceholder=""
                 />
               </Grid>
               <Grid px={2} size={2}>
-                <Controller
-                  name="negacije"
-                  control={control}
-                  render={({ field }) => (
-                    <NegationCheckbox
-                      value={NEGACIJA.tipFirme}
-                      negationChecked={
-                        field.value?.includes(NEGACIJA.tipFirme) || false
-                      }
-                      onNegationChange={(val) => toggleNegation(field, val)}
-                    />
-                  )}
-                />
+                {negationCheckbox(NEGACIJA.tipFirme)}
               </Grid>
             </Grid>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <Controller
-                  name="delatnosti"
-                  control={control}
-                  render={({ field }) => (
-                    <MultiSelectAutocomplete<DelatnostFromDBType>
-                      labelKey="delatnost"
-                      options={delatnosti || []}
-                      value={field.value || []}
-                      onChange={field.onChange}
-                      inputLabel="Delatnost"
-                      inputPlaceholder=""
-                    />
-                  )}
+                <MultiSelectAutocomplete<DelatnostFromDBType>
+                  labelKey="delatnost"
+                  options={delatnosti || []}
+                  value={filters.delatnosti ?? []}
+                  onChange={(delatnosti) => setFilter({ delatnosti })}
+                  inputLabel="Delatnost"
+                  inputPlaceholder=""
                 />
               </Grid>
               <Grid px={2} size={2}>
-                <Controller
-                  name="negacije"
-                  control={control}
-                  render={({ field }) => (
-                    <NegationCheckbox
-                      value={NEGACIJA.delatnost}
-                      negationChecked={
-                        field.value?.includes(NEGACIJA.delatnost) || false
-                      }
-                      onNegationChange={(val) => toggleNegation(field, val)}
-                    />
-                  )}
-                />
+                {negationCheckbox(NEGACIJA.delatnost)}
               </Grid>
             </Grid>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <Controller
-                  name="mesta"
-                  control={control}
-                  render={({ field }) => (
-                    <HierarchyPicker
-                      id="mesta"
-                      items={mestaItems}
-                      value={field.value ?? []}
-                      onChange={field.onChange}
-                      placeholder="Mesta"
-                      loading={isLoadingMesta}
-                    />
-                  )}
+                <HierarchyPicker
+                  id="mesta"
+                  items={mestaItems}
+                  value={filters.mesta ?? []}
+                  onChange={(mesta) => setFilter({ mesta })}
+                  placeholder="Mesta"
+                  loading={isLoadingMesta}
                 />
               </Grid>
               <Grid px={2} size={2}>
-                <Controller
-                  name="negacije"
-                  control={control}
-                  render={({ field }) => (
-                    <NegationCheckbox
-                      value={NEGACIJA.mesto}
-                      negationChecked={
-                        field.value?.includes(NEGACIJA.mesto) || false
-                      }
-                      onNegationChange={(val) => toggleNegation(field, val)}
-                    />
-                  )}
-                />
+                {negationCheckbox(NEGACIJA.mesto)}
               </Grid>
             </Grid>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <Controller
-                  name="seminari"
-                  control={control}
-                  render={({ field }) => (
-                    <MultiSelectAutocomplete
-                      labelKey="naziv"
-                      options={seminarOptions}
-                      onChange={(newValue) => field.onChange(newValue)}
-                      inputLabel="Seminar"
-                      inputPlaceholder={
-                        isLoadingSeminars
-                          ? "Učitavanje..."
-                          : "Izaberite seminare"
-                      }
-                      value={field.value || []}
-                    />
-                  )}
+                <MultiSelectAutocomplete
+                  labelKey="naziv"
+                  options={seminarOptions}
+                  onChange={(seminari) => setFilter({ seminari })}
+                  inputLabel="Seminar"
+                  inputPlaceholder={
+                    isLoadingSeminars ? "Učitavanje..." : "Izaberite seminare"
+                  }
+                  value={filters.seminari ?? []}
                 />
               </Grid>
               <Grid px={2} size={2}>
-                <Controller
-                  name="negacije"
-                  control={control}
-                  render={({ field }) => (
-                    <NegationCheckbox
-                      value={NEGACIJA.seminar}
-                      negationChecked={
-                        field.value?.includes(NEGACIJA.seminar) || false
-                      }
-                      onNegationChange={(val) => toggleNegation(field, val)}
-                    />
-                  )}
-                />
+                {negationCheckbox(NEGACIJA.seminar)}
               </Grid>
             </Grid>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <Controller
-                  name="tipoviSeminara"
-                  control={control}
-                  render={({ field }) => (
-                    <MultiSelectAutocomplete<TipSeminaraFromDB>
-                      labelKey="tipSeminara"
-                      options={tipoviSeminara || []}
-                      value={field.value || []}
-                      onChange={(newValue) => field.onChange(newValue)}
-                      inputLabel="Tip seminara"
-                      inputPlaceholder={
-                        isLoadingTipoviSeminara
-                          ? "Učitavanje..."
-                          : "Izaberite tipove seminara"
-                      }
-                    />
-                  )}
+                <MultiSelectAutocomplete<TipSeminaraFromDB>
+                  labelKey="tipSeminara"
+                  options={tipoviSeminara || []}
+                  value={filters.tipoviSeminara ?? []}
+                  onChange={(tipoviSeminara) => setFilter({ tipoviSeminara })}
+                  inputLabel="Tip seminara"
+                  inputPlaceholder={
+                    isLoadingTipoviSeminara
+                      ? "Učitavanje..."
+                      : "Izaberite tipove seminara"
+                  }
                 />
               </Grid>
               <Grid px={2} size={2}>
-                <Controller
-                  name="negacije"
-                  control={control}
-                  render={({ field }) => (
-                    <NegationCheckbox
-                      value={NEGACIJA.tipSeminara}
-                      negationChecked={
-                        field.value?.includes(NEGACIJA.tipSeminara) || false
-                      }
-                      onNegationChange={(val) => toggleNegation(field, val)}
-                    />
-                  )}
-                />
+                {negationCheckbox(NEGACIJA.tipSeminara)}
               </Grid>
             </Grid>
           </Grid>
         </Grid>
         <Grid size={2}>
-          <Controller
-            name="velicineFirme"
-            control={control}
-            render={({ field }) => (
-              <CheckboxList
-                data={velicineFirme}
-                subheader="Veličine Firmi"
-                checkedValues={field.value || []}
-                onCheckedChange={field.onChange}
-              />
-            )}
+          <CheckboxList
+            data={velicineFirme}
+            subheader="Veličine Firmi"
+            checkedValues={filters.velicineFirme ?? []}
+            onCheckedChange={(velicineFirme) => setFilter({ velicineFirme })}
           />
         </Grid>
         <Grid size={2}>
-          <Controller
-            name="stanjaFirme"
-            control={control}
-            render={({ field }) => (
-              <CheckboxList
-                data={stanjaFirme}
-                subheader="Stanja Firmi"
-                checkedValues={field.value || []}
-                onCheckedChange={field.onChange}
-              />
-            )}
+          <CheckboxList
+            data={stanjaFirme}
+            subheader="Stanja Firmi"
+            checkedValues={filters.stanjaFirme ?? []}
+            onCheckedChange={(stanjaFirme) => setFilter({ stanjaFirme })}
           />
         </Grid>
       </Grid>
@@ -412,19 +252,13 @@ export default function PretragaParameters() {
           ] as const
         ).map(([name, subheader]) => (
           <Grid key={name} size={3}>
-            <Controller
-              name={name}
-              control={control}
-              render={({ field }) => (
-                <MultiSelectAutocomplete
-                  labelKey="naziv"
-                  options={MAILING_STATUS_OPTIONS}
-                  value={field.value || []}
-                  onChange={field.onChange}
-                  inputLabel={subheader}
-                  inputPlaceholder="Svi statusi"
-                />
-              )}
+            <MultiSelectAutocomplete
+              labelKey="naziv"
+              options={MAILING_STATUS_OPTIONS}
+              value={filters[name] ?? []}
+              onChange={(value) => setFilter({ [name]: value })}
+              inputLabel={subheader}
+              inputPlaceholder="Svi statusi"
             />
           </Grid>
         ))}
@@ -432,79 +266,67 @@ export default function PretragaParameters() {
 
       <Grid container spacing={2} columns={12} mt={4} mb={4}>
         <Grid size={3}>
-          <Controller
-            name="imeFirme"
-            control={control}
-            render={({ field }) => (
-              <TextField fullWidth label="Ime Firme" {...field} />
-            )}
+          <TextField
+            fullWidth
+            label="Ime Firme"
+            value={filters.imeFirme}
+            onChange={(e) => setFilter({ imeFirme: e.target.value })}
           />
         </Grid>
         <Grid size={3}>
-          <Controller
-            name="pib"
-            control={control}
-            render={({ field }) => (
-              <TextField fullWidth label="PIB" {...field} />
-            )}
+          <TextField
+            fullWidth
+            label="PIB"
+            value={filters.pib}
+            onChange={(e) => setFilter({ pib: e.target.value })}
           />
         </Grid>
         <Grid size={3}>
-          <Controller
-            name="maticniBroj"
-            control={control}
-            render={({ field }) => (
-              <TextField fullWidth label="Matični broj" {...field} />
-            )}
+          <TextField
+            fullWidth
+            label="Matični broj"
+            value={filters.maticniBroj}
+            onChange={(e) => setFilter({ maticniBroj: e.target.value })}
           />
         </Grid>
         <Grid size={3}>
-          <Controller
-            name="email"
-            control={control}
-            render={({ field }) => (
-              <TextField fullWidth label="E-mail" {...field} />
-            )}
+          <TextField
+            fullWidth
+            label="E-mail"
+            value={filters.email}
+            onChange={(e) => setFilter({ email: e.target.value })}
           />
         </Grid>
         <Grid size={3}>
-          <Controller
-            name="jbkjs"
-            control={control}
-            render={({ field }) => (
-              <TextField fullWidth label="JBKJS" {...field} />
-            )}
+          <TextField
+            fullWidth
+            label="JBKJS"
+            value={filters.jbkjs}
+            onChange={(e) => setFilter({ jbkjs: e.target.value })}
           />
         </Grid>
         <Grid size={3}>
-          <Controller
-            name="komentar"
-            control={control}
-            render={({ field }) => (
-              <TextField fullWidth label="Komentar" {...field} />
-            )}
+          <TextField
+            fullWidth
+            label="Komentar"
+            value={filters.komentar}
+            onChange={(e) => setFilter({ komentar: e.target.value })}
           />
         </Grid>
         <Grid size={3}>
-          <Controller
-            name="imePrezime"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                fullWidth
-                label="Ime i prezime zaposlenog"
-                {...field}
-              />
-            )}
+          <TextField
+            fullWidth
+            label="Ime i prezime zaposlenog"
+            value={filters.imePrezime}
+            onChange={(e) => setFilter({ imePrezime: e.target.value })}
           />
         </Grid>
         <Grid size={3}>
-          <Controller
-            name="emailZaposlenog"
-            control={control}
-            render={({ field }) => (
-              <TextField fullWidth label="E-mail zaposlenog" {...field} />
-            )}
+          <TextField
+            fullWidth
+            label="E-mail zaposlenog"
+            value={filters.emailZaposlenog}
+            onChange={(e) => setFilter({ emailZaposlenog: e.target.value })}
           />
         </Grid>
       </Grid>
@@ -516,31 +338,15 @@ export default function PretragaParameters() {
         marginBottom={4}
       >
         <Box>
-          <ExportButtons control={control} />
+          <ExportButtons />
 
-          <Badge
-            badgeContent={selectedPretragaFilterCount}
-            color="warning"
-            overlap="circular"
-            invisible={selectedPretragaFilterCount === 0}
-            sx={{
-              m: 1,
-              "& .MuiBadge-badge": {
-                right: 0,
-                top: 0,
-              },
-            }}
-          >
-            <Button
-              variant="contained"
-              size="large"
-              color="info"
-              startIcon={<SearchIcon />}
-              type="submit"
-            >
-              Pretraži
-            </Button>
-          </Badge>
+          {filterCount > 0 && (
+            <Chip
+              sx={{ m: 1 }}
+              color="warning"
+              label={`Izabrano filtera: ${filterCount}`}
+            />
+          )}
         </Box>
 
         <Box>
@@ -557,6 +363,6 @@ export default function PretragaParameters() {
           </Button>
         </Box>
       </Box>
-    </form>
+    </>
   );
 }

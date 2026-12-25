@@ -1,25 +1,20 @@
-import type { ParametriPretrage } from "ied-shared";
-import { type Control, useWatch } from "react-hook-form";
+import { usePretragaStore } from "../../store/pretragaParameters.store";
 import ExportDataButton from "../SaveDataButton";
 
-export function ExportButtons({
-  control,
-}: {
-  control: Control<ParametriPretrage>;
-}) {
-  const formValues = useWatch({ control }); // Only this component re-renders on change
+export function ExportButtons() {
+  const filters = usePretragaStore((state) => state.filters);
 
   return (
     <>
       <ExportDataButton
         exportSubject="firma"
         fileName="pretrage_firma"
-        queryParameters={formValues}
+        queryParameters={filters}
       />
       <ExportDataButton
         exportSubject="zaposleni"
         fileName="pretrage_zaposleni"
-        queryParameters={formValues}
+        queryParameters={filters}
       />
     </>
   );

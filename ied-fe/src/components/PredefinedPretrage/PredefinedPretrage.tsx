@@ -30,17 +30,12 @@ export default function PredefinedPretrage() {
     setOpenPretrageSaveDialog(true);
   };
 
-  const {
-    pretragaParameters,
-    setPretragaParameters,
-    resetParameters,
-    setAppliedParameters,
-  } = usePretragaStore();
+  const { filters, replaceFilters } = usePretragaStore();
 
   const handleSavePretraga = async (nazivPretrage: string, isNew: boolean) => {
     try {
       await savePretragaMutation.mutateAsync({
-        queryParameters: pretragaParameters,
+        queryParameters: filters,
         pretraga: {
           naziv: isNew ? nazivPretrage : selectedPretraga.naziv,
           id: isNew ? undefined : selectedPretraga.id,
@@ -79,8 +74,7 @@ export default function PredefinedPretrage() {
     });
     const { _id, nazivPretrage, __v, ...mappedPregrage } = option as any;
 
-    setPretragaParameters(mappedPregrage);
-    setAppliedParameters();
+    replaceFilters(mappedPregrage);
   };
 
   return (
@@ -132,7 +126,7 @@ export default function PredefinedPretrage() {
           variant="contained"
           size="large"
           color="info"
-          onClick={resetParameters}
+          onClick={() => replaceFilters({})}
         >
           Reset
         </Button>

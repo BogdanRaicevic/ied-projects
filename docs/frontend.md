@@ -29,6 +29,17 @@ component → hooks/<domain>/use<X>Queries.ts → api/<x>.api.ts → BE
 - Query keys come only from the factories in `hooks/queryKeys.ts`; add new
   keys there and reuse them in queries and mutations.
 
+## State: one owner per piece of data
+
+Server data lives in TanStack Query, filters in a Zustand store, typed text in the form that saves
+it. Never keep a second copy: Pretrage had its filters in four places, so the export didn't match
+the table.
+
+- Filters are not a form. Pretrage has no search button: inputs write to `filters` in
+  `store/pretragaParameters.store.ts`, and the tables, the export and "Zapamti pretragu" read it.
+  Tables read it through `useSearchFilters`, which waits until typing stops.
+- `localStorage` is only the store's backup for a reload (Zustand `persist`). Components don't touch it.
+
 ## Forms
 
 react-hook-form + `zodResolver(<Schema from ied-shared>)`. For multi-section
