@@ -88,9 +88,12 @@ describe("seminar.service transferPrijava", () => {
     const { marko, missed, seminar } = await setup();
     const registered = await seminar("Registered", [marko]);
 
-    expect(await transferPrijava(missed, marko, registered, "online")).toBe(
-      "duplicate",
-    );
+    await expect(
+      transferPrijava(missed, marko, registered, "online"),
+    ).rejects.toMatchObject({
+      status: 409,
+      message: "Osoba je već prijavljena na taj seminar.",
+    });
     expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
   });
 
@@ -98,9 +101,12 @@ describe("seminar.service transferPrijava", () => {
     const { marko, firmaId, missed, next } = await setup();
     await deleteZaposleni(firmaId, marko);
 
-    expect(await transferPrijava(missed, marko, next, "online")).toBe(
-      "not_in_firma",
-    );
+    await expect(
+      transferPrijava(missed, marko, next, "online"),
+    ).rejects.toMatchObject({
+      status: 409,
+      message: "Osoba se više ne nalazi u ovoj firmi.",
+    });
     expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
     expect(await prijavaOf(next, marko)).toBeUndefined();
   });
@@ -112,9 +118,11 @@ describe("seminar.service transferPrijava", () => {
 
     await expect(
       transferPrijava(missed, marko, other, "online"),
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({ status: 409 });
     expect(await prijavaOf(other, marko)).toBeUndefined();
-    expect(await setNoShow(missed, marko, false)).toBeNull();
+    await expect(setNoShow(missed, marko, false)).rejects.toMatchObject({
+      status: 404,
+    });
   });
 
   it("lets only one of two simultaneous transfers move the person", async () => {
@@ -231,7 +239,9 @@ describe("seminar.service transferPrijava", () => {
     await setNoShow(next, marko, true);
     await transferPrijava(next, marko, third, "online");
 
-    expect(await deletePrijava(marko, next)).toBe("transferred");
+    await expect(deletePrijava(marko, next)).rejects.toMatchObject({
+      status: 409,
+    });
     expect(await prijavaOf(next, marko)).toBeDefined();
   });
 });

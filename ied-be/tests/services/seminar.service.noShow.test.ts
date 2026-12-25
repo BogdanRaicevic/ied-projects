@@ -63,10 +63,10 @@ describe("seminar.service setNoShow", () => {
     expect(marked?.prijave.map((p) => p.noShow)).toEqual([true, undefined]);
   });
 
-  it("returns null for a zaposleni who is not registered", async () => {
+  it("throws a 404 for a zaposleni who is not registered", async () => {
     const { seminarId } = await createSeminarWithTwoPrijave();
-    expect(
-      await setNoShow(seminarId, String(new Types.ObjectId()), true),
-    ).toBeNull();
+    await expect(
+      setNoShow(seminarId, String(new Types.ObjectId()), true),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

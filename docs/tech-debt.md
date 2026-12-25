@@ -55,19 +55,16 @@ on purpose: both get replaced.
 
 ### 3. Same situation, different answer
 
-- [ ] **"Not found" has three answers.** Missing zaposleni, prijava or seminar gives `200 null`
+- [x] **"Not found" has three answers.** Missing zaposleni, prijava or seminar gives `200 null`
   (update, delete), `204` (delete zaposleni) or `500` (update seminar, create prijava). Reproduced.
-  Fix: service returns `null`, route sends 404.
+  Fixed: the service throws `ExpectedError(404)`.
 - [x] **Expected refusals are 500s:** transferring someone who has left the company, deleting a
   transferred prijava, and a broken CSV upload. Fix: 409, 409 and 400.
-- [ ] **A malformed id in the URL is a 500** and a Sentry issue. Zod covers bodies, not URLs.
-  Reproduced. Fix: one `createRouter()` that runs `zObjectId.parse` through `router.param`;
-  tested, gives 400 on every router.
 - [ ] **Ids in some bodies are plain `z.string()`:** `firma_id` and `zaposleni_id` in `PrijavaSchema`,
   `tipSeminara` in both seminar searches. A bad value is a 500. Fix: `zObjectId`.
 - [ ] **`ExtendedSearchSeminarZod` has no limits** and coerces a body. `pageSize: 0` returns every
   seminar, `pageIndex: -1` is a 500. Fix: the same page fields as the other searches.
-- [ ] **Errors are sent as text, `{ message }` or `{ error }`.** Fix: always `{ message }`.
+- [x] **Errors are sent as text, `{ message }` or `{ error }`.** Fixed, except in the invoices v1 routes.
 
 ### 4. Less code, same behaviour
 
@@ -96,7 +93,8 @@ all 12 report runs match the old code on local data. The other runs are the name
   seminara): about 110 + 56 lines each, differing in names. They have already drifted: radno mesto
   compares `zamenaId` as text, so the same id in upper case deletes the row and leaves its people
   pointing at nothing (reproduced; the app never sends that). Proposal: one `createLookup` service
-  and router before veličina and stanje firme become the fifth and sixth copy.
+  and router before veličina and stanje firme become the fifth and sixth copy. It throws
+  `ExpectedError` instead of returning names of errors that the route looks up.
 - [ ] **Indexes are not needed yet.** `firmas` and `seminari` have none besides `_id`, but the slowest
   lookup takes about 55 ms. Remove the "add indexes" TODO; revisit if a query passes 300 ms.
 
@@ -144,6 +142,14 @@ the rest comes from reading the code. Counts are from the local copy of the data
 
 ## Optional improvements
 
+- **A malformed id in the URL is a 500** and a Sentry issue, not a 400. Staff never type ids, so it means
+  a bug in the frontend (`/firma/undefined`), and Sentry is where we want to hear about it. To decide:
+  leave it (recommended until browser errors are reported), or turn Mongoose's `CastError` into a 400 in
+  `errorWrapper`, which also hides our own bugs. Rejected: a `createRouter()` with a list of id param
+  names, because every new name has to be added by hand.
+- **Errors in the browser are not reported.** The backend's Sentry can't see a page crash, a bug while
+  building a CSV or a request that never arrived. Fix: `@sentry/react` in `ied-fe`, errors only (no
+  tracing or session replay), without personal data. New dependency, own PR.
 - **"Komentar" on Pretrage searches only the company's comment.** In local data 421 companies
   have "račun" only in a zaposleni's comment, so they are not found. Fix: also match
   `zaposleni.komentar`, and decide which zaposleni the export then includes.

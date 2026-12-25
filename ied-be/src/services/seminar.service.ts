@@ -16,9 +16,18 @@ import {
 } from "./../models/seminar.model";
 import { createFirmaQuery } from "../queryBuilders/firmaQueryBuilder";
 import { createSeminarQuery } from "../queryBuilders/seminariQueryBuilder";
+import { ExpectedError } from "../utils/expectedError";
 import { contains, escapeRegex, toDateRangeFilter } from "../utils/utils";
 import { appendKomentar, removeFromKomentar } from "./komentar.service";
 import { resolveTipSeminaraId } from "./tip_seminara.service";
+
+const seminarNotFound = () => new ExpectedError(404, "Seminar nije pronađen.");
+const prijavaNotFound = () => new ExpectedError(404, "Prijava nije pronađena.");
+const prijavaChanged = () =>
+  new ExpectedError(
+    409,
+    "Prijava se u međuvremenu promenila. Osvežite stranicu.",
+  );
 
 export const createSeminar = async (
   seminarData: SeminarZodType,
@@ -37,14 +46,11 @@ export const updateSeminar = async (
     changes.tipSeminara = await resolveTipSeminaraId(changes.tipSeminara);
   }
 
-  const updatedSeminar = await Seminar.findByIdAndUpdate(id, changes, {
+  return await Seminar.findByIdAndUpdate(id, changes, {
     returnDocument: "after",
-  }).lean();
-
-  if (!updatedSeminar) {
-    throw new Error("Seminar not found");
-  }
-  return updatedSeminar;
+  })
+    .orFail(seminarNotFound)
+    .lean();
 };
 
 export const searchSeminars = async (qq: ExtendedSearchSeminarType) => {
@@ -69,7 +75,7 @@ export const searchSeminars = async (qq: ExtendedSearchSeminarType) => {
 };
 
 export const getSeminarById = async (id: string) => {
-  return await Seminar.findById(id).lean();
+  return await Seminar.findById(id).orFail(seminarNotFound).lean();
 };
 
 export const getAllSeminars = async () => {
@@ -81,9 +87,8 @@ export const getAllSeminars = async () => {
 const insertPrijava = async (seminar_id: string, prijava: PrijavaZodType) => {
   const transformedPrijava = transformPrijavaToDb(prijava as PrijavaZodType);
 
-  const seminar = await Seminar.findById(seminar_id);
-  if (!seminar) {
-    throw new Error("Seminar not found");
+  if (!(await Seminar.exists({ _id: seminar_id }))) {
+    throw seminarNotFound();
   }
 
   // Verify zaposleni exists in firma
@@ -92,22 +97,23 @@ const insertPrijava = async (seminar_id: string, prijava: PrijavaZodType) => {
   }).lean();
 
   if (!firma) {
-    throw new Error("Zaposleni not found in any firma");
+    throw new ExpectedError(404, "Zaposleni nije pronađen.");
   }
 
-  // Atomically find the seminar and push the new prijava if the zaposleni is not already registered
-  const updatedSeminar = await Seminar.findOneAndUpdate(
+  // Atomically find the seminar and push the new prijava if the zaposleni is not already registered.
+  // Existence was confirmed above, so no match means the $ne guard rejected it: a duplicate.
+  return await Seminar.findOneAndUpdate(
     {
       _id: { $eq: seminar_id },
       "prijave.zaposleni_id": { $ne: transformedPrijava.zaposleni_id },
     },
     { $push: { prijave: transformedPrijava } },
     { returnDocument: "after" },
-  ).lean();
-
-  // Existence was already confirmed above, so null here means the $ne guard
-  // rejected the update: the zaposleni is already registered.
-  return updatedSeminar;
+  )
+    .orFail(
+      () => new ExpectedError(409, "Osoba je već prijavljena na taj seminar."),
+    )
+    .lean();
 };
 
 export const createPrijava = async (
@@ -115,12 +121,10 @@ export const createPrijava = async (
   prijava: PrijavaZodType,
 ) => {
   const seminar = await insertPrijava(seminar_id, prijava);
-  if (seminar) {
-    // The prijava is saved by now, so a failed comment must not report it as failed.
-    await addPrijavaComment(transformPrijavaToDb(prijava), seminar.naziv).catch(
-      (error) => Sentry.captureException(error),
-    );
-  }
+  // The prijava is saved by now, so a failed comment must not report it as failed.
+  await addPrijavaComment(transformPrijavaToDb(prijava), seminar.naziv).catch(
+    (error) => Sentry.captureException(error),
+  );
   return seminar;
 };
 
@@ -136,7 +140,9 @@ export const setNoShow = async (
     },
     { $set: { "prijave.$.noShow": noShow } },
     { returnDocument: "after" },
-  ).lean();
+  )
+    .orFail(prijavaNotFound)
+    .lean();
 
 const transferOf = ({ _id, naziv, datumi }: SeminarType) => ({
   seminar_id: _id.toString(),
@@ -155,10 +161,10 @@ export const transferPrijava = async (
     (p) => p.zaposleni_id.toString() === zaposleni_id,
   );
   if (!from || !prijava?.noShow || prijava.transferredTo) {
-    throw new Error("Only a no-show that was not transferred yet can be moved");
+    throw prijavaChanged();
   }
   if (!(await Firma.exists({ "zaposleni._id": zaposleni_id }))) {
-    return "not_in_firma";
+    throw new ExpectedError(409, "Osoba se više ne nalazi u ovoj firmi.");
   }
 
   const to = await insertPrijava(to_id, {
@@ -175,7 +181,6 @@ export const transferPrijava = async (
     prisustvo,
     transferredFrom: transferOf(from),
   });
-  if (!to) return "duplicate";
 
   const updated = await Seminar.findOneAndUpdate(
     {
@@ -192,7 +197,7 @@ export const transferPrijava = async (
       { _id: to._id },
       { $pull: { prijave: { zaposleni_id } } },
     );
-    throw new Error("Someone else changed this prijava at the same time");
+    throw prijavaChanged();
   }
 
   // The transfer is saved by now, so a failed comment must not report it as failed.
@@ -232,26 +237,29 @@ export const deletePrijava = async (
     prijave: { $elemMatch: { zaposleni_id, transferredTo: { $ne: null } } },
   });
   if (isTransferred) {
-    return "transferred";
+    throw new ExpectedError(
+      409,
+      "Prijava je u međuvremenu prebačena na drugi seminar. Osvežite stranicu.",
+    );
   }
 
   await clearTransfersTo(seminar_id, zaposleni_id);
   await removePrijavaComment(seminar_id, zaposleni_id);
 
-  const updatedSeminar = await Seminar.findOneAndUpdate(
+  return await Seminar.findOneAndUpdate(
     { _id: seminar_id, "prijave.zaposleni_id": zaposleni_id },
     { $pull: { prijave: { zaposleni_id } } },
     { returnDocument: "after" },
-  ).lean();
-
-  return updatedSeminar;
+  )
+    .orFail(prijavaNotFound)
+    .lean();
 };
 
 export const deleteSeminar = async (id: string) => {
   await clearTransfersTo(id);
-  const seminar = await Seminar.findOneAndDelete({ _id: id }).lean();
-
-  return seminar;
+  return await Seminar.findOneAndDelete({ _id: id })
+    .orFail(seminarNotFound)
+    .lean();
 };
 
 // TODO: add indexes to optimize aggregation performance

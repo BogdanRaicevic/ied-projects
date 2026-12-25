@@ -131,11 +131,12 @@ describe("firma.service", () => {
       expect(found?.mesto).toEqual(mestoId);
     });
 
-    it("should return null for non-existent id", async () => {
+    it("should throw a 404 for non-existent id", async () => {
       const fakeId = new mongoose.Types.ObjectId().toString();
-      const found = await firmaService.findFirmaById(fakeId);
 
-      expect(found).toBeNull();
+      await expect(firmaService.findFirmaById(fakeId)).rejects.toMatchObject({
+        status: 404,
+      });
     });
   });
 
@@ -208,13 +209,12 @@ describe("firma.service", () => {
       expect(updated?.delatnost).toEqual(nema?._id);
     });
 
-    it("should return null for non-existent id", async () => {
+    it("should throw a 404 for non-existent id", async () => {
       const fakeId = new mongoose.Types.ObjectId().toString();
-      const updated = await firmaService.updateFirmaById(fakeId, {
-        naziv_firme: "Updated",
-      });
 
-      expect(updated).toBeNull();
+      await expect(
+        firmaService.updateFirmaById(fakeId, { naziv_firme: "Updated" }),
+      ).rejects.toMatchObject({ status: 404 });
     });
 
     it("rejects Mongo operators sent in the body and leaves the firma unchanged", async () => {
@@ -242,15 +242,15 @@ describe("firma.service", () => {
       expect(deleted?._id.toString()).toBe(created._id.toString());
 
       // Verify it's actually deleted
-      const found = await firmaService.findFirmaById(created._id.toString());
-      expect(found).toBeNull();
+      expect(await Firma.findById(created._id)).toBeNull();
     });
 
-    it("should return null for non-existent id", async () => {
+    it("should throw a 404 for non-existent id", async () => {
       const fakeId = new mongoose.Types.ObjectId().toString();
-      const deleted = await firmaService.deleteFirmaById(fakeId);
 
-      expect(deleted).toBeNull();
+      await expect(firmaService.deleteFirmaById(fakeId)).rejects.toMatchObject({
+        status: 404,
+      });
     });
   });
 
@@ -344,6 +344,21 @@ describe("firma.service", () => {
     });
   });
 
+  it("throws a 404 when the zaposleni to update or delete is missing", async () => {
+    const firma = await firmaService.create({ naziv_firme: "Bez zaposlenih" });
+    const ids = [
+      firma._id.toString(),
+      new mongoose.Types.ObjectId().toString(),
+    ] as const;
+
+    await expect(
+      firmaService.updateZaposleni(...ids, { ime: "Ana" }),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(firmaService.deleteZaposleni(...ids)).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
   describe("updateLastContact", () => {
     const today = formatToLocalDate(new Date());
     const withKomentari = () =>
@@ -395,13 +410,13 @@ describe("firma.service", () => {
     it("saves nothing when the zaposleni was deleted meanwhile", async () => {
       const firma = await withKomentari();
 
-      const updated = await firmaService.updateLastContact({
-        ...contact(firma._id.toString()),
-        komentar: "zvala",
-        zaposleni_id: new mongoose.Types.ObjectId().toString(),
-      });
-
-      expect(updated).toBeNull();
+      await expect(
+        firmaService.updateLastContact({
+          ...contact(firma._id.toString()),
+          komentar: "zvala",
+          zaposleni_id: new mongoose.Types.ObjectId().toString(),
+        }),
+      ).rejects.toMatchObject({ status: 404 });
       const stored = await Firma.findById(firma._id).lean();
       expect(stored?.komentar).toBe("traže popust");
       expect(stored?.last_contacted).toHaveLength(0);

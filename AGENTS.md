@@ -107,9 +107,10 @@ Details: [docs/backend.md](docs/backend.md), [docs/frontend.md](docs/frontend.md
   `req.body` straight into Mongoose.
 - Errors: services throw a plain `Error` with a message a developer can act
   on — it becomes a **500** and Sentry captures it. A `ZodError` becomes a
-  400. For an expected outcome the FE must tell apart (not found, duplicate),
-  return `null` from the service and send the status from the route
-  (`res.status(404)` / `409`).
+  400. For an expected outcome (not found, duplicate), the service throws
+  `new ExpectedError(404, "Firma nije pronađena.")` (`utils/expectedError.ts`):
+  the user reads that message and Sentry skips it. On a Mongoose query use
+  `.orFail(() => new ExpectedError(…))`. Routes don't check for `null`.
 - Don't wrap route handlers in `try`/`catch` to call `next(error)`:
   Express 5 already passes thrown errors and rejected promises to the error
   middleware (`zodErrorHandler`, then `errorWrapper`; Sentry captures at the

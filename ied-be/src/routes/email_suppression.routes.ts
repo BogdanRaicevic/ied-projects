@@ -18,6 +18,7 @@ import {
   isListmonkConfigured,
   runListmonkSync,
 } from "../services/listmonk.service";
+import { ExpectedError } from "../utils/expectedError";
 
 const router = Router();
 const rawCsvParser = raw({ type: "text/csv", limit: "10mb" });
@@ -35,7 +36,7 @@ router.put("/add-csv-list", rawCsvParser, async (req, res) => {
     .partial()
     .parse(req.query);
   if (!req.body || req.body.length === 0) {
-    return res.status(400).send("No file uploaded");
+    throw new ExpectedError(400, "Fajl nije poslat.");
   }
   // Parse CSV from buffer
   const records: SuppressedEmail[] = await new Promise((resolve, reject) => {
@@ -67,13 +68,7 @@ router.put(
   validateRequestBody(SetSuppressedEmailSchema),
   async (req, res) => {
     const { email, reason } = req.body;
-    const result = await setSuppressedEmail(email, reason);
-    if (result === null) {
-      res.status(409).json({
-        message: "Email is permanently suppressed (SPAM_COMPLAINT)",
-      });
-      return;
-    }
+    await setSuppressedEmail(email, reason);
 
     res.status(200).json({ message: "Suppressed email set successfully" });
   },
@@ -95,13 +90,7 @@ router.delete(
   validateRequestBody(SuppressedEmailSchema.pick({ email: true })),
   async (req, res) => {
     const { email } = req.body;
-    const removed = await removeSuppressedEmail(email);
-    if (removed === null) {
-      res.status(409).json({
-        message: "Email is permanently suppressed (SPAM_COMPLAINT)",
-      });
-      return;
-    }
+    await removeSuppressedEmail(email);
 
     res.status(200).send("Suppressed email removed successfully");
   },

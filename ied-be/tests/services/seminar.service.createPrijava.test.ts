@@ -51,10 +51,12 @@ describe("seminar.service createPrijava", () => {
     expect(updated?.prijave).toHaveLength(1);
   });
 
-  it("returns null for a duplicate and adds no second prijava", async () => {
+  it("throws a 409 for a duplicate and adds no second prijava", async () => {
     await createPrijava(seminarId, prijava());
 
-    expect(await createPrijava(seminarId, prijava())).toBeNull();
+    await expect(createPrijava(seminarId, prijava())).rejects.toMatchObject({
+      status: 409,
+    });
 
     const seminar = await Seminar.findById(seminarId).lean();
     expect(seminar?.prijave).toHaveLength(1);
@@ -72,7 +74,7 @@ describe("seminar.service createPrijava", () => {
     };
 
     await createPrijava(seminarId, named);
-    await createPrijava(seminarId, named);
+    await expect(createPrijava(seminarId, named)).rejects.toThrow();
 
     const firma = await Firma.findById(firmaId).lean();
     const line = `\n${formatToLocalDate(new Date())} - Marko Markovic - Test Seminar - PRIJAVA`;

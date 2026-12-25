@@ -174,9 +174,9 @@ describe("setSuppressedEmail (staff choice)", () => {
     expect(
       await setSuppressedEmail("hb@firma.rs", SUPPRESSION_REASONS.INACTIVE),
     ).not.toBeNull();
-    expect(
-      await setSuppressedEmail("sp@firma.rs", SUPPRESSION_REASONS.INACTIVE),
-    ).toBeNull();
+    await expect(
+      setSuppressedEmail("sp@firma.rs", SUPPRESSION_REASONS.INACTIVE),
+    ).rejects.toMatchObject({ status: 409 });
     expect(await reasonOf("hb@firma.rs")).toBe(SUPPRESSION_REASONS.INACTIVE);
     expect(await reasonOf("sp@firma.rs")).toBe(
       SUPPRESSION_REASONS.SPAM_COMPLAINT,
@@ -238,7 +238,7 @@ describe("removeSuppressedEmail (re-subscribe)", () => {
     expect(h?.zaposleni[0]?.mailing_status).toBe(MAILING_STATUS.SUBSCRIBED);
   });
 
-  it("refuses a SPAM_COMPLAINT email: returns null, keeps it suppressed", async () => {
+  it("refuses a SPAM_COMPLAINT email: throws a 409, keeps it suppressed", async () => {
     await addSuppressedEmail([
       { email: "stay@firma.rs", reason: SUPPRESSION_REASONS.SPAM_COMPLAINT },
     ]);
@@ -248,9 +248,9 @@ describe("removeSuppressedEmail (re-subscribe)", () => {
       mailing_status: MAILING_STATUS.SPAM_COMPLAINT,
     });
 
-    const result = await removeSuppressedEmail("stay@firma.rs");
-
-    expect(result).toBeNull();
+    await expect(removeSuppressedEmail("stay@firma.rs")).rejects.toMatchObject({
+      status: 409,
+    });
     expect(await reasonOf("stay@firma.rs")).toBe(
       SUPPRESSION_REASONS.SPAM_COMPLAINT,
     );
