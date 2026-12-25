@@ -41,6 +41,9 @@ section, defaults in `schema/`) — it's the reference implementation.
   so a zaposleni with bad data can't block saving the firma.
 - Editing: send `changedFields(data, dirtyFields)` (`utils/form.ts`). Someone who opened the
   firma an hour ago and changes `telefon` must not put the old `adresa` back.
+- The BE schema for an edit is `XFormSchema.partial()`, and the form schema has no
+  `.default()`: `partial()` fills defaults in, so renaming a seminar would set its
+  prices to 0. Defaults belong to the schema for creating.
 - Creating: send everything.
 - Plain text fields use `register`, every other input `Controller`. A value kept in
   `useState` next to the form never becomes dirty, so it wouldn't be sent.

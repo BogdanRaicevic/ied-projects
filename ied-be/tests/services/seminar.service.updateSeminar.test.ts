@@ -1,4 +1,8 @@
-import { SeminarSchema, TIP_SEMINARA_FALLBACK } from "ied-shared";
+import {
+  SeminarSchema,
+  TIP_SEMINARA_FALLBACK,
+  UpdateSeminarSchema,
+} from "ied-shared";
 import { Types } from "mongoose";
 import { describe, expect, it } from "vitest";
 import { Firma } from "../../src/models/firma.model";
@@ -38,7 +42,9 @@ describe("seminar.service createSeminar / updateSeminar", () => {
       SeminarSchema.parse({ naziv: "Old", prijave: [prijava] }),
     );
     const id = created._id.toString();
-    const openedForm = SeminarSchema.parse(JSON.parse(JSON.stringify(created)));
+    const openedForm = UpdateSeminarSchema.parse(
+      JSON.parse(JSON.stringify(created)),
+    );
     await setNoShow(id, prijava.zaposleni_id, true);
     await Seminar.updateOne(
       { _id: id },
@@ -51,6 +57,34 @@ describe("seminar.service createSeminar / updateSeminar", () => {
 
     expect(edited.naziv).toBe("New");
     expect(edited.prijave.map((p) => p.noShow)).toEqual([true, undefined]);
+  });
+
+  it("changes only the fields that are sent", async () => {
+    const tip = await TipSeminara.create({ tipSeminara: "Webinar" });
+    const created = await createSeminar(
+      SeminarSchema.parse({
+        naziv: "Old",
+        offlineCena: 100,
+        onlineCena: 80,
+        datumi: ["2026-01-15T00:00:00.000Z"],
+        tipSeminara: tip._id.toString(),
+        prijave: [prijava],
+      }),
+    );
+
+    const edited = await updateSeminar(
+      created._id.toString(),
+      UpdateSeminarSchema.parse({ naziv: "New" }),
+    );
+
+    expect(edited).toMatchObject({
+      naziv: "New",
+      offlineCena: 100,
+      onlineCena: 80,
+      datumi: [new Date("2026-01-15T00:00:00.000Z")],
+      tipSeminara: tip._id,
+    });
+    expect(edited.prijave).toHaveLength(1);
   });
 
   it("a firma registered for a seminar is found by seminar search", async () => {

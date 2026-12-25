@@ -2,22 +2,14 @@ import axios from "axios";
 import type {
   FirmaSeminarSearchParams,
   PrijavaZodType,
+  SeminarFormType,
   SeminarQueryParams,
   SeminarZodType,
+  UpdateSeminarType,
 } from "ied-shared";
 import axiosInstanceWithAuth from "./interceptors/auth";
 
-export const createSeminar = async (seminarData: SeminarZodType) => {
-  if (!seminarData.naziv) {
-    throw new Error("Seminar must contain a name");
-  }
-
-  if (seminarData._id) {
-    throw new Error(
-      "Seminar must not contain an id when creating a new seminar",
-    );
-  }
-
+export const createSeminar = async (seminarData: SeminarFormType) => {
   const response = await axiosInstanceWithAuth.post(
     `/api/seminari/create`,
     seminarData,
@@ -26,18 +18,10 @@ export const createSeminar = async (seminarData: SeminarZodType) => {
   return response.data;
 };
 
-export const updateSeminar = async (seminarData: SeminarZodType) => {
-  if (!seminarData.naziv) {
-    throw new Error("Seminar must contain a name");
-  }
-
-  if (!seminarData._id) {
-    throw new Error("Seminar must contain an id");
-  }
-
+export const updateSeminar = async (id: string, changes: UpdateSeminarType) => {
   const response = await axiosInstanceWithAuth.post(
-    `/api/seminari/update/${seminarData._id}`,
-    seminarData,
+    `/api/seminari/update/${id}`,
+    changes,
   );
 
   return response.data;

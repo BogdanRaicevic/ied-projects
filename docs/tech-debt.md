@@ -7,12 +7,6 @@ Each item: what happens, how likely it is, and the fix.
 
 ## Fix when possible
 
-- **Seminar edit accepts `prijave` and ignores them.** `updateSeminar` drops the list
-  with `omit`, so nobody is lost today, but `POST /api/seminari/update/:id` still takes it.
-  Fix in one PR: `UpdateSeminarSchema = SeminarSchema.omit({ prijave: true })` for the route
-  and service, and don't send `prijave` from `SeminarForm`.
-  Warning: changing only the schema and removing the `omit` deletes everyone from the
-  seminar, because `prepareSeminarData` turns a missing list into an empty one.
 - **Editing a comment in an outdated tab overwrites newer lines.** The firma and zaposleni
   forms send `komentar` only when it was edited, but then they send all of it, so a PRIJAVA
   line or a colleague's change made since the form loaded is lost. Fix if it happens in
@@ -118,10 +112,9 @@ the rest comes from reading the code. Counts are from the local copy of the data
   phone or address, because every field except `komentar` is always sent.
   Rule: a form holds only the fields it edits and sends only the ones that changed.
   Fix: leave `zaposleni` and `last_contacted` out of the form schema, send only the dirty fields.
-- [ ] **2. The zaposleni and seminar forms send everything too.** `ZaposleniForm` also keeps `radno_mesto`
+- [x] **2. The zaposleni and seminar forms send everything too.** `ZaposleniForm` also keeps `radno_mesto`
   in a `useState` next to the form, so the form doesn't know it changed. Same rule.
-  Fix: as in 1, and every input that isn't a plain text field goes through `Controller`. Fix "Seminar
-  edit accepts `prijave`" above in the same PR.
+  Fix: as in 1, and every input that isn't a plain text field goes through `Controller`.
 - [ ] **3. Pretrage filters live in four places:** the form, `pretragaParameters`, `appliedParameters` and
   `localStorage`. Search Beograd, change the filter to Novi Sad, don't click Pretraži: the table shows
   Beograd, the export gives Novi Sad, "Zapamti pretragu" saves Beograd. Picking a saved pretraga merges it

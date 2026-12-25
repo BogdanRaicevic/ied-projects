@@ -5,8 +5,9 @@ import {
 } from "@tanstack/react-query";
 import type {
   PrijavaZodType,
-  SeminarZodType,
+  SeminarFormType,
   SertifikatType,
+  UpdateSeminarType,
 } from "ied-shared";
 import { generateSertifikatPdfBatch } from "../../api/docx.api";
 import {
@@ -49,7 +50,7 @@ export function useCreateSeminarMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (seminarData: SeminarZodType) => createSeminar(seminarData),
+    mutationFn: (seminarData: SeminarFormType) => createSeminar(seminarData),
     onSuccess: () => invalidateSeminari(queryClient),
   });
 }
@@ -58,7 +59,8 @@ export function useUpdateSeminarMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (seminarData: SeminarZodType) => updateSeminar(seminarData),
+    mutationFn: ({ id, changes }: { id: string; changes: UpdateSeminarType }) =>
+      updateSeminar(id, changes),
     onSuccess: () => invalidateSeminari(queryClient),
   });
 }

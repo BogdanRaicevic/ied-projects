@@ -9,7 +9,11 @@ import {
   TextField,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { SeminarSchema, type SeminarZodType } from "ied-shared";
+import {
+  SeminarFormSchema,
+  type SeminarFormType,
+  type SeminarZodType,
+} from "ied-shared";
 import { useEffect, useState } from "react";
 import {
   Controller,
@@ -23,6 +27,7 @@ import {
   useUpdateSeminarMutation,
 } from "../../hooks/seminar/useSeminarMutations";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
+import { changedFields } from "../../utils/form";
 import { NumberField } from "../Form/NumberField";
 
 export default function SeminarForm({
@@ -34,7 +39,7 @@ export default function SeminarForm({
   onDialogClose?: () => void;
   onSuccess?: () => void;
 }) {
-  const defaultSeminarData: SeminarZodType = {
+  const defaultSeminarData: SeminarFormType = {
     naziv: "",
     predavac: "",
     lokacija: "",
@@ -42,7 +47,6 @@ export default function SeminarForm({
     onlineCena: 0,
     datumi: [new Date()],
     detalji: "",
-    prijave: [],
     tipSeminara: "",
   };
 
@@ -51,14 +55,14 @@ export default function SeminarForm({
     handleSubmit,
     reset,
     setValue,
-    formState: { errors },
-  } = useForm<z.input<typeof SeminarSchema>, unknown, SeminarZodType>({
+    formState: { errors, dirtyFields },
+  } = useForm<z.input<typeof SeminarFormSchema>, unknown, SeminarFormType>({
     defaultValues: {
       ...defaultSeminarData,
       ...seminar, // Merge with existing seminar data if provided
       datumi: seminar?.datumi?.map((datum) => new Date(datum) ?? new Date()),
     },
-    resolver: zodResolver(SeminarSchema),
+    resolver: zodResolver(SeminarFormSchema),
   });
 
   const datumi = useWatch({ control, name: "datumi" }) ?? [];
@@ -93,12 +97,12 @@ export default function SeminarForm({
     }
   }, [seminar, reset]);
 
-  const onSubmit: SubmitHandler<SeminarZodType> = async (data) => {
+  const onSubmit: SubmitHandler<SeminarFormType> = async (data) => {
     try {
       if (seminar?._id) {
         await updateSeminarMutation.mutateAsync({
-          ...data,
-          _id: seminar._id,
+          id: seminar._id,
+          changes: changedFields(data, dirtyFields),
         });
         setAlertMessage("Uspešno izmenjen seminar");
       } else {
@@ -275,6 +279,7 @@ export default function SeminarForm({
                     setValue(
                       "datumi",
                       datumi.filter((_, dateIndex) => dateIndex !== index),
+                      { shouldDirty: true },
                     )
                   }
                 >
@@ -289,7 +294,9 @@ export default function SeminarForm({
           <Button
             sx={{ m: 1 }}
             variant="outlined"
-            onClick={() => setValue("datumi", [...datumi, new Date()])}
+            onClick={() =>
+              setValue("datumi", [...datumi, new Date()], { shouldDirty: true })
+            }
           >
             Dodaj datum
           </Button>

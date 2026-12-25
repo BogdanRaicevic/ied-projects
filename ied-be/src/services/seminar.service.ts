@@ -5,6 +5,7 @@ import type {
   FirmaSeminarSearchParams,
   PrijavaZodType,
   SeminarZodType,
+  UpdateSeminarType,
 } from "ied-shared";
 import { type PipelineStage, Types } from "mongoose";
 import { Firma } from "../models/firma.model";
@@ -29,15 +30,19 @@ export const createSeminar = async (
 
 export const updateSeminar = async (
   id: string,
-  seminarData: SeminarZodType,
+  { tipSeminara, ...rest }: UpdateSeminarType,
 ): Promise<SeminarType> => {
-  // The form holds prijave as they were when it was opened; saving them back
-  // would erase registrations and no-shows made since.
-  const dataToUpdate = omit(await prepareSeminarData(seminarData), ["prijave"]);
-
-  const updatedSeminar = await Seminar.findByIdAndUpdate(id, dataToUpdate, {
-    returnDocument: "after",
-  }).lean();
+  const updatedSeminar = await Seminar.findByIdAndUpdate(
+    id,
+    {
+      ...rest,
+      // Partial update: tipSeminara may be missing.
+      ...(tipSeminara !== undefined && {
+        tipSeminara: await resolveTipSeminaraId(tipSeminara),
+      }),
+    },
+    { returnDocument: "after" },
+  ).lean();
 
   if (!updatedSeminar) {
     throw new Error("Seminar not found");
