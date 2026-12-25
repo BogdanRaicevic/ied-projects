@@ -6,6 +6,7 @@ import {
   PrijavaSchema,
   SeminarSchema,
   TransferPrijavaSchema,
+  UpdateSeminarSchema,
 } from "ied-shared";
 import { z } from "zod";
 import { createAuditMiddleware } from "../middleware/audit";
@@ -46,7 +47,7 @@ router.post(
 router.post(
   "/update/:id",
   seminariAudit,
-  validateRequestBody(SeminarSchema),
+  validateRequestBody(UpdateSeminarSchema),
   async (req, res) => {
     const { id } = req.params;
     const updatedSeminar = await updateSeminar(id, req.body);

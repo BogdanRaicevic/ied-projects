@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { PrijavaSchema, SeminarSchema } from "../../src/types/seminar.zod";
+import {
+  PrijavaSchema,
+  SeminarSchema,
+  UpdateSeminarSchema,
+} from "../../src/types/seminar.zod";
 
 const seminar = { naziv: "Seminar", datumi: ["2026-01-15T00:00:00.000Z"] };
 
@@ -11,6 +15,18 @@ describe("SeminarSchema prices", () => {
 
   it("defaults a missing price to 0", () => {
     expect(SeminarSchema.parse(seminar).offlineCena).toBe(0);
+  });
+});
+
+describe("UpdateSeminarSchema", () => {
+  it("adds nothing to what was sent", () => {
+    expect(UpdateSeminarSchema.parse({ naziv: "New" })).toEqual({
+      naziv: "New",
+    });
+  });
+
+  it("drops prijave", () => {
+    expect(UpdateSeminarSchema.parse({ prijave: [] })).toEqual({});
   });
 });
 

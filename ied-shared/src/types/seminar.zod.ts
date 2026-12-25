@@ -38,23 +38,32 @@ export const TransferPrijavaSchema = z.object({
   prisustvo: z.enum(["online", "offline"]),
 });
 
-export const SeminarSchema = z.object({
-  _id: z.string().optional(),
+const zCena = z
+  .number("Cena je obavezna")
+  .nonnegative("Cena ne može biti negativna");
+
+// The seminar's own fields. prijave are saved on their own.
+export const SeminarFormSchema = z.object({
   naziv: z.string().min(1, "Naziv seminara je obavezan"),
   predavac: z.string().optional(),
   lokacija: z.string().optional(),
-  offlineCena: z
-    .number("Cena je obavezna")
-    .nonnegative("Cena ne može biti negativna")
-    .default(0),
-  onlineCena: z
-    .number("Cena je obavezna")
-    .nonnegative("Cena ne može biti negativna")
-    .default(0),
-  datumi: z.array(zDate()).default(() => [new Date()]),
+  offlineCena: zCena,
+  onlineCena: zCena,
+  datumi: z.array(zDate()),
   detalji: z.string().optional(),
-  prijave: z.array(PrijavaSchema).default([]),
   tipSeminara: zObjectId.or(z.literal("")).nullable().optional(),
+});
+
+// Built from the schema without defaults: partial() would fill them in, so
+// renaming a seminar would set its prices to 0.
+export const UpdateSeminarSchema = SeminarFormSchema.partial();
+
+export const SeminarSchema = SeminarFormSchema.extend({
+  _id: z.string().optional(),
+  offlineCena: zCena.default(0),
+  onlineCena: zCena.default(0),
+  datumi: z.array(zDate()).default(() => [new Date()]),
+  prijave: z.array(PrijavaSchema).default([]),
 });
 
 export const SeminarSearchResultsSchema = z.object({
@@ -76,6 +85,8 @@ export const SeminarQueryParamsSchema = z.object({
 
 export type PrijavaZodType = z.infer<typeof PrijavaSchema>;
 export type SeminarZodType = z.infer<typeof SeminarSchema>;
+export type SeminarFormType = z.infer<typeof SeminarFormSchema>;
+export type UpdateSeminarType = z.infer<typeof UpdateSeminarSchema>;
 export type SeminarQueryParams = z.infer<typeof SeminarQueryParamsSchema>;
 
 export const ExtendedSearchSeminarZod = SeminarQueryParamsSchema.extend({
