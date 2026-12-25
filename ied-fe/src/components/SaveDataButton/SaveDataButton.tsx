@@ -61,15 +61,14 @@ export default function ExportDataButton({
   return (
     <Button
       startIcon={<DownloadIcon />}
-      loading={isWaiting}
-      loadingPosition="start"
+      disabled={isWaiting}
       onClick={handleExport}
       variant="contained"
       sx={{ m: 1 }}
       size="large"
       color="info"
     >
-      {isWaiting ? "Čekam primenu filtera…" : `Export ${exportSubject}`}
+      Export {exportSubject}
     </Button>
   );
 }
