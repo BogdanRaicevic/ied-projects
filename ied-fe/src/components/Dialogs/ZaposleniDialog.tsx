@@ -6,7 +6,7 @@ type ZaposleniDialogProps = {
   zaposleni?: ZaposleniType;
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: ZaposleniType) => void;
+  onSubmit: (data: Partial<ZaposleniType>) => void;
   isSaving: boolean;
   errorMessage: string | null;
 };

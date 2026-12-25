@@ -6,21 +6,23 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { isNil, omitBy } from "es-toolkit";
 import {
   MAILING_STATUS,
   ZaposleniSchema,
   type ZaposleniType,
 } from "ied-shared";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useEmailSuppression } from "../../hooks/firma/useEmailSuppression";
 import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
+import { changedFields } from "../../utils/form";
 import MailingListSwitch from "../MailingListSwitch";
 
 type ZaposleniFormProps = {
   zaposleni?: ZaposleniType;
-  onSubmit: (zaposleniData: ZaposleniType) => void;
+  onSubmit: (zaposleniData: Partial<ZaposleniType>) => void;
   isSaving: boolean;
 };
 
@@ -30,6 +32,7 @@ export function ZaposleniForm({
   isSaving,
 }: ZaposleniFormProps) {
   const {
+    control,
     register,
     handleSubmit,
     watch,
@@ -45,26 +48,18 @@ export function ZaposleniForm({
       telefon: "",
       radno_mesto: "",
       komentar: "",
-      ...zaposleni,
+      // Old records have null fields, which the schema refuses.
+      ...omitBy(zaposleni ?? {}, isNil),
       mailing_status: zaposleni?.mailing_status ?? MAILING_STATUS.SUBSCRIBED,
     },
   });
 
-  const [selectedRadnoMesto, setSelectedRadnoMesto] = useState(
-    zaposleni?.radno_mesto || "",
-  );
-  let zaposleniData: ZaposleniType;
-
-  const handleDodajZaposlenog = (data: ZaposleniType) => {
-    zaposleniData = {
-      ...data,
-      radno_mesto: selectedRadnoMesto || "",
-    };
-    // The loaded komentar may miss lines added since; don't write it back.
-    if (zaposleni?._id && !dirtyFields.komentar) delete zaposleniData.komentar;
-
-    onSubmit(zaposleniData);
-  };
+  const handleDodajZaposlenog = (data: ZaposleniType) =>
+    onSubmit(
+      zaposleni?._id
+        ? { _id: zaposleni._id, ...changedFields(data, dirtyFields) }
+        : data,
+    );
 
   const onError = (errors: any, e: any) => {
     console.error("Zaposleni form errors: ", errors, e);
@@ -158,20 +153,26 @@ export function ZaposleniForm({
             value="Učitavanje..."
           />
         ) : (
-          <Autocomplete
-            disablePortal
-            options={radnaMesta || []}
-            getOptionLabel={(option) => option.radno_mesto}
-            isOptionEqualToValue={(option, value) => option._id === value._id}
-            renderInput={(params) => (
-              <TextField {...params} label="Radno mesto" />
+          <Controller
+            name="radno_mesto"
+            control={control}
+            render={({ field }) => (
+              <Autocomplete
+                disablePortal
+                options={radnaMesta || []}
+                getOptionLabel={(option) => option.radno_mesto}
+                isOptionEqualToValue={(option, value) =>
+                  option._id === value._id
+                }
+                renderInput={(params) => (
+                  <TextField {...params} label="Radno mesto" />
+                )}
+                onChange={(_event, newValue) => {
+                  field.onChange(newValue?._id ?? "");
+                }}
+                value={radnaMesta?.find((rm) => rm._id === field.value) ?? null}
+              />
             )}
-            onChange={(_event, newValue) => {
-              setSelectedRadnoMesto(newValue?._id ?? "");
-            }}
-            value={
-              radnaMesta?.find((rm) => rm._id === selectedRadnoMesto) ?? null
-            }
           />
         )}
       </Box>

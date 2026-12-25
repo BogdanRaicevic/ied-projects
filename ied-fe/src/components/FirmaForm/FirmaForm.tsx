@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import { differenceInCalendarDays, formatDate, isToday } from "date-fns";
-import { isNil, pickBy } from "es-toolkit";
+import { isNil } from "es-toolkit";
 import {
   ContactTypes,
   FirmaFormSchema,
@@ -38,6 +38,7 @@ import {
   InputTypesSchema,
   type Metadata,
 } from "../../schemas/metadata";
+import { changedFields } from "../../utils/form";
 import { keepAddedLines } from "../../utils/komentar";
 import AutocompleteSingle from "../Autocomplete/Single";
 import KontaktKomentarDialog from "../Dialogs/KontaktKomentarDialog";
@@ -118,10 +119,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
 
   const onSubmit = (data: FirmaFormOutput) => {
     if (isEditing) {
-      // Sending an unchanged field would overwrite a colleague's newer value.
-      const changed = pickBy(data, (_value, key) => Boolean(dirtyFields[key]));
-
-      updateFirmaMutation.mutate(changed, {
+      updateFirmaMutation.mutate(changedFields(data, dirtyFields), {
         onSuccess: (savedCompany) => {
           loadedKomentar.current = savedCompany.komentar ?? "";
           reset(savedCompany);
