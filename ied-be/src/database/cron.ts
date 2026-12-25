@@ -7,9 +7,9 @@ import {
 import { env } from "../utils/envVariables";
 import runBackup from "./backupToS3";
 
-const job = new CronJob(
-  "0 22 * * *", // once a day at 22:00
-  async () => {
+CronJob.from({
+  cronTime: "0 22 * * *", // once a day at 22:00
+  onTick: async () => {
     console.log(
       `[${new Date().toISOString()}] Starting scheduled backup job...`,
     );
@@ -23,23 +23,19 @@ const job = new CronJob(
       Sentry.captureException(error); // runBackup already logged it
     }
   },
-  null, // onComplete function (optional)
-  true, // Auto-start the job
-  "UTC", // Timezone (optional, change as needed)
-);
+  start: true,
+  timeZone: "UTC",
+});
 
-job.start();
-
-new CronJob(
-  "0 2 * * *", // nightly at 02:00
-  async () => {
+CronJob.from({
+  cronTime: "0 2 * * *", // nightly at 02:00
+  onTick: async () => {
     if (!isListmonkConfigured()) {
       console.log("Listmonk sync skipped - not configured");
       return;
     }
     await runListmonkSync();
   },
-  null,
-  true,
-  "UTC",
-);
+  start: true,
+  timeZone: "UTC",
+});
