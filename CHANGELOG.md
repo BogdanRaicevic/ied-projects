@@ -1,3 +1,13 @@
+## [1.39.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.39.0...v1.39.1) (2026-12-25)
+
+### Bug Fixes
+
+* block the pretrage export until the table shows the current filters ([437f4b9](https://github.com/BogdanRaicevic/ied-projects/commit/437f4b9c15938d191443ac08fec776c423df7db8))
+* keep one copy of the pretrage filters and search without a button ([ddb10a1](https://github.com/BogdanRaicevic/ied-projects/commit/ddb10a1965dd9147cdd16ef9652a392036c6f726))
+* save a firma without its zaposleni and send only changed fields ([434cd34](https://github.com/BogdanRaicevic/ied-projects/commit/434cd34ca81291a644878dc6e496b8b632c8c279))
+* send only the changed fields when editing a seminar ([ceef5d7](https://github.com/BogdanRaicevic/ied-projects/commit/ceef5d76490a0b4ee563f59bf1b9ea3b2995aa80))
+* send only the changed fields when editing a zaposleni ([c7d8e8e](https://github.com/BogdanRaicevic/ied-projects/commit/c7d8e8e3a4b01c8d901f38d9bbe8cd1f21587d7e))
+
 ## [1.39.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.38.5...v1.39.0) (2026-12-24)
 
 ### Features
