@@ -10,6 +10,7 @@ import {
 import { useMemo, useState } from "react";
 import type { ZaposleniPretragaRow } from "../../api/firma.api";
 import { useZaposleniPretraga } from "../../hooks/firma/useFirmaQueries";
+import { useSearchFilters } from "../../hooks/pretrage/useSearchFilters";
 import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import { usePretragaStore } from "../../store/pretragaParameters.store";
@@ -31,8 +32,13 @@ const KomentarCell: MRT_ColumnDef<ZaposleniPretragaRow>["Cell"] = ({
 }) => <KomentarBox>{renderedCellValue}</KomentarBox>;
 
 export const ZaposleniPretrageTable = () => {
-  const { zaposleniPagination, setZaposleniPagination, appliedParameters } =
-    usePretragaStore();
+  const filters = useSearchFilters();
+  const zaposleniPagination = usePretragaStore(
+    (state) => state.zaposleniPagination,
+  );
+  const setZaposleniPagination = usePretragaStore(
+    (state) => state.setZaposleniPagination,
+  );
   const [prijavaRow, setPrijavaRow] = useState<ZaposleniPretragaRow | null>(
     null,
   );
@@ -45,7 +51,7 @@ export const ZaposleniPretrageTable = () => {
   } = useZaposleniPretraga(
     zaposleniPagination.pageIndex,
     zaposleniPagination.pageSize,
-    appliedParameters,
+    filters,
   );
 
   const scrollbarProps = useTopScrollbar<ZaposleniPretragaRow>();

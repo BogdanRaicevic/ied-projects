@@ -8,24 +8,24 @@ import {
 import { useMemo } from "react";
 import { useFirmaPretrage } from "../../hooks/firma/useFirmaQueries";
 import { useGetMesta } from "../../hooks/mesto/useMestoQueries";
+import { useSearchFilters } from "../../hooks/pretrage/useSearchFilters";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import { usePretragaStore } from "../../store/pretragaParameters.store";
 import { firmaColumns } from "./firmaColumns";
 
 export const FirmasTable = () => {
-  const { pagination, setPaginationParameters, appliedParameters } =
-    usePretragaStore();
+  const filters = useSearchFilters();
+  const pagination = usePretragaStore((state) => state.pagination);
+  const setPaginationParameters = usePretragaStore(
+    (state) => state.setPaginationParameters,
+  );
 
   const {
     data: res,
     isPending,
     isFetching,
-  } = useFirmaPretrage(
-    pagination.pageIndex,
-    pagination.pageSize,
-    appliedParameters,
-  );
+  } = useFirmaPretrage(pagination.pageIndex, pagination.pageSize, filters);
 
   const scrollbarProps = useTopScrollbar<FirmaType>();
   const { tipoviFirme } = useFetchPretragaData();

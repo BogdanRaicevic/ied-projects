@@ -115,14 +115,14 @@ the rest comes from reading the code. Counts are from the local copy of the data
 - [x] **2. The zaposleni and seminar forms send everything too.** `ZaposleniForm` also keeps `radno_mesto`
   in a `useState` next to the form, so the form doesn't know it changed. Same rule.
   Fix: as in 1, and every input that isn't a plain text field goes through `Controller`.
-- [ ] **3. Pretrage filters live in four places:** the form, `pretragaParameters`, `appliedParameters` and
+- [x] **3. Pretrage filters live in four places:** the form, `pretragaParameters`, `appliedParameters` and
   `localStorage`. Search Beograd, change the filter to Novi Sad, don't click Pretraži: the table shows
   Beograd, the export gives Novi Sad, "Zapamti pretragu" saves Beograd. Picking a saved pretraga merges it
   into the previous filters, so the 4 of 67 without `imePrezime` keep the old name. Reproduced (the merge).
   Rule: every piece of data has one owner: server data in TanStack Query, typed text in the form,
   applied filters in the store.
-  Fix: drop `pretragaParameters`, start a saved pretraga from the defaults.
-  To decide: should the export and "Zapamti pretragu" use the filters the table shows? Proposal: yes.
+  Fix: one copy, `filters` in the store, with `localStorage` as its backup. The Pretraži button is gone,
+  because it is what made "typed" and "searched" two different things.
 - [ ] **4. Failures nobody sees.** The CSV export, saving or deleting a pretraga, the mailing switch and
   deleting a zaposleni only write to the console. The "Uspešno" message in `SeminarForm` is lost when its
   dialog closes. Rule: every failed action shows a message.
@@ -147,6 +147,10 @@ the rest comes from reading the code. Counts are from the local copy of the data
 - **"Komentar" on Pretrage searches only the company's comment.** In local data 421 companies
   have "račun" only in a zaposleni's comment, so they are not found. Fix: also match
   `zaposleni.komentar`, and decide which zaposleni the export then includes.
+- **Pretrage forgets whether the Firme or Zaposleni table was open.** After a reload (Chrome drops
+  tabs on weak devices) it shows Firme again. Fix: keep `tab` from `pages/Pretrage.tsx` in the store.
+- **Two browser tabs with Pretrage share one backup.** After a reload both get the last change made in
+  either. Accepted; fix if it bothers anyone: `sessionStorage`, which forgets when the tab closes.
 - **A colleague's new seminar shows in the Pretrage dropdown only after a page reload.** The list
   is cached per tab and refreshed only by changes made in that tab. Fix if it bothers anyone:
   give `useGetAllSeminari` a `staleTime` of an hour.

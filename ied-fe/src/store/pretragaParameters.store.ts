@@ -1,10 +1,10 @@
 import {
   MAILING_STATUS,
-  type NegacijaType,
   type ParametriPretrage,
   ParametriPretrageSchema,
 } from "ied-shared";
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 type Pagination = {
   pageIndex: number;
@@ -12,26 +12,23 @@ type Pagination = {
 };
 
 type PretragaStore = {
-  pretragaParameters: ParametriPretrage;
-  appliedParameters: ParametriPretrage;
+  // The only copy: the inputs, tables, export and "Zapamti pretragu" all use it.
+  filters: ParametriPretrage;
   pagination: Pagination;
   zaposleniPagination: Pagination;
-  setPretragaParameters: (params: Partial<ParametriPretrage>) => void;
+  setFilter: (change: ParametriPretrage) => void;
+  replaceFilters: (filters: ParametriPretrage) => void;
   setPaginationParameters: (pagination: Pagination) => void;
   setZaposleniPagination: (pagination: Pagination) => void;
-  toggleNegation: (value: NegacijaType) => void;
-  setAppliedParameters: () => void;
-  loadFromStorage: () => void;
-  resetParameters: () => void;
 };
-
-const APPLIED_PRETRAGE = "appliedPretragaParameters";
-const PAGINATION_PRETRAGE = "tablePagination";
-const PAGINATION_ZAPOSLENI = "zaposleniTablePagination";
 
 const defaultPagination = {
   pageIndex: 0,
   pageSize: 50,
+};
+const firstPage = {
+  pagination: defaultPagination,
+  zaposleniPagination: defaultPagination,
 };
 export const defaultPretrageParameters: ParametriPretrage = {
   imeFirme: "",
@@ -56,92 +53,42 @@ export const defaultPretrageParameters: ParametriPretrage = {
   tipoviSeminara: [],
 };
 
-export const usePretragaStore = create<PretragaStore>((set, get) => ({
-  pretragaParameters: defaultPretrageParameters,
-  appliedParameters: defaultPretrageParameters,
-  pagination: defaultPagination,
-  zaposleniPagination: defaultPagination,
-  setPretragaParameters: (params) =>
-    set((state) => ({
-      pretragaParameters: {
-        ...state.pretragaParameters,
-        ...params,
+export const usePretragaStore = create<PretragaStore>()(
+  persist(
+    (set) => ({
+      filters: defaultPretrageParameters,
+      ...firstPage,
+      setFilter: (change) =>
+        set((state) => ({
+          filters: { ...state.filters, ...change },
+          ...firstPage,
+        })),
+      // Starts from the defaults: a filter missing in a saved pretraga must not
+      // keep its previous value.
+      replaceFilters: (filters) =>
+        set({
+          filters: { ...defaultPretrageParameters, ...filters },
+          ...firstPage,
+        }),
+      setPaginationParameters: (pagination) => set({ pagination }),
+      setZaposleniPagination: (zaposleniPagination) =>
+        set({ zaposleniPagination }),
+    }),
+    {
+      // Chrome drops inactive tabs on weak devices; without this backup staff
+      // lose their filters and page.
+      name: "pretraga",
+      merge: (saved, current) => {
+        const backup = saved as Partial<PretragaStore> | undefined;
+        const filters = ParametriPretrageSchema.safeParse(backup?.filters);
+        // Nothing saved, or saved by an older app version: start over.
+        if (!filters.success) return current;
+        return {
+          ...current,
+          ...backup,
+          filters: { ...defaultPretrageParameters, ...filters.data },
+        };
       },
-    })),
-  setPaginationParameters: (pagination) =>
-    set((state) => {
-      const newPagination = {
-        ...state.pagination,
-        ...pagination,
-      };
-      localStorage.setItem(PAGINATION_PRETRAGE, JSON.stringify(newPagination));
-      return { pagination: newPagination };
-    }),
-  setZaposleniPagination: (zaposleniPagination) => {
-    localStorage.setItem(
-      PAGINATION_ZAPOSLENI,
-      JSON.stringify(zaposleniPagination),
-    );
-    set({ zaposleniPagination });
-  },
-  toggleNegation: (value) =>
-    set((state) => {
-      const currentNegacije = state.pretragaParameters.negacije || [];
-      const negacije = currentNegacije.includes(value)
-        ? currentNegacije.filter((v) => v !== value)
-        : [...currentNegacije, value];
-
-      return {
-        pretragaParameters: {
-          ...state.pretragaParameters,
-          negacije,
-        },
-      };
-    }),
-  setAppliedParameters: () => {
-    const { pretragaParameters } = get();
-    localStorage.setItem(APPLIED_PRETRAGE, JSON.stringify(pretragaParameters));
-    localStorage.removeItem(PAGINATION_PRETRAGE);
-    localStorage.removeItem(PAGINATION_ZAPOSLENI);
-    set({
-      appliedParameters: pretragaParameters,
-      pagination: defaultPagination,
-      zaposleniPagination: defaultPagination,
-    });
-  },
-  loadFromStorage: () => {
-    const saved = ParametriPretrageSchema.safeParse(
-      JSON.parse(localStorage.getItem(APPLIED_PRETRAGE) ?? "{}"),
-    );
-    // Saved by an older app version (e.g. radno mesto names): start over.
-    if (!saved.success) {
-      get().resetParameters();
-      return;
-    }
-    // Defaults first: parameters saved before a filter existed get its default.
-    const appliedParameters = { ...defaultPretrageParameters, ...saved.data };
-    set({ appliedParameters, pretragaParameters: appliedParameters });
-
-    const savedPagination = localStorage.getItem(PAGINATION_PRETRAGE);
-    const savedZaposleniPagination = localStorage.getItem(PAGINATION_ZAPOSLENI);
-    set({
-      pagination: savedPagination
-        ? JSON.parse(savedPagination)
-        : defaultPagination,
-      zaposleniPagination: savedZaposleniPagination
-        ? JSON.parse(savedZaposleniPagination)
-        : defaultPagination,
-    });
-  },
-  resetParameters: () => {
-    set({
-      pretragaParameters: defaultPretrageParameters,
-      appliedParameters: defaultPretrageParameters,
-      pagination: defaultPagination,
-      zaposleniPagination: defaultPagination,
-    });
-    localStorage.removeItem(PAGINATION_PRETRAGE);
-    localStorage.removeItem(PAGINATION_ZAPOSLENI);
-    localStorage.removeItem(APPLIED_PRETRAGE);
-  },
-}));
+    },
+  ),
+);
