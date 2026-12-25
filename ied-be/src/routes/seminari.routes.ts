@@ -29,11 +29,6 @@ import {
 const router = Router();
 const seminariAudit = createAuditMiddleware(Seminar);
 
-const TRANSFER_ERRORS = {
-  duplicate: "Osoba je već prijavljena na taj seminar.",
-  not_in_firma: "Osoba se više ne nalazi u ovoj firmi.",
-} as const;
-
 router.post(
   "/create",
   seminariAudit,
@@ -92,12 +87,7 @@ router.get("/all-seminars", async (_req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const seminar = await getSeminarById(req.params.id);
-  if (!seminar) {
-    res.status(404).send("Seminar not found");
-    return;
-  }
-  res.json(seminar);
+  res.json(await getSeminarById(req.params.id));
 });
 
 router.post(
@@ -108,12 +98,6 @@ router.post(
     const { id } = req.params;
     const prijava = req.body;
     const response = await createPrijava(id, prijava);
-    if (!response) {
-      res.status(409).json({
-        message: "Zaposleni is already registered for this seminar",
-      });
-      return;
-    }
     res.status(201).json(response);
   },
 );
@@ -125,10 +109,6 @@ router.put(
   async (req, res) => {
     const { id, zaposleni_id } = req.params;
     const seminar = await setNoShow(id, zaposleni_id, req.body.noShow);
-    if (!seminar) {
-      res.status(404).send("Prijava not found");
-      return;
-    }
     res.json(seminar);
   },
 );
@@ -145,10 +125,6 @@ router.post(
       req.body.seminar_id,
       req.body.prisustvo,
     );
-    if (typeof seminar === "string") {
-      res.status(409).json({ message: TRANSFER_ERRORS[seminar] });
-      return;
-    }
     res.json(seminar);
   },
 );
@@ -160,13 +136,6 @@ router.delete(
   async (req, res) => {
     const { id: seminar_id, zaposleni_id } = req.params;
     const prijava = await deletePrijava(zaposleni_id, seminar_id);
-    if (prijava === "transferred") {
-      res.status(409).json({
-        message:
-          "Prijava je u međuvremenu prebačena na drugi seminar. Osvežite stranicu.",
-      });
-      return;
-    }
     res.status(200).json(prijava);
   },
 );

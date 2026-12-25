@@ -11,6 +11,7 @@ import {
 } from "ied-shared";
 import { EmailSuppression } from "../models/email_suppression.model";
 import { Firma } from "../models/firma.model";
+import { ExpectedError } from "../utils/expectedError";
 
 const VALID_SUPPRESSION_REASONS = new Set<SuppressionReasons>(
   Object.values(SUPPRESSION_REASONS),
@@ -192,10 +193,13 @@ export const addSuppressedEmail = async (
   return result;
 };
 
+const permanentlySuppressed = () =>
+  new ExpectedError(409, "Email je trajno blokiran (SPAM_COMPLAINT).");
+
 /**
  * Staff choice (e.g. INACTIVE → UNSUBSCRIBED and back): overrides any
- * non-permanent reason and syncs every contact with the email. Returns null
- * (→ 409) when the email is already spam.
+ * non-permanent reason and syncs every contact with the email. Throws a 409
+ * when the email is already spam.
  */
 export const setSuppressedEmail = async (
   email: string,
@@ -210,7 +214,7 @@ export const setSuppressedEmail = async (
     { email: normalizedEmail },
     { reason: 1 },
   ).lean();
-  if (row && isPermanent(row.reason)) return null;
+  if (row && isPermanent(row.reason)) throw permanentlySuppressed();
 
   // row.reason, not reason: a concurrent import may have raised it.
   await setStatusForEmails(
@@ -222,7 +226,7 @@ export const setSuppressedEmail = async (
 
 /**
  * Re-subscribe: removes a non-permanent email and sets SUBSCRIBED on every
- * contact with it. Returns null (→ 409) for spam.
+ * contact with it. Throws a 409 for spam.
  */
 export const removeSuppressedEmail = async (email: string) => {
   const normalizedEmail = normalizeEmail(email);
@@ -241,7 +245,7 @@ export const removeSuppressedEmail = async (email: string) => {
       reason: { $in: PERMANENT_REASONS },
     }))
   ) {
-    return null;
+    throw permanentlySuppressed();
   }
 
   await setStatusForEmails([normalizedEmail], MAILING_STATUS.SUBSCRIBED);

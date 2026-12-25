@@ -1,5 +1,6 @@
 import type { ParametriPretrage } from "ied-shared";
 import { Pretrage } from "../models/pretrage.model";
+import { ExpectedError } from "../utils/expectedError";
 
 export const getAllPretrage = () => Pretrage.find({}).exec();
 
@@ -20,5 +21,7 @@ export const savePretraga = async (
 };
 
 export const deletePretraga = async (id: string) => {
-  await Pretrage.findByIdAndDelete(id);
+  await Pretrage.findByIdAndDelete(id).orFail(
+    () => new ExpectedError(404, "Pretraga nije pronađena."),
+  );
 };

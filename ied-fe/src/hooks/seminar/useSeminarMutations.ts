@@ -42,7 +42,7 @@ export function useDeleteSeminarMutation() {
 
   return useMutation({
     mutationFn: (id: string) => deleteSeminar(id),
-    onSuccess: () => invalidateSeminari(queryClient),
+    onSettled: () => invalidateSeminari(queryClient),
   });
 }
 
@@ -76,7 +76,7 @@ export function useDeletePrijavaMutation() {
       zaposleniId: string;
       seminarId: string;
     }) => deletePrijava(zaposleniId, seminarId),
-    onSuccess: () => invalidatePrijava(queryClient),
+    onSettled: () => invalidatePrijava(queryClient),
   });
 }
 

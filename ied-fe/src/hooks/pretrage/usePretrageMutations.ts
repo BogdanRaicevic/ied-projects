@@ -22,7 +22,7 @@ export const useDeletePretraga = () => {
 
   return useMutation({
     mutationFn: deletePretraga,
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: pretrageKeys.all });
     },
   });

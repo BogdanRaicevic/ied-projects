@@ -17,12 +17,17 @@ import {
   createFirmaQuery,
   createZaposleniListQuery,
 } from "../queryBuilders/firmaQueryBuilder";
+import { ExpectedError } from "../utils/expectedError";
 import { resolveDelatnostId } from "./delatnost.service";
 import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
 import { appendKomentar } from "./komentar.service";
 import { resolveMestoId } from "./mesto.service";
 import { resolveRadnoMestoId } from "./radno_mesto.service";
 import { resolveTipFirmeId } from "./tip_firme.service";
+
+const firmaNotFound = () => new ExpectedError(404, "Firma nije pronađena.");
+const zaposleniNotFound = () =>
+  new ExpectedError(404, "Zaposleni nije pronađen.");
 
 const statusForEmail = async (email?: string): Promise<MailingStatus> =>
   (await isEmailSuppressed(email)) ?? MAILING_STATUS.SUBSCRIBED;
@@ -42,14 +47,12 @@ const syncMailingStatus = async (
   }
 };
 
-export const findFirmaById = async (id: string): Promise<FirmaType | null> => {
-  return await Firma.findById(id).lean();
+export const findFirmaById = async (id: string): Promise<FirmaType> => {
+  return await Firma.findById(id).orFail(firmaNotFound).lean();
 };
 
-export const deleteFirmaById = async (
-  id: string,
-): Promise<FirmaType | null> => {
-  return await Firma.findByIdAndDelete(id).exec();
+export const deleteFirmaById = async (id: string): Promise<FirmaType> => {
+  return await Firma.findByIdAndDelete(id).orFail(firmaNotFound).exec();
 };
 
 export const create = async (
@@ -75,7 +78,7 @@ export const create = async (
 export const updateFirmaById = async (
   id: string,
   firmaData: Partial<FirmaInput>,
-): Promise<FirmaType | null> => {
+): Promise<FirmaType> => {
   await syncMailingStatus(
     firmaData,
     async () => (await Firma.findById(id, { e_mail: 1 }).lean())?.e_mail,
@@ -94,7 +97,9 @@ export const updateFirmaById = async (
     { _id: id },
     { $set: firmaData },
     { returnDocument: "after", runValidators: true },
-  ).lean();
+  )
+    .orFail(firmaNotFound)
+    .lean();
 };
 
 export const search = async (
@@ -232,7 +237,9 @@ export const createZaposleni = async (
     firmaId,
     { $push: { zaposleni: zaposleniData } },
     { returnDocument: "after", runValidators: true },
-  ).lean();
+  )
+    .orFail(firmaNotFound)
+    .lean();
 
   return updatedFirma;
 };
@@ -272,7 +279,9 @@ export const updateZaposleni = async (
       returnDocument: "after",
       runValidators: true,
     },
-  ).lean();
+  )
+    .orFail(zaposleniNotFound)
+    .lean();
 
   return updatedFirma;
 };
@@ -282,7 +291,9 @@ export const deleteZaposleni = async (firmaId: string, zaposleniId: string) => {
     { _id: firmaId, "zaposleni._id": zaposleniId },
     { $pull: { zaposleni: { _id: zaposleniId } } },
     { returnDocument: "after" },
-  ).lean();
+  )
+    .orFail(zaposleniNotFound)
+    .lean();
 
   return updatedFirma;
 };
@@ -302,7 +313,7 @@ export const updateLastContact = async ({
     komentar !== undefined &&
     !(await appendKomentar(firmaId, komentar, zaposleni_id))
   ) {
-    return null;
+    throw new ExpectedError(404, "Firma ili zaposleni nije pronađen.");
   }
 
   const updatedFirma = await Firma.findByIdAndUpdate(
@@ -317,7 +328,9 @@ export const updateLastContact = async ({
       },
     },
     { returnDocument: "after", runValidators: true },
-  ).lean();
+  )
+    .orFail(firmaNotFound)
+    .lean();
 
   return updatedFirma;
 };

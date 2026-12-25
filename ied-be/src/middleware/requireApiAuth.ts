@@ -9,7 +9,7 @@ export const requireApiAuth = (
   const { userId } = getAuth(req);
 
   if (!userId) {
-    res.status(401).json({ error: "Unauthorized" });
+    res.status(401).json({ message: "Unauthorized" });
     return;
   }
 

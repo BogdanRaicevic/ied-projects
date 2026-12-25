@@ -121,24 +121,12 @@ router.delete(
 
 // Get firma
 router.get("/:id", async (req, res) => {
-  const { id } = req.params;
-  const firma = await findFirmaById(id);
-  if (!firma) {
-    res.status(404).send("Firma not found");
-    return;
-  }
-  res.json(firma);
+  res.json(await findFirmaById(req.params.id));
 });
 
 // Delete firma
 router.delete("/:id", firmaAudit, async (req, res) => {
-  const firmaId = req.params.id;
-  const firma = await deleteFirmaById(firmaId);
-  if (!firma) {
-    res.status(404).send("Firma not found");
-    return;
-  }
-  res.json(firma);
+  res.json(await deleteFirmaById(req.params.id));
 });
 
 // Create new firma
@@ -158,13 +146,7 @@ router.put(
   firmaAudit,
   validateRequestBody(UpdateFirmaSchema),
   async (req, res) => {
-    const firmaId = req.params.id;
-    const firma = await updateFirmaById(firmaId, req.body);
-    if (firma) {
-      res.json(firma);
-    } else {
-      res.status(404).send("Firma not found");
-    }
+    res.json(await updateFirmaById(req.params.id, req.body));
   },
 );
 
@@ -188,11 +170,7 @@ router.put(
       contactType,
       ...req.body,
     });
-    if (updatedFirma) {
-      res.status(200).json(updatedFirma);
-    } else {
-      res.status(404).send("Firma or zaposleni not found");
-    }
+    res.json(updatedFirma);
   },
 );
 
