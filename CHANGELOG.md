@@ -1,3 +1,14 @@
+## [1.40.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.39.1...v1.40.0) (2026-12-25)
+
+### Features
+
+* show the result of every action in stacked app-wide messages ([49de9b8](https://github.com/BogdanRaicevic/ied-projects/commit/49de9b846fdf575bda8716f480f9e90af8ee9f2b))
+
+### Bug Fixes
+
+* make messages readable by screen readers in dialogs ([6e66824](https://github.com/BogdanRaicevic/ied-projects/commit/6e66824607049004d824e13b6e53ed46eb7f469d))
+* refactor errors to one status and message format ([0700e46](https://github.com/BogdanRaicevic/ied-projects/commit/0700e46704ebd58efabe0ce6a6076662cdede985))
+
 ## [1.39.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.39.0...v1.39.1) (2026-12-25)
 
 ### Bug Fixes
