@@ -76,7 +76,7 @@ export const buildExportCsvs = (input: ExportInput) => {
 
   return {
     upload: buildCsv([
-      ["Name", "Email"],
+      ["name", "email"],
       ...upload.map((row) => [row.name, row.email]),
     ]),
     duplikati: isFirma
