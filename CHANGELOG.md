@@ -1,3 +1,10 @@
+## [1.41.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.40.0...v1.41.0) (2026-12-26)
+
+### Features
+
+* **ied-fe:** start pretraga with no default filters ([69659d8](https://github.com/BogdanRaicevic/ied-projects/commit/69659d83a66c5998dfba226010da0fd81d9195a9))
+* mark firma rows with red when they are unsubscribed and email exist ([133c3ac](https://github.com/BogdanRaicevic/ied-projects/commit/133c3acb386027aad4c07a3a108c88b6a2927c5b))
+
 ## [1.40.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.39.1...v1.40.0) (2026-12-25)
 
 ### Features
