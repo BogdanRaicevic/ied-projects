@@ -31,6 +31,11 @@ export const FirmasTable = () => {
   const { tipoviFirme } = useFetchPretragaData();
   const { data: mesta } = useGetMesta();
 
+  const emailExists = (firma: FirmaType) =>
+    firma.e_mail !== null && firma.e_mail !== "";
+  const unsubscribedMailingStatus = (firma: FirmaType) =>
+    firma.mailing_status === MAILING_STATUS.UNSUBSCRIBED;
+
   const table = useMaterialReactTable({
     columns: useMemo<MRT_ColumnDef<FirmaType>[]>(
       () =>
@@ -71,8 +76,7 @@ export const FirmasTable = () => {
     muiTableBodyRowProps: ({ row }) => ({
       sx: {
         backgroundColor:
-          (row.original.mailing_status ?? MAILING_STATUS.SUBSCRIBED) !==
-          MAILING_STATUS.SUBSCRIBED
+          unsubscribedMailingStatus(row.original) && emailExists(row.original)
             ? red[100]
             : "inherit",
       },
