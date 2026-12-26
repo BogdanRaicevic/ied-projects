@@ -61,19 +61,14 @@ function countUsedPretragaParameters(params: ParametriPretrage): number {
     "stanjaFirme",
     "seminari",
     "tipoviSeminara",
+    "firmaMailingStatus",
+    "zaposleniMailingStatus",
   ] as const satisfies readonly (keyof ParametriPretrage)[];
   for (const key of arrayKeys) {
     const v = params[key];
     if (Array.isArray(v) && v.length > 0) {
       filterCount++;
     }
-  }
-
-  for (const key of ["firmaMailingStatus", "zaposleniMailingStatus"] as const) {
-    const statusi = params[key];
-    const isDefault =
-      statusi?.length === 1 && statusi[0] === MAILING_STATUS.SUBSCRIBED;
-    if (statusi && !isDefault) filterCount++;
   }
 
   return filterCount;
@@ -340,13 +335,11 @@ export default function PretragaParameters() {
         <Box>
           <ExportButtons />
 
-          {filterCount > 0 && (
-            <Chip
-              sx={{ m: 1 }}
-              color="warning"
-              label={`Izabrano filtera: ${filterCount}`}
-            />
-          )}
+          <Chip
+            sx={{ m: 1 }}
+            color="warning"
+            label={`Izabrano filtera: ${filterCount}`}
+          />
         </Box>
 
         <Box>
