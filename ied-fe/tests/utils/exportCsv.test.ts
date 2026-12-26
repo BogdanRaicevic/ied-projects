@@ -23,7 +23,7 @@ describe("buildExportCsvs", () => {
 
   it("the upload file lists each email once, the first occurrence, and nothing else", () => {
     expect(redovi(zaposleni.upload)).toEqual([
-      "Name,Email",
+      "name,email",
       "Ana Anić,ana@alfa.rs",
       "Bora Borić,bora@beta.rs",
     ]);
@@ -53,7 +53,7 @@ describe("buildExportCsvs", () => {
     });
 
     expect(redovi(upload)).toEqual([
-      "Name,Email",
+      "name,email",
       '"Alfa, d.o.o.",alfa@alfa.rs',
       '"Beta ""Plus""",beta@beta.rs',
     ]);
