@@ -1,4 +1,3 @@
-import { MAILING_STATUS } from "ied-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { usePretragaStore } from "../src/store/pretragaParameters.store";
 
@@ -36,7 +35,7 @@ it("a saved pretraga without a filter clears its previous value", () => {
   expect(store().filters).toMatchObject({
     imeFirme: "Beta",
     imePrezime: "",
-    firmaMailingStatus: [MAILING_STATUS.SUBSCRIBED],
+    firmaMailingStatus: [],
   });
 });
 

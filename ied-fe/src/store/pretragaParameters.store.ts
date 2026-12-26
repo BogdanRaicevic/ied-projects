@@ -1,8 +1,4 @@
-import {
-  MAILING_STATUS,
-  type ParametriPretrage,
-  ParametriPretrageSchema,
-} from "ied-shared";
+import { type ParametriPretrage, ParametriPretrageSchema } from "ied-shared";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -47,9 +43,8 @@ export const defaultPretrageParameters: ParametriPretrage = {
   seminari: [],
   imePrezime: "",
   emailZaposlenog: "",
-  // Default keeps search and export campaign-safe.
-  firmaMailingStatus: [MAILING_STATUS.SUBSCRIBED],
-  zaposleniMailingStatus: [MAILING_STATUS.SUBSCRIBED],
+  firmaMailingStatus: [],
+  zaposleniMailingStatus: [],
   tipoviSeminara: [],
 };
 
