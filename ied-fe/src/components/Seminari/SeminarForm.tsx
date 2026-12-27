@@ -48,6 +48,12 @@ export default function SeminarForm({
     tipSeminara: "",
   };
 
+  const toFormValues = (saved: SeminarZodType) => ({
+    ...defaultSeminarData,
+    ...saved,
+    datumi: saved.datumi?.map((datum) => new Date(datum)) ?? [],
+  });
+
   const {
     control,
     handleSubmit,
@@ -80,11 +86,7 @@ export default function SeminarForm({
     // The seminar also reloads when a prijava changes, so keep unsaved changes.
     if (isDirty) return;
     if (seminar) {
-      reset({
-        ...defaultSeminarData,
-        ...seminar,
-        datumi: seminar.datumi?.map((datum) => new Date(datum)) ?? [],
-      });
+      reset(toFormValues(seminar));
     } else {
       reset(defaultSeminarData);
     }
@@ -101,7 +103,7 @@ export default function SeminarForm({
         { id: seminar._id, changes: changedFields(data, dirtyFields) },
         {
           onSuccess: (saved) => {
-            reset(data);
+            reset(toFormValues(saved)); // the BE saves a cleared tip as "nema"
             handleSaved(saved);
           },
         },
@@ -116,6 +118,7 @@ export default function SeminarForm({
       container
       spacing={2}
       component="form"
+      inert={isPending} // the save ends with a reset, which would erase text typed meanwhile
       onSubmit={handleSubmit(onSubmit)}
     >
       <Grid size={3}>
