@@ -26,10 +26,11 @@ export const useGetAllSeminari = () =>
 // A seminar opens in its own browser tab; reload on return to show changes made in another one.
 const reloadOnReturn = { refetchOnMount: true, refetchOnWindowFocus: true };
 
-export const useGetSeminar = (id: string) =>
+export const useGetSeminar = (id = "") =>
   useQuery({
     queryKey: seminarKeys.detail(id),
     queryFn: () => fetchSeminarById(id),
+    enabled: !!id, // no id: the page creates a new seminar, there is nothing to load
     ...reloadOnReturn,
   });
 

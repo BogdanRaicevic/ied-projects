@@ -1,18 +1,40 @@
 import { Alert, Box, CircularProgress, Stack, Typography } from "@mui/material";
 import { sumBy } from "es-toolkit";
 import { useNavigate, useParams } from "react-router-dom";
+import NotFound from "../components/NotFound";
 import FirmaSeminarCharts from "../components/Seminari/FirmaSeminarCharts";
 import SeminarForm from "../components/Seminari/SeminarForm";
 import SeminariTableActionCell from "../components/Seminari/SeminariTableActionCell";
 import SeminarSubTable from "../components/Seminari/SeminarSubTable";
 import { useGetSeminar } from "../hooks/seminar/useSeminarQueries";
 import { getErrorMessage } from "../queryClient";
+import { isNotFound } from "../utils/isNotFound";
 import { ucesniciPoFirmi } from "../utils/zarada";
 
 export default function Seminar() {
-  const { id = "" } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { data: seminar, isError, error } = useGetSeminar(id);
+
+  // Without an id this page creates a new seminar.
+  if (!id) {
+    return (
+      <>
+        <h1>Novi seminar</h1>
+        <SeminarForm onSuccess={({ _id }) => navigate(`/seminar/${_id}`)} />
+      </>
+    );
+  }
+
+  if (isNotFound(id, error)) {
+    return (
+      <NotFound
+        title="Seminar nije pronađen"
+        backTo="/seminari"
+        backLabel="Svi seminari"
+      />
+    );
+  }
 
   if (!seminar) {
     return isError ? (

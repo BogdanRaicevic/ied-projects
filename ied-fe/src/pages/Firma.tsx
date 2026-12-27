@@ -7,12 +7,14 @@ import PrijavaNaSeminarDialog from "../components/Dialogs/PrijaviZaposlenogNaSem
 import ZaposleniDialog from "../components/Dialogs/ZaposleniDialog";
 import FirmaForm from "../components/FirmaForm";
 import { ZaposleniTable } from "../components/FirmasTable";
+import NotFound from "../components/NotFound";
 import {
   useAddZaposleni,
   useDeleteZaposleni,
   useUpdateZaposleni,
 } from "../hooks/firma/useFirmaMutations";
 import { useGetFirma } from "../hooks/firma/useFirmaQueries";
+import { isNotFound } from "../utils/isNotFound";
 
 const defaultFirmaData: FirmaType = {
   naziv_firme: "",
@@ -124,6 +126,17 @@ export default function Firma() {
   const handlePrijaviNaSeminar = () => {
     setOpenPrijavaNaSeminarDialog(true);
   };
+
+  // Without an id this page creates a new firma.
+  if (id && isNotFound(id, error)) {
+    return (
+      <NotFound
+        title="Firma nije pronađena"
+        backTo="/pretrage"
+        backLabel="Pretraga firmi"
+      />
+    );
+  }
 
   if (isLoading) {
     return (

@@ -42,10 +42,9 @@ function App() {
               {env.ffRacuniV2 && (
                 <Route path="/racuni-v2" element={<RacuniV2 />} />
               )}
-              <Route path="/firma" element={<Firma />} />
-              <Route path="/firma/:id" element={<Firma />} />
+              <Route path="/firma/:id?" element={<Firma />} />
               <Route path="/seminari" element={<Seminari />} />
-              <Route path="/seminar/:id" element={<Seminar />} />
+              <Route path="/seminar/:id?" element={<Seminar />} />
               <Route path="/audit-log" element={<AuditLog />} />
               <Route path="/sifarnici/:entity?" element={<Lookups />} />
             </Routes>
