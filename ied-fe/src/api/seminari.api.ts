@@ -8,7 +8,9 @@ import type {
 } from "ied-shared";
 import axiosInstanceWithAuth from "./interceptors/auth";
 
-export const createSeminar = async (seminarData: SeminarFormType) => {
+export const createSeminar = async (
+  seminarData: SeminarFormType,
+): Promise<SeminarZodType> => {
   const response = await axiosInstanceWithAuth.post(
     `/api/seminari/create`,
     seminarData,
@@ -17,7 +19,10 @@ export const createSeminar = async (seminarData: SeminarFormType) => {
   return response.data;
 };
 
-export const updateSeminar = async (id: string, changes: UpdateSeminarType) => {
+export const updateSeminar = async (
+  id: string,
+  changes: UpdateSeminarType,
+): Promise<SeminarZodType> => {
   const response = await axiosInstanceWithAuth.post(
     `/api/seminari/update/${id}`,
     changes,

@@ -35,7 +35,7 @@ export default function SeminarForm({
 }: {
   seminar?: SeminarZodType;
   onDialogClose?: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (saved: SeminarZodType) => void;
 }) {
   const defaultSeminarData: SeminarFormType = {
     naziv: "",
@@ -90,9 +90,9 @@ export default function SeminarForm({
     }
   }, [seminar, reset]);
 
-  const handleSaved = () => {
+  const handleSaved = (saved: SeminarZodType) => {
     onDialogClose?.();
-    onSuccess?.();
+    onSuccess?.(saved);
   };
 
   const onSubmit: SubmitHandler<SeminarFormType> = (data) => {
@@ -100,9 +100,9 @@ export default function SeminarForm({
       updateSeminarMutation.mutate(
         { id: seminar._id, changes: changedFields(data, dirtyFields) },
         {
-          onSuccess: () => {
+          onSuccess: (saved) => {
             reset(data);
-            handleSaved();
+            handleSaved(saved);
           },
         },
       );
@@ -317,9 +317,7 @@ export default function SeminarForm({
         type="submit"
         disabled={isPending}
       >
-        {isPending
-          ? "Čuvanje..."
-          : (seminar?._id ? "Izmeni" : "Kreiraj") + " seminar"}
+        {isPending ? "Čuvanje..." : "Sačuvaj"}
       </Button>
     </Grid>
   );
