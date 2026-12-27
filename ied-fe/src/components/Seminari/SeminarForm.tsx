@@ -210,7 +210,7 @@ export default function SeminarForm({
         />
       </Grid>
 
-      <Grid size={3} sx={{ m: 1 }}>
+      <Grid size={3}>
         <Controller
           name="tipSeminara"
           control={control}
@@ -227,6 +227,7 @@ export default function SeminarForm({
               renderInput={(params) => (
                 <TextField
                   {...params}
+                  sx={{ m: 1 }}
                   label="Tip Seminara"
                   placeholder="Izaberite tip seminara"
                   error={!!errors.tipSeminara}
