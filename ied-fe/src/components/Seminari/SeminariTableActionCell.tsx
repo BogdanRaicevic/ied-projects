@@ -48,9 +48,11 @@ const SeminariTableActionCell = memo(
   ({
     seminar,
     onEdit,
+    onDeleted,
   }: {
     seminar: Partial<SeminarZodType>;
-    onEdit: (seminar: Partial<SeminarZodType>) => void;
+    onEdit?: (seminar: Partial<SeminarZodType>) => void;
+    onDeleted?: () => void;
   }) => {
     const prijave = useMemo(
       () => (seminar.prijave ?? []).filter((prijava) => !prijava.noShow),
@@ -72,7 +74,7 @@ const SeminariTableActionCell = memo(
 
     const handleDelete = (id: string) => {
       if (window.confirm("Da li ste sigurni da želite da obrišete seminar?")) {
-        deleteSeminarMutation.mutate(id);
+        deleteSeminarMutation.mutate(id, { onSuccess: onDeleted });
       }
     };
 
@@ -204,11 +206,15 @@ const SeminariTableActionCell = memo(
     };
 
     const speedDialActions = [
-      {
-        icon: <EditIcon color="info" />,
-        name: "Izmeni",
-        onClick: () => onEdit(seminar),
-      },
+      ...(onEdit
+        ? [
+            {
+              icon: <EditIcon color="info" />,
+              name: "Izmeni",
+              onClick: () => onEdit(seminar),
+            },
+          ]
+        : []),
       {
         icon: <PictureAsPdfIcon color="secondary" />,
         name: "Generiši PDF sertifikate",

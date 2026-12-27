@@ -36,6 +36,7 @@ import {
   getPrijavaFullName,
 } from "../../utils/certificate";
 import TransferPrijavaDialog from "../Dialogs/TransferPrijavaDialog";
+import { FirmaLink } from "../FirmasTable/FirmaLink";
 import CertificateNumberDialog, {
   type CertificateDialogSubmitValues,
 } from "./CertificateNumberDialog";
@@ -207,7 +208,12 @@ export default function PrijaveSeminarTable({
             </Tooltip>
           </Stack>
         </TableCell>
-        <TableCell>{prijave[0]?.firma_naziv}</TableCell>
+        <TableCell>
+          <FirmaLink
+            id={prijave[0]?.firma_id}
+            naziv={prijave[0]?.firma_naziv}
+          />
+        </TableCell>
         <TableCell>{prijave[0]?.firma_email}</TableCell>
         <TableCell>{prijave[0]?.firma_telefon}</TableCell>
         <TableCell>

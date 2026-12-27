@@ -39,7 +39,7 @@ Error → status mapping: see "Rules" in `AGENTS.md`.
 
 - `main.tsx`: ClerkProvider → BrowserRouter → LocalizationProvider → `App`
 - `App.tsx`: QueryClient + routes. Everything is behind Clerk sign-in.
-- Routes: `/pretrage` (firma search, home), `/firma/:id`, `/seminari`,
+- Routes: `/pretrage` (firma search, home), `/firma/:id`, `/seminari`, `/seminar/:id`,
   `/racuni` (v1), `/racuni-v2` (flag), `/audit-log`
 - Server state: TanStack Query. Client state: Zustand
   (`store/pretragaParameters.store.ts`, v1 `Racun/store`).

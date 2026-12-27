@@ -16,6 +16,7 @@ const Lookups = lazy(() => import("./pages/Lookups"));
 const Pretrage = lazy(() => import("./pages/Pretrage"));
 const Racuni = lazy(() => import("./pages/Racuni"));
 const RacuniV2 = lazy(() => import("./pages/RacuniV2"));
+const Seminar = lazy(() => import("./pages/Seminar"));
 const Seminari = lazy(() => import("./pages/Seminari"));
 
 function App() {
@@ -44,6 +45,7 @@ function App() {
               <Route path="/firma" element={<Firma />} />
               <Route path="/firma/:id" element={<Firma />} />
               <Route path="/seminari" element={<Seminari />} />
+              <Route path="/seminar/:id" element={<Seminar />} />
               <Route path="/audit-log" element={<AuditLog />} />
               <Route path="/sifarnici/:entity?" element={<Lookups />} />
             </Routes>

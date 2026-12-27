@@ -6,6 +6,7 @@ import {
 } from "material-react-table";
 import { useMemo } from "react";
 import { formatDatumi, formatToRSDNumber } from "../../utils/helpers";
+import { SeminarLink } from "./SeminarLink";
 
 export default function FirmaSeminarSubTable({
   seminars,
@@ -28,6 +29,12 @@ export default function FirmaSeminarSubTable({
       {
         accessorKey: "naziv",
         header: "Naziv seminara",
+        Cell: ({ row }) => (
+          <SeminarLink
+            id={row.original.seminar_id}
+            naziv={row.original.naziv}
+          />
+        ),
       },
       {
         accessorFn: (originalRow) => formatDatumi(originalRow.datumi),

@@ -14,12 +14,18 @@ const chartColors = {
 export default function FirmaSeminarCharts({
   data,
 }: {
-  data: SeminarDetail[];
+  data: Pick<
+    SeminarDetail,
+    | "naziv"
+    | "onlineCena"
+    | "offlineCena"
+    | "onlineUcesnici"
+    | "offlineUcesnici"
+  >[];
 }) {
   const chartData = useMemo(() => {
     const onlineData: number[] = [];
     const offlineData: number[] = [];
-    const xAxisData: string[] = [];
     let totalOnlineRevenue = 0;
     let totalOfflineRevenue = 0;
 
@@ -31,7 +37,6 @@ export default function FirmaSeminarCharts({
 
       onlineData.push(onlineRevenue);
       offlineData.push(offlineRevenue);
-      xAxisData.push(seminar.naziv || "N/A");
 
       totalOnlineRevenue += onlineRevenue;
       totalOfflineRevenue += offlineRevenue;
@@ -42,7 +47,7 @@ export default function FirmaSeminarCharts({
       { id: 1, label: "Offline Zarada", value: totalOfflineRevenue },
     ];
 
-    return { onlineData, offlineData, xAxisData, pieChartData };
+    return { onlineData, offlineData, pieChartData };
   }, [data]);
 
   if (!data || data.length === 0) {
@@ -70,7 +75,7 @@ export default function FirmaSeminarCharts({
     >
       <Box sx={{ flex: 1, minWidth: 300 }}>
         <Typography variant="h6" textAlign="center">
-          Ukupna Zarada: {totalRevenue.toLocaleString()} RSD
+          Ukupna zarada (bez PDV-a): {totalRevenue.toLocaleString()} RSD
         </Typography>
         <PieChart
           series={[
@@ -108,8 +113,11 @@ export default function FirmaSeminarCharts({
           ]}
           xAxis={[
             {
-              data: chartData.xAxisData,
+              // By position: bars with the same name would be drawn over each other.
+              data: data.map((_, index) => index),
+              valueFormatter: (index: number) => data[index]?.naziv || "N/A",
               scaleType: "band",
+              height: 80,
               tickLabelStyle: {
                 angle: 15,
                 textAnchor: "start",
@@ -117,8 +125,9 @@ export default function FirmaSeminarCharts({
               },
             },
           ]}
+          yAxis={[{ width: 80 }]}
           height={400}
-          margin={{ top: 40, bottom: 80, left: 80, right: 10 }}
+          margin={{ top: 40, bottom: 0, left: 10, right: 10 }}
           slotProps={{
             legend: {
               position: { vertical: "top", horizontal: "center" },

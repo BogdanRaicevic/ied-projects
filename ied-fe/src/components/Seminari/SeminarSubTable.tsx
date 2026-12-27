@@ -8,12 +8,11 @@ import {
   TableRow,
 } from "@mui/material";
 import type { SeminarZodType } from "ied-shared";
-import type { MRT_Row } from "material-react-table";
 import { useMemo } from "react";
 import PrijaveSeminarTable from "./PrijaveSeminarTable";
 
-const SeminarSubTable = ({ row }: { row: MRT_Row<SeminarZodType> }) => {
-  const participants = row.original.prijave;
+const SeminarSubTable = ({ seminar }: { seminar: SeminarZodType }) => {
+  const participants = seminar.prijave;
 
   const groupedParticipants = useMemo(() => {
     if (!participants) return {};
@@ -61,10 +60,10 @@ const SeminarSubTable = ({ row }: { row: MRT_Row<SeminarZodType> }) => {
             return (
               <PrijaveSeminarTable
                 key={firmaId}
-                seminarId={row.original._id || ""}
-                seminarDates={row.original.datumi ?? []}
-                seminarName={row.original.naziv}
-                tipSeminara={row.original.tipSeminara}
+                seminarId={seminar._id || ""}
+                seminarDates={seminar.datumi ?? []}
+                seminarName={seminar.naziv}
+                tipSeminara={seminar.tipSeminara}
                 prijave={prijave}
               />
             );

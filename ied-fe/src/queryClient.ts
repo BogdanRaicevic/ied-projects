@@ -9,7 +9,7 @@ declare module "@tanstack/react-query" {
   }
 }
 
-const getErrorMessage = (error: Error): string => {
+export const getErrorMessage = (error: Error): string => {
   // Offline, Clerk fails to give a token before axios sends anything.
   if (
     ClerkOfflineError.is(error) ||

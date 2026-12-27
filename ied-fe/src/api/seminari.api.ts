@@ -57,7 +57,7 @@ export const fetchSeminari = async (
   return response.data;
 };
 
-export const fetchSeminarById = async (id: string) => {
+export const fetchSeminarById = async (id: string): Promise<SeminarZodType> => {
   const response = await axiosInstanceWithAuth.get(`/api/seminari/${id}`);
 
   return response.data;
