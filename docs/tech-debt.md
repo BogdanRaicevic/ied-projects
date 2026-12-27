@@ -14,7 +14,7 @@ Each item: what happens, how likely it is, and the fix.
   user to reload.
 - **Text typed while a firma save is running is lost.** `reset(savedCompany)` in `FirmaForm`
   replaces it with the saved version. Rare, the save takes a fraction of a second. Fix:
-  disable the fields while saving.
+  `inert={isSubmitting}` on the form, as in `SeminarForm`.
 - **The Firme table on Pretrage sorts and filters only the page on screen.** The rows come
   one page at a time, so a name on another page is not found. It also stays old after a firma
   is edited in another browser tab. Fix: same as in `ZaposleniPretrageTable` and
