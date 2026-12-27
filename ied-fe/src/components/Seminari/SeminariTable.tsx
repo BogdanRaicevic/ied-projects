@@ -146,6 +146,7 @@ export default function SeminariTable({
   const table = useMaterialReactTable({
     columns,
     data,
+    getRowId: (seminar) => seminar._id ?? "", // a reload must not move an open row to another seminar
     enableColumnFilterModes: true,
     enableColumnOrdering: true,
     enableColumnPinning: true,

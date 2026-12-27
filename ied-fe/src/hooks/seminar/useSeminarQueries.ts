@@ -23,10 +23,14 @@ export const useGetAllSeminari = () =>
     refetchOnMount: true,
   });
 
+// A seminar opens in its own browser tab; reload on return to show changes made in another one.
+const reloadOnReturn = { refetchOnMount: true, refetchOnWindowFocus: true };
+
 export const useGetSeminar = (id: string) =>
   useQuery({
     queryKey: seminarKeys.detail(id),
     queryFn: () => fetchSeminarById(id),
+    ...reloadOnReturn,
   });
 
 export function useSearchSeminari(params: {
@@ -39,6 +43,7 @@ export function useSearchSeminari(params: {
   return useQuery({
     queryKey: seminarKeys.search({ pageSize, pageIndex, queryParameters }),
     queryFn: () => fetchSeminari(pageSize, pageIndex, queryParameters),
+    ...reloadOnReturn,
   });
 }
 
@@ -56,5 +61,6 @@ export function useSearchFirmaSeminari(params: {
       queryParameters,
     }),
     queryFn: () => fetchFirmaSeminari(pageSize, pageIndex, queryParameters),
+    ...reloadOnReturn,
   });
 }

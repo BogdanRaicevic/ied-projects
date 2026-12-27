@@ -108,6 +108,7 @@ export default function FirmaSeminarTable({
       pagination,
     },
     data: tableData,
+    getRowId: (firma) => firma.firmaId,
     enableColumnFilterModes: true,
     enableColumnOrdering: true,
     enableColumnPinning: true,
