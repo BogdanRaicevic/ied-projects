@@ -13,6 +13,7 @@ import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import SeminarForm from "./SeminarForm";
 import SeminariTableActionCell from "./SeminariTableActionCell";
+import { SeminarLink } from "./SeminarLink";
 import SeminarSubTable from "./SeminarSubTable";
 
 export default function SeminariTable({
@@ -87,6 +88,9 @@ export default function SeminariTable({
     {
       header: "Naziv Seminara",
       accessorKey: "naziv",
+      Cell: ({ row }) => (
+        <SeminarLink id={row.original._id} naziv={row.original.naziv} />
+      ),
     },
     {
       header: "Predavač",
@@ -133,7 +137,7 @@ export default function SeminariTable({
   const renderDetailPanel = useCallback(
     ({ row }: { row: MRT_Row<SeminarZodType> }) => (
       <Box sx={{ padding: "16px" }}>
-        <SeminarSubTable row={row} />
+        <SeminarSubTable seminar={row.original} />
       </Box>
     ),
     [],
@@ -174,6 +178,7 @@ export default function SeminariTable({
         maxWidth="lg"
       >
         <DialogContent>
+          <h1>Izmeni seminar</h1>
           <SeminarForm
             onDialogClose={handleSubmitSuccess}
             seminar={selectedSeminar}

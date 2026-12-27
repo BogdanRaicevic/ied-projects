@@ -8,6 +8,7 @@ import type {
 import {
   fetchAllSeminari,
   fetchFirmaSeminari,
+  fetchSeminarById,
   fetchSeminari,
 } from "../../api/seminari.api";
 import { seminarKeys } from "../queryKeys";
@@ -20,6 +21,12 @@ export const useGetAllSeminari = () =>
     staleTime: Infinity,
     gcTime: Infinity,
     refetchOnMount: true,
+  });
+
+export const useGetSeminar = (id: string) =>
+  useQuery({
+    queryKey: seminarKeys.detail(id),
+    queryFn: () => fetchSeminarById(id),
   });
 
 export function useSearchSeminari(params: {

@@ -94,6 +94,7 @@ export default function Seminari() {
                 >
                   <DialogContent>
                     <Box sx={{ p: 2 }}>
+                      <h1>Kreiraj seminar</h1>
                       <SeminarForm
                         onSuccess={() => {
                           setCreateSeminar(false);

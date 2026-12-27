@@ -14,6 +14,7 @@ export const seminarKeys = {
   all: ["seminari"] as const,
   // Not under "seminari": every prijava refreshes that.
   options: ["seminar-options"] as const,
+  detail: (id: string) => [...seminarKeys.all, "detail", id] as const,
   search: (params: object) => [...seminarKeys.all, "search", params] as const,
   firmaSeminari: (params: object) =>
     [...seminarKeys.all, "firma-seminari", params] as const,
