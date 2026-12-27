@@ -268,7 +268,10 @@ export const searchFirmaSeminars = async (
   pageSize: number = 50,
   queryParams: FirmaSeminarSearchParams,
 ) => {
-  // Step 1: Query and filter Firma collection
+  // Step 1: Count učesnici from the seminari; most firme never had a prijava
+  const seminarAggregation = await aggregateSeminarsByFirma(queryParams);
+
+  // Step 2: Load the firme found there that match the firma filters
   const firmaQuery = await createFirmaQuery({
     imeFirme: queryParams.nazivFirme,
     tipoviFirme: queryParams.tipFirme,
@@ -285,37 +288,29 @@ export const searchFirmaSeminars = async (
     tip_firme: { tip_firme: string } | null;
     delatnost: { delatnost: string } | null;
   };
-  const allMatchingFirmas = (await Firma.find(firmaQuery, {
-    _id: 1,
-    naziv_firme: 1,
-    e_mail: 1,
-    mesto: 1,
-    tip_firme: 1,
-    delatnost: 1,
-  })
+  const matchingFirmas = (await Firma.find(
+    {
+      $and: [
+        firmaQuery,
+        { _id: { $in: seminarAggregation.map((item) => item.firmaId) } },
+      ],
+    },
+    {
+      _id: 1,
+      naziv_firme: 1,
+      e_mail: 1,
+      mesto: 1,
+      tip_firme: 1,
+      delatnost: 1,
+    },
+  )
     .populate("mesto", "naziv_mesto")
     .populate("tip_firme", "tip_firme")
     .populate("delatnost", "delatnost")
     .lean()) as unknown as FirmaProjection[];
 
-  if (allMatchingFirmas.length === 0) {
-    return {
-      firmas: [],
-      totalDocuments: 0,
-      totalPages: 0,
-    };
-  }
-
-  const firmaIds = allMatchingFirmas.map((f) => f._id as Types.ObjectId);
-
-  // Step 2: Aggregate seminars for these firmas
-  const seminarAggregation = await aggregateSeminarsByFirma(
-    firmaIds,
-    queryParams,
-  );
-
   // Step 3: Join firma metadata with seminar aggregations in TypeScript
-  const firmaMap = new Map(allMatchingFirmas.map((f) => [f._id.toString(), f]));
+  const firmaMap = new Map(matchingFirmas.map((f) => [f._id.toString(), f]));
 
   const enrichedData = seminarAggregation
     .map((aggData) => {
@@ -404,7 +399,6 @@ type SeminarAggregationItem = {
 
 // Helper: Aggregate seminars by firma
 const aggregateSeminarsByFirma = async (
-  firmaIds: Types.ObjectId[],
   queryParams: FirmaSeminarSearchParams,
 ) => {
   const pipeline: PipelineStage[] = [];
@@ -436,15 +430,7 @@ const aggregateSeminarsByFirma = async (
     pipeline.push({ $match: seminarMatch });
   }
 
-  // Unwind prijave and filter by firma IDs
-  pipeline.push(
-    { $unwind: "$prijave" },
-    {
-      $match: {
-        "prijave.firma_id": { $in: firmaIds },
-      },
-    },
-  );
+  pipeline.push({ $unwind: "$prijave" });
 
   // Group by (firma, seminar) to calculate counts per seminar. A no-show keeps
   // the seminar in the list (it may be paid) but is not a participant.
