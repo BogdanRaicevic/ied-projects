@@ -125,4 +125,33 @@ describe("seminar.service searchFirmaSeminars", () => {
     expect(await page(0)).toEqual({ nazivi: ["Maja", "Ana"], ...totals });
     expect(await page(1)).toEqual({ nazivi: ["Vera"], ...totals });
   });
+
+  it("always lists a firma's seminari from the same day in the same order", async () => {
+    const firma = await Firma.create({ naziv_firme: "Isti dan" });
+    const ids = Array.from({ length: 6 }, () => new Types.ObjectId());
+    await Seminar.insertMany(
+      ids.toReversed().map((_id) => ({
+        _id,
+        naziv: "Isti dan",
+        datumi: [new Date("2026-05-05")],
+        prijave: [
+          {
+            firma_id: firma._id,
+            firma_naziv: firma.naziv_firme,
+            zaposleni_id: new Types.ObjectId(),
+            prisustvo: "online",
+          },
+        ],
+      })),
+    );
+
+    const { firmas } = await searchFirmaSeminars(
+      0,
+      10,
+      FirmaSeminarSearchParamsSchema.parse({ nazivSeminara: "Isti dan" }),
+    );
+    expect(firmas[0]?.seminars.map((s) => String(s.seminar_id))).toEqual(
+      ids.map(String),
+    );
+  });
 });

@@ -80,9 +80,8 @@ all 12 report runs match the old code on local data. The other runs are the name
 
 - [x] **The firma report loaded all 23280 firme to show 25.** Only 1275 ever had a prijava, so it now
   counts from the seminari first and loads only those firme: about 350 → 50 ms on local data.
-- [ ] **The firma report lists a firma's seminari from the same day in random order.** They can swap
-  places on every reload. Reproduced. Fix: add `"_id.seminar_id": 1` to the `$sort` in
-  `aggregateSeminarsByFirma`.
+- [x] **The firma report lists a firma's seminari from the same day in random order.** They swapped
+  places on every reload. Fix: add `"_id.seminar_id": 1` to the `$sort` in `aggregateSeminarsByFirma`.
 - [ ] **`seminar.service.ts` has code it doesn't need.** `transformPrijavaToDb` and
   `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
 - [x] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
@@ -141,6 +140,7 @@ the rest comes from reading the code. Counts are from the local copy of the data
   around them, and the ones that don't go stale (see "The Firme table on Pretrage" above).
   Rule: data is fresh by default; a query that may be older says so with `staleTime`.
   Fix: remove both `refetchOn…: false` defaults, give lookups a long `staleTime`, delete the workarounds.
+  Already done for seminari (`reloadOnReturn`, `getRowId`); delete `reloadOnReturn` here too.
   Only after 1 and 2, so a reload can't touch typed text. To decide: it changes the `QueryClient` defaults.
 - [ ] **6. `FirmaForm` builds its fields from `firmaFormMetadata`,** but `tip_firme`, `delatnost`, `mesto`
   and `e_mail` already need special cases. Rule: write form fields out by hand.

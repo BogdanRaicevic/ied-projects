@@ -469,7 +469,7 @@ const aggregateSeminarsByFirma = async (
     },
   });
 
-  pipeline.push({ $sort: { datumi: -1 } });
+  pipeline.push({ $sort: { datumi: -1, "_id.seminar_id": 1 } });
 
   // Group by firma and collect seminars
   pipeline.push({
