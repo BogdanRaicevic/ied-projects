@@ -71,9 +71,13 @@ on purpose: both get replaced.
 Prototyped on a scratch copy: all 226 backend tests pass, and 47 of 51 search and export runs plus
 all 12 report runs match the old code on local data. The other runs are the name-filter fixes above.
 
-- [ ] **`seminar.service.ts`, 695 → about 460 lines.** The report loads all 23279 companies with
-  three lookups to show 50. Load names, page, then load details for that page: about 400 → 100 ms.
-  `transformPrijavaToDb` and `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
+- [x] **The firma report loaded all 23280 firme to show 25.** Only 1275 ever had a prijava, so it now
+  counts from the seminari first and loads only those firme: about 350 → 50 ms on local data.
+- [ ] **The firma report lists a firma's seminari from the same day in random order.** They can swap
+  places on every reload. Reproduced. Fix: add `"_id.seminar_id": 1` to the `$sort` in
+  `aggregateSeminarsByFirma`.
+- [ ] **`seminar.service.ts` has code it doesn't need.** `transformPrijavaToDb` and
+  `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
 - [x] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
   helper for the repeated "in or not in, if any are selected" blocks.
 - [x] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is

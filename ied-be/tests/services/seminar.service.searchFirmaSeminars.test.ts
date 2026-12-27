@@ -94,4 +94,35 @@ describe("seminar.service searchFirmaSeminars", () => {
     expect(await nazivi([DIREKTOR, PRAVNIK])).toEqual(["Alfa", "Beta"]);
     expect(await nazivi([])).toEqual(["Alfa", "Beta"]);
   });
+
+  it("sorts by učesnici, then by name, and pages through only the firme with a prijava", async () => {
+    const [vera, ana, maja] = await Firma.create([
+      { naziv_firme: "Vera" },
+      { naziv_firme: "Ana" },
+      { naziv_firme: "Maja" },
+      { naziv_firme: "Bez prijave" },
+    ]);
+    const obrisana = { _id: new Types.ObjectId(), naziv_firme: "Obrisana" };
+    await Seminar.create({
+      naziv: "Redosled",
+      prijave: [vera, ana, maja, maja, obrisana].map((firma) => ({
+        firma_id: firma?._id,
+        firma_naziv: firma?.naziv_firme,
+        zaposleni_id: new Types.ObjectId(),
+        prisustvo: "online",
+      })),
+    });
+    const page = async (pageIndex: number) => {
+      const { firmas, ...totals } = await searchFirmaSeminars(
+        pageIndex,
+        2,
+        FirmaSeminarSearchParamsSchema.parse({ nazivSeminara: "Redosled" }),
+      );
+      return { nazivi: firmas.map((f) => f.naziv), ...totals };
+    };
+
+    const totals = { totalDocuments: 3, totalPages: 2 };
+    expect(await page(0)).toEqual({ nazivi: ["Maja", "Ana"], ...totals });
+    expect(await page(1)).toEqual({ nazivi: ["Vera"], ...totals });
+  });
 });
