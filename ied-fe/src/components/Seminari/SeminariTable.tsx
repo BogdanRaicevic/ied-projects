@@ -4,19 +4,20 @@ import type { SeminarQueryParams, SeminarZodType } from "ied-shared";
 import {
   MaterialReactTable,
   type MRT_ColumnDef,
-  type MRT_PaginationState,
   type MRT_Row,
   useMaterialReactTable,
 } from "material-react-table";
-import { useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
+import { useSearchPagination } from "../../hooks/useSearchPagination";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import SeminarForm from "./SeminarForm";
 import SeminariTableActionCell from "./SeminariTableActionCell";
 import { SeminarLink } from "./SeminarLink";
 import SeminarSubTable from "./SeminarSubTable";
 
-export default function SeminariTable({
+// memo: the page renders on every letter typed in a filter.
+export default memo(function SeminariTable({
   queryParameters,
 }: {
   queryParameters: SeminarQueryParams;
@@ -24,12 +25,13 @@ export default function SeminariTable({
   const [editSeminar, setEditSeminar] = useState(false);
   const [selectedSeminar, setSelectedSeminar] = useState<SeminarZodType>();
 
-  const [pagination, setPagination] = useState<MRT_PaginationState>({
-    pageIndex: 0,
-    pageSize: 25,
-  });
+  const [pagination, setPagination] = useSearchPagination(queryParameters);
 
-  const { data: seminars, isLoading } = useSearchSeminari({
+  const {
+    data: seminars,
+    isLoading,
+    isFetching,
+  } = useSearchSeminari({
     pageSize: pagination.pageSize,
     pageIndex: pagination.pageIndex,
     queryParameters,
@@ -158,7 +160,7 @@ export default function SeminariTable({
     state: {
       pagination,
       isLoading,
-      showProgressBars: isLoading,
+      showProgressBars: isFetching,
     },
     rowCount: documents,
     enableExpanding: true,
@@ -188,4 +190,4 @@ export default function SeminariTable({
       </Dialog>
     </>
   );
-}
+});
