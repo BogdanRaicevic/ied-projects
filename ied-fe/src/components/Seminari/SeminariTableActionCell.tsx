@@ -3,7 +3,14 @@ import EditIcon from "@mui/icons-material/Edit";
 import ForwardToInboxIcon from "@mui/icons-material/ForwardToInbox";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import TableViewIcon from "@mui/icons-material/TableView";
-import { Box, SpeedDial, SpeedDialAction, SpeedDialIcon } from "@mui/material";
+import {
+  Box,
+  Button,
+  SpeedDial,
+  SpeedDialAction,
+  SpeedDialIcon,
+  Stack,
+} from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
 import type { SeminarZodType } from "ied-shared";
 import { memo, useMemo, useState } from "react";
@@ -49,10 +56,12 @@ const SeminariTableActionCell = memo(
     seminar,
     onEdit,
     onDeleted,
+    asButtons = false,
   }: {
     seminar: Partial<SeminarZodType>;
     onEdit?: (seminar: Partial<SeminarZodType>) => void;
     onDeleted?: () => void;
+    asButtons?: boolean;
   }) => {
     const prijave = useMemo(
       () => (seminar.prijave ?? []).filter((prijava) => !prijava.noShow),
@@ -205,11 +214,12 @@ const SeminariTableActionCell = memo(
       });
     };
 
-    const speedDialActions = [
+    const actions = [
       ...(onEdit
         ? [
             {
               icon: <EditIcon color="info" />,
+              color: "info" as const,
               name: "Izmeni",
               onClick: () => onEdit(seminar),
             },
@@ -217,66 +227,88 @@ const SeminariTableActionCell = memo(
         : []),
       {
         icon: <PictureAsPdfIcon color="secondary" />,
+        color: "secondary" as const,
         name: "Generiši PDF sertifikate",
         onClick: handleOpenCertificateDialog,
       },
       {
         icon: <ForwardToInboxIcon color="secondary" />,
+        color: "secondary" as const,
         name: "Export učesnika",
         onClick: () => handleExportUcesnikaSeminara(seminar),
       },
       {
         icon: <TableViewIcon color="secondary" />,
+        color: "secondary" as const,
         name: "Export tabele",
         onClick: () => handleExportSeminarTable(seminar),
       },
       {
         icon: <DeleteIcon color="error" />,
+        color: "error" as const,
         name: "Obriši",
         onClick: () => seminar._id && handleDelete(seminar._id),
       },
     ];
 
     return (
-      <Box sx={{ position: "relative", height: 50, width: 50 }}>
-        <SpeedDial
-          ariaLabel="Akcije za seminar"
-          direction="right"
-          icon={<SpeedDialIcon />}
-          open={isSpeedDialOpen}
-          onOpen={openSpeedDial}
-          onClose={closeSpeedDial}
-          FabProps={{ size: "small" }}
-          sx={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            "& .MuiSpeedDial-actions": {
-              alignItems: "center",
-              backgroundColor: "rgba(33, 33, 33, 0.94)",
-              borderRadius: 999,
-            },
-            "& .MuiSpeedDial-actionsClosed": {
-              backgroundColor: "transparent",
-            },
-          }}
-        >
-          {speedDialActions.map((action) => (
-            <SpeedDialAction
-              key={action.name}
-              icon={action.icon}
-              slotProps={{
-                tooltip: {
-                  title: action.name,
+      <>
+        {asButtons ? (
+          <Stack direction="row" spacing={2}>
+            {actions.map((action) => (
+              <Button
+                key={action.name}
+                variant="outlined"
+                color={action.color}
+                startIcon={action.icon}
+                onClick={action.onClick}
+              >
+                {action.name}
+              </Button>
+            ))}
+          </Stack>
+        ) : (
+          <Box sx={{ position: "relative", height: 50, width: 50 }}>
+            <SpeedDial
+              ariaLabel="Akcije za seminar"
+              direction="right"
+              icon={<SpeedDialIcon />}
+              open={isSpeedDialOpen}
+              onOpen={openSpeedDial}
+              onClose={closeSpeedDial}
+              FabProps={{ size: "small" }}
+              sx={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                "& .MuiSpeedDial-actions": {
+                  alignItems: "center",
+                  backgroundColor: "rgba(33, 33, 33, 0.94)",
+                  borderRadius: 999,
+                },
+                "& .MuiSpeedDial-actionsClosed": {
+                  backgroundColor: "transparent",
                 },
               }}
-              onClick={() => {
-                closeSpeedDial();
-                action.onClick();
-              }}
-            />
-          ))}
-        </SpeedDial>
+            >
+              {actions.map((action) => (
+                <SpeedDialAction
+                  key={action.name}
+                  icon={action.icon}
+                  slotProps={{
+                    tooltip: {
+                      title: action.name,
+                    },
+                  }}
+                  onClick={() => {
+                    closeSpeedDial();
+                    action.onClick();
+                  }}
+                />
+              ))}
+            </SpeedDial>
+          </Box>
+        )}
         <CertificateNumberDialog
           open={isCertificateDialogOpen}
           title="Postavi početni broj za PDF sertifikate"
@@ -291,7 +323,7 @@ const SeminariTableActionCell = memo(
           onClose={handleCloseCertificateDialog}
           onConfirm={handleGenerateCertificates}
         />
-      </Box>
+      </>
     );
   },
 );

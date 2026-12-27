@@ -45,6 +45,7 @@ export default function Seminar() {
           </Alert>
         )}
         <SeminariTableActionCell
+          asButtons
           seminar={seminar}
           onDeleted={() => navigate("/seminari")}
         />
