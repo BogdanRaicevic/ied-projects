@@ -1,4 +1,8 @@
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type UseQueryResult,
+  useQuery,
+} from "@tanstack/react-query";
 import type {
   FirmaSeminarResult,
   FirmaSeminarSearchParams,
@@ -44,6 +48,7 @@ export function useSearchSeminari(params: {
   return useQuery({
     queryKey: seminarKeys.search({ pageSize, pageIndex, queryParameters }),
     queryFn: () => fetchSeminari(pageSize, pageIndex, queryParameters),
+    placeholderData: keepPreviousData,
     ...reloadOnReturn,
   });
 }
@@ -62,6 +67,7 @@ export function useSearchFirmaSeminari(params: {
       queryParameters,
     }),
     queryFn: () => fetchFirmaSeminari(pageSize, pageIndex, queryParameters),
+    placeholderData: keepPreviousData,
     ...reloadOnReturn,
   });
 }

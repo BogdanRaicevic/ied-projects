@@ -15,46 +15,40 @@ import ParametriPretrageFirmaSeminar from "../components/Seminari/ParametriPretr
 import { ParametriPretrageSeminar } from "../components/Seminari/ParametriPretrageSeminar";
 import SeminarForm from "../components/Seminari/SeminarForm";
 import SeminariTable from "../components/Seminari/SeminariTable";
+import { useDebounced } from "../hooks/useDebounced";
 
 export default function Seminari() {
-  const [searchSeminariParameters, setSearchSeminariParameters] =
-    useState<SeminarQueryParams>({
-      naziv: "",
-      predavac: "",
-      lokacija: "",
-      datumOd: subMonths(new Date(), 3),
-      datumDo: addMonths(new Date(), 3),
-      tipSeminara: [],
-    });
-  const [firmaSeminarParams, setFirmaSeminarParams] =
-    useState<FirmaSeminarSearchParams>({
-      nazivFirme: "",
-      nazivSeminara: "",
-      tipFirme: [],
-      delatnost: [],
-      radnaMesta: [],
-      velicineFirme: [],
-      predavac: "",
-      datumDo: addMonths(new Date(), 1),
-      tipSeminara: [],
-    });
+  const [seminarFilters, setSeminarFilters] = useState<SeminarQueryParams>({
+    naziv: "",
+    predavac: "",
+    lokacija: "",
+    datumOd: subMonths(new Date(), 3),
+    datumDo: addMonths(new Date(), 3),
+    tipSeminara: [],
+  });
+  const [firmaFilters, setFirmaFilters] = useState<FirmaSeminarSearchParams>({
+    nazivFirme: "",
+    nazivSeminara: "",
+    tipFirme: [],
+    delatnost: [],
+    radnaMesta: [],
+    velicineFirme: [],
+    predavac: "",
+    datumDo: addMonths(new Date(), 1),
+    tipSeminara: [],
+  });
+
+  const searchedSeminarFilters = useDebounced(seminarFilters);
+  const searchedFirmaFilters = useDebounced(firmaFilters);
 
   const [tabIndex, setTabIndex] = useState(0);
   const [isPending, startTransition] = useTransition();
   const [createSeminar, setCreateSeminar] = useState(false);
 
-  const handlePretraziSeminare = (values: SeminarQueryParams) => {
-    setSearchSeminariParameters(values);
-  };
-
   const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
     startTransition(() => {
       setTabIndex(newValue);
     });
-  };
-
-  const handleSearchFirmaSeminar = (values: FirmaSeminarSearchParams) => {
-    setFirmaSeminarParams(values);
   };
 
   return (
@@ -77,7 +71,12 @@ export default function Seminari() {
           <>
             {tabIndex === 0 && (
               <Box>
-                <ParametriPretrageSeminar onSubmit={handlePretraziSeminare} />
+                <ParametriPretrageSeminar
+                  filters={seminarFilters}
+                  setFilter={(change) =>
+                    setSeminarFilters((filters) => ({ ...filters, ...change }))
+                  }
+                />
                 <Button
                   size="large"
                   variant="contained"
@@ -103,15 +102,18 @@ export default function Seminari() {
                   </DialogContent>
                 </Dialog>
 
-                <SeminariTable queryParameters={searchSeminariParameters} />
+                <SeminariTable queryParameters={searchedSeminarFilters} />
               </Box>
             )}
             {tabIndex === 1 && (
               <Box>
                 <ParametriPretrageFirmaSeminar
-                  onSubmit={handleSearchFirmaSeminar}
+                  filters={firmaFilters}
+                  setFilter={(change) =>
+                    setFirmaFilters((filters) => ({ ...filters, ...change }))
+                  }
                 />
-                <FirmaSeminarTable queryParameters={firmaSeminarParams} />
+                <FirmaSeminarTable queryParameters={searchedFirmaFilters} />
               </Box>
             )}
           </>

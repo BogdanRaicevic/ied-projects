@@ -1,42 +1,17 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { UnfoldLess } from "@mui/icons-material";
-import {
-  Alert,
-  Box,
-  Button,
-  FormControl,
-  Grid,
-  TextField,
-} from "@mui/material";
+import { Alert, Box, FormControl, Grid, TextField } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
-import { addMonths, subMonths } from "date-fns";
-import type { TipSeminaraFromDB } from "ied-shared";
-import { type SeminarQueryParams, SeminarQueryParamsSchema } from "ied-shared";
-import { Controller, useForm } from "react-hook-form";
+import type { SeminarQueryParams, TipSeminaraFromDB } from "ied-shared";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
 import MultiSelectAutocomplete from "../Autocomplete/MultiSelectAutocomplete";
 
 export function ParametriPretrageSeminar({
-  onSubmit,
+  filters,
+  setFilter,
 }: {
-  onSubmit: (data: SeminarQueryParams) => void;
+  filters: SeminarQueryParams;
+  setFilter: (change: Partial<SeminarQueryParams>) => void;
 }) {
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(SeminarQueryParamsSchema),
-    defaultValues: {
-      datumOd: subMonths(new Date(), 3),
-      datumDo: addMonths(new Date(), 3),
-    },
-  });
-
-  const handleFormSubmit = (data: SeminarQueryParams) => {
-    onSubmit(data);
-  };
-
   const { data: tipoviSeminara, isLoading, isError } = useFetchTipoviSeminara();
 
   return (
@@ -47,130 +22,72 @@ export function ParametriPretrageSeminar({
           Došlo je do greške prilikom učitavanja tipova seminara.
         </Alert>
       )}
-      <Grid
-        container
-        spacing={2}
-        component="form"
-        onSubmit={handleSubmit((data) => handleFormSubmit(data))}
-      >
+      <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid size={9} columns={12} container>
           <Grid size={4}>
-            <Controller
-              name="naziv"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Naziv seminara"
-                  variant="outlined"
-                  error={!!errors.naziv}
-                  helperText={errors.naziv?.message}
-                  fullWidth
-                />
-              )}
+            <TextField
+              value={filters.naziv}
+              onChange={(event) => setFilter({ naziv: event.target.value })}
+              label="Naziv seminara"
+              variant="outlined"
+              fullWidth
             />
           </Grid>
 
           <Grid size={4}>
-            <Controller
-              name="predavac"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Predavač"
-                  variant="outlined"
-                  error={!!errors.predavac}
-                  helperText={errors.predavac?.message}
-                  fullWidth
-                />
-              )}
+            <TextField
+              value={filters.predavac}
+              onChange={(event) => setFilter({ predavac: event.target.value })}
+              label="Predavač"
+              variant="outlined"
+              fullWidth
             />
           </Grid>
 
           <Grid size={4}>
-            <Controller
-              name="lokacija"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Lokacija"
-                  variant="outlined"
-                  error={!!errors.lokacija}
-                  helperText={errors.lokacija?.message}
-                  fullWidth
-                />
-              )}
+            <TextField
+              value={filters.lokacija}
+              onChange={(event) => setFilter({ lokacija: event.target.value })}
+              label="Lokacija"
+              variant="outlined"
+              fullWidth
             />
           </Grid>
 
           <Grid size={4}>
-            <Controller
-              name="tipSeminara"
-              control={control}
-              render={({ field }) => (
-                <MultiSelectAutocomplete<TipSeminaraFromDB>
-                  labelKey="tipSeminara"
-                  options={tipoviSeminara || []}
-                  value={field.value || []}
-                  onChange={(newValue) => field.onChange(newValue)}
-                  inputLabel="Tip seminara"
-                  inputPlaceholder={
-                    isLoading ? "Učitavanje..." : "Izaberite tipove"
-                  }
-                />
-              )}
+            <MultiSelectAutocomplete<TipSeminaraFromDB>
+              labelKey="tipSeminara"
+              options={tipoviSeminara || []}
+              value={filters.tipSeminara}
+              onChange={(tipSeminara) => setFilter({ tipSeminara })}
+              inputLabel="Tip seminara"
+              inputPlaceholder={
+                isLoading ? "Učitavanje..." : "Izaberite tipove"
+              }
             />
           </Grid>
         </Grid>
 
         <Grid size={3} columns={12} container alignItems="center">
           <FormControl fullWidth>
-            <Controller
+            <DatePicker
+              format="yyyy/MM/dd"
+              label="Početni datum"
               name="datumOd"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  format="yyyy/MM/dd"
-                  label="Početni datum"
-                  name="datumOd"
-                  value={field.value as Date | null}
-                  onChange={(date) => field.onChange(date)}
-                />
-              )}
+              value={filters.datumOd ?? null}
+              onChange={(date) => setFilter({ datumOd: date ?? undefined })}
             />
             <Box display="flex" alignItems="center" justifyContent="center">
               <UnfoldLess />
             </Box>
-            <Controller
+            <DatePicker
+              format="yyyy/MM/dd"
+              label="Krajnji datum"
               name="datumDo"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  format="yyyy/MM/dd"
-                  label="Krajnji datum"
-                  name="datumDo"
-                  value={field.value as Date | null}
-                  onChange={(date) => field.onChange(date)}
-                />
-              )}
+              value={filters.datumDo ?? null}
+              onChange={(date) => setFilter({ datumDo: date ?? undefined })}
             />
           </FormControl>
-        </Grid>
-
-        <Grid
-          size={12}
-          sx={{ textAlign: "right", mb: 2 }}
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
-        >
-          <Button size="large" variant="contained" color="info" type="submit">
-            Pretraži
-          </Button>
         </Grid>
       </Grid>
     </>

@@ -3,32 +3,33 @@ import type { FirmaSeminar, FirmaSeminarSearchParams } from "ied-shared";
 import {
   MaterialReactTable,
   type MRT_ColumnDef,
-  type MRT_PaginationState,
   useMaterialReactTable,
 } from "material-react-table";
-import { useMemo, useState } from "react";
+import { memo, useMemo } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { useSearchFirmaSeminari } from "../../hooks/seminar/useSeminarQueries";
+import { useSearchPagination } from "../../hooks/useSearchPagination";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
 import FirmaSeminarCharts from "./FirmaSeminarCharts";
 import FirmaSeminarSubTable from "./FirmaSeminarSubTable";
 
-export default function FirmaSeminarTable({
+// memo: the page renders on every letter typed in a filter.
+export default memo(function FirmaSeminarTable({
   queryParameters,
 }: {
   queryParameters: FirmaSeminarSearchParams;
 }) {
-  const [pagination, setPagination] = useState<MRT_PaginationState>({
-    pageIndex: 0,
-    pageSize: 25,
-  });
+  const [pagination, setPagination] = useSearchPagination(queryParameters);
 
-  const { data: firmaSeminars, isLoading: isLoadingSeminars } =
-    useSearchFirmaSeminari({
-      pageSize: pagination.pageSize,
-      pageIndex: pagination.pageIndex,
-      queryParameters,
-    });
+  const {
+    data: firmaSeminars,
+    isLoading,
+    isFetching,
+  } = useSearchFirmaSeminari({
+    pageSize: pagination.pageSize,
+    pageIndex: pagination.pageIndex,
+    queryParameters,
+  });
 
   const seminariTableColumns: MRT_ColumnDef<FirmaSeminar>[] = [
     {
@@ -103,8 +104,8 @@ export default function FirmaSeminarTable({
       [],
     ),
     state: {
-      isLoading: isLoadingSeminars,
-      showProgressBars: isLoadingSeminars,
+      isLoading,
+      showProgressBars: isFetching,
       pagination,
     },
     data: tableData,
@@ -129,4 +130,4 @@ export default function FirmaSeminarTable({
   });
 
   return <MaterialReactTable table={table} />;
-}
+});

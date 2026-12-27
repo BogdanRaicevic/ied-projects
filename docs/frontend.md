@@ -41,6 +41,8 @@ the table.
 - Filters are not a form. Pretrage has no search button: inputs write to `filters` in
   `store/pretragaParameters.store.ts`, and the tables, the export and "Zapamti pretragu" read it.
   Tables read it through `useSearchFilters`, which waits until typing stops.
+  Seminari works the same, but only that page uses its filters, so they are its `useState` and the
+  tables get them through `useDebounced`.
 - `localStorage` is only the store's backup for a reload (Zustand `persist`). Components don't touch it.
 
 ## Forms
