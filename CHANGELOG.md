@@ -1,3 +1,19 @@
+## [1.42.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.41.0...v1.42.0) (2026-12-27)
+
+### Features
+
+* **ied-fe:** add a seminar page with editing, earnings charts and prijave ([3bc9dea](https://github.com/BogdanRaicevic/ied-projects/commit/3bc9dea2b62769fcf77ed546bb36595b9aaf215b))
+* **ied-fe:** create a seminar at /seminar and show a not-found page for missing records ([76297c1](https://github.com/BogdanRaicevic/ied-projects/commit/76297c1c1833a40e1290527aecd28fd26cb5a0e3))
+* **ied-fe:** search seminari and firme as the filters change ([3e8b218](https://github.com/BogdanRaicevic/ied-projects/commit/3e8b218718ebcc6045d5dc8b48e0a96410363abe))
+* **ied-fe:** show seminar actions as buttons and align the seminar form ([06d20b0](https://github.com/BogdanRaicevic/ied-projects/commit/06d20b045067514704047381548d958f591fbf18))
+* **ied-fe:** show seminar actions as buttons on the seminar page ([5aa6ea8](https://github.com/BogdanRaicevic/ied-projects/commit/5aa6ea821d4bc6d03e7f6ddfe433d81fb9d21ce7))
+
+### Bug Fixes
+
+* **ied-fe:** lock the seminar form while saving and show the saved tip seminara ([1098f66](https://github.com/BogdanRaicevic/ied-projects/commit/1098f667c8b5955ac8809c7dca8ad32498d5fb9f))
+* **ied-fe:** start the firma report from the first recorded seminar ([59ad18f](https://github.com/BogdanRaicevic/ied-projects/commit/59ad18f3cc3940e5373f5ab2ccd6591120c28ee0))
+* reload seminari on return to the tab and keep open rows in place ([d186169](https://github.com/BogdanRaicevic/ied-projects/commit/d1861690eac1d07a51b59e377326606d5aa54f87))
+
 ## [1.41.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.40.0...v1.41.0) (2026-12-26)
 
 ### Features
