@@ -246,7 +246,7 @@ importers:
         specifier: ^13.2.0
         version: 13.2.0(semantic-release@26.0.3(supports-color@7.2.0))
       conventional-changelog-conventionalcommits:
-        specifier: ^10.4.2
+        specifier: ^10.4.3
         version: 10.4.3
       fallow:
         specifier: ^3.59.1
