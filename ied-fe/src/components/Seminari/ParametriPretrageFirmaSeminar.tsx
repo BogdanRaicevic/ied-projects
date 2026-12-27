@@ -1,7 +1,7 @@
 import { UnfoldLess } from "@mui/icons-material";
 import { Box, Button, FormControl, Grid, TextField } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
-import { addMonths } from "date-fns";
+import { addMonths, min } from "date-fns";
 import type {
   DelatnostFromDBType,
   FirmaSeminarSearchParams,
@@ -11,6 +11,7 @@ import type {
 } from "ied-shared";
 import { Controller, useForm } from "react-hook-form";
 import { useGetRadnaMesta } from "../../hooks/radnoMesto/useRadnoMestoQueries";
+import { useGetAllSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
 import AutocompleteMultiple from "../Autocomplete/Multiple";
@@ -24,6 +25,9 @@ export default function ParametriPretrageFirmaSeminar({
   const { delatnosti, tipoviFirme, velicineFirme } = useFetchPretragaData();
   const { data: radnaMesta } = useGetRadnaMesta();
   const { data: tipoviSeminara, isLoading } = useFetchTipoviSeminara();
+  const { data: seminari } = useGetAllSeminari();
+  const datumi = seminari?.flatMap((seminar) => seminar.datumi ?? []) ?? [];
+  const firstDate = datumi.length > 0 ? min(datumi) : null;
 
   const { control, handleSubmit, register } = useForm<FirmaSeminarSearchParams>(
     {
@@ -34,7 +38,6 @@ export default function ParametriPretrageFirmaSeminar({
         delatnost: [],
         radnaMesta: [],
         velicineFirme: [],
-        datumOd: new Date(),
         datumDo: addMonths(new Date(), 1),
         predavac: "",
       },
@@ -165,7 +168,8 @@ export default function ParametriPretrageFirmaSeminar({
                 <DatePicker
                   format="yyyy/MM/dd"
                   label="Startni datum seminara"
-                  value={field.value}
+                  // No start date means from the first seminar, so show that date.
+                  value={field.value ?? firstDate}
                   onChange={(date) => field.onChange(date)}
                   slotProps={{ textField: { fullWidth: true } }}
                 />
