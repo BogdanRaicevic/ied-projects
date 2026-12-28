@@ -180,6 +180,11 @@ the rest comes from reading the code. Counts are from the local copy of the data
 
 ## Accepted, rare
 
+- **Two hierarchy edits at the same moment can store a loop or a missing parent.** Two users
+  set A under B and B under A together, or one deletes a parent while another adds a child under
+  it. Each check passes on the old data, so both saves succeed. A loop shows as roots and blocks
+  deleting both rows until one parent is cleared. A missing parent shows as a root. Fix: serialize
+  hierarchy writes, or a version check that both writes must pass.
 - **Seminar deleted at the same moment someone is transferred to it.** The old registration
   stays locked as "Prebačeno na" with no button to undo it. Fix: a transaction, which needs
   MongoDB to run as a replica set.

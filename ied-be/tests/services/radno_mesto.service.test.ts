@@ -129,6 +129,15 @@ describe("radna_mesta.service", () => {
       ).toBe("duplicate");
     });
 
+    it("a name-only rename keeps the parent", async () => {
+      const { ids } = await seed(["Keep Parent", "Keep Child"]);
+      await RadnoMesto.updateOne({ _id: ids[1] }, { parent: ids[0] });
+
+      expect(
+        await renameRadnoMesto(ids[1]!, { radno_mesto: "Keep Renamed" }),
+      ).toEqual({ _id: ids[1], radno_mesto: "Keep Renamed", parent: ids[0] });
+    });
+
     it("rejects itself or its own descendant as parent", async () => {
       const { ids } = await seed(["Loop A", "Loop B"]);
       await RadnoMesto.updateOne({ _id: ids[1] }, { parent: ids[0] });

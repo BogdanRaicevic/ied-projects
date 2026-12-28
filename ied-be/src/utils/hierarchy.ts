@@ -8,7 +8,7 @@ type Row = WithParent & { _id: Types.ObjectId };
 export const parentFits = async <T extends WithParent>(
   model: Model<T>,
   id: string | undefined,
-  parent: string | null,
+  parent: string | null | undefined,
 ): Promise<boolean> => {
   if (!parent) return true;
   const parents = new Map(

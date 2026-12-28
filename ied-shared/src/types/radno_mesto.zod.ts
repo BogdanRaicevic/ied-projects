@@ -15,6 +15,9 @@ export const RadnoMestoFromDBSchema = RadnoMestoSchema.extend({
 });
 
 export type RadnoMestoType = z.infer<typeof RadnoMestoSchema>;
+// An edit sends only the changed fields; a missing field keeps its stored value.
+export const RadnoMestoUpdateSchema = RadnoMestoSchema.partial();
+export type RadnoMestoUpdateType = z.infer<typeof RadnoMestoUpdateSchema>;
 export type RadnoMestoFromDBType = z.infer<typeof RadnoMestoFromDBSchema>;
 
 // Strict: an unknown key must not be read as "no zamena" and fall back.

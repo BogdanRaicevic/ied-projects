@@ -2,6 +2,7 @@ import {
   RADNO_MESTO_FALLBACK,
   type RadnoMestoFromDBType,
   type RadnoMestoType,
+  type RadnoMestoUpdateType,
 } from "ied-shared";
 import type { Types } from "mongoose";
 import { Firma } from "../models/firma.model";
@@ -76,7 +77,7 @@ export const createRadnoMesto = async (
 
 export const renameRadnoMesto = async (
   id: string,
-  data: RadnoMestoType,
+  data: RadnoMestoUpdateType,
 ): Promise<
   | RadnoMestoFromDBType
   | "not_found"
@@ -88,7 +89,8 @@ export const renameRadnoMesto = async (
   if (!doc) return "not_found";
   if (doc.radno_mesto === RADNO_MESTO_FALLBACK) return "protected";
   if (!(await parentFits(RadnoMesto, id, data.parent))) return "invalid_parent";
-  if (await isTaken(data.radno_mesto, id)) return "duplicate";
+  if (await isTaken(data.radno_mesto ?? doc.radno_mesto, id))
+    return "duplicate";
 
   doc.set(data);
   return toDTO(await doc.save());

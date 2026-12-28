@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { DeleteRadnoMestoQuerySchema, RadnoMestoSchema } from "ied-shared";
+import {
+  DeleteRadnoMestoQuerySchema,
+  RadnoMestoSchema,
+  RadnoMestoUpdateSchema,
+} from "ied-shared";
 import { validateRequestBody } from "../middleware/validateSchema";
 import {
   createRadnoMesto,
@@ -40,15 +44,19 @@ router.post("/", validateRequestBody(RadnoMestoSchema), async (req, res) => {
   res.status(201).json(result);
 });
 
-router.put("/:id", validateRequestBody(RadnoMestoSchema), async (req, res) => {
-  const result = await renameRadnoMesto(req.params.id, req.body);
-  if (typeof result === "string") {
-    const [status, message] = ERRORS[result];
-    res.status(status).json({ message });
-    return;
-  }
-  res.json(result);
-});
+router.put(
+  "/:id",
+  validateRequestBody(RadnoMestoUpdateSchema),
+  async (req, res) => {
+    const result = await renameRadnoMesto(req.params.id, req.body);
+    if (typeof result === "string") {
+      const [status, message] = ERRORS[result];
+      res.status(status).json({ message });
+      return;
+    }
+    res.json(result);
+  },
+);
 
 router.delete("/:id", async (req, res) => {
   const { zamenaId } = DeleteRadnoMestoQuerySchema.parse(req.query);

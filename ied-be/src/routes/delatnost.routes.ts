@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { DelatnostSchema, DeleteDelatnostQuerySchema } from "ied-shared";
+import {
+  DelatnostSchema,
+  DelatnostUpdateSchema,
+  DeleteDelatnostQuerySchema,
+} from "ied-shared";
 import { validateRequestBody } from "../middleware/validateSchema";
 import {
   createDelatnost,
@@ -40,15 +44,19 @@ router.post("/", validateRequestBody(DelatnostSchema), async (req, res) => {
   res.status(201).json(result);
 });
 
-router.put("/:id", validateRequestBody(DelatnostSchema), async (req, res) => {
-  const result = await renameDelatnost(req.params.id, req.body);
-  if (typeof result === "string") {
-    const [status, message] = ERRORS[result];
-    res.status(status).json({ message });
-    return;
-  }
-  res.json(result);
-});
+router.put(
+  "/:id",
+  validateRequestBody(DelatnostUpdateSchema),
+  async (req, res) => {
+    const result = await renameDelatnost(req.params.id, req.body);
+    if (typeof result === "string") {
+      const [status, message] = ERRORS[result];
+      res.status(status).json({ message });
+      return;
+    }
+    res.json(result);
+  },
+);
 
 router.delete("/:id", async (req, res) => {
   const { zamenaId } = DeleteDelatnostQuerySchema.parse(req.query);

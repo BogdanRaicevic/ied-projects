@@ -15,6 +15,7 @@ import {
   useCreateDelatnost,
   useRenameDelatnost,
 } from "../../hooks/delatnost/useDelatnostMutations";
+import { changedFields } from "../../utils/form";
 import ParentAutocomplete from "../HierarchyPicker/ParentAutocomplete";
 import type { Tree, TreeNode } from "../HierarchyPicker/tree";
 
@@ -41,7 +42,7 @@ export default function DelatnostDialog({
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm<
     z.input<typeof DelatnostSchema>,
     unknown,
@@ -54,9 +55,13 @@ export default function DelatnostDialog({
     },
   });
 
+  // An edit sends only what was changed, so a stale form cannot undo a move.
   const onSubmit = handleSubmit((data) =>
     delatnost
-      ? rename.mutate({ id: delatnost._id, data }, { onSuccess: onClose })
+      ? rename.mutate(
+          { id: delatnost._id, data: changedFields(data, dirtyFields) },
+          { onSuccess: onClose },
+        )
       : create.mutate(data, { onSuccess: onClose }),
   );
 
