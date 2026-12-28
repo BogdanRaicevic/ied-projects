@@ -13,7 +13,15 @@ const router = Router();
 const ERRORS = {
   not_found: [404, "Delatnost nije pronađena"],
   protected: [409, "Ova delatnost ne može da se menja ni briše"],
+  invalid_parent: [
+    400,
+    "Nadređena delatnost mora postojati i ne sme biti ona sama ili njena podređena",
+  ],
   duplicate: [409, "Delatnost sa tim nazivom već postoji"],
+  has_children: [
+    409,
+    "Delatnost ima podređene; prvo njih premestite ili obrišite",
+  ],
   invalid_zamena: [400, "Zamena mora biti druga postojeća delatnost"],
 } as const;
 
