@@ -1,3 +1,14 @@
+## [1.44.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.43.0...v1.44.0) (2026-12-28)
+
+### Features
+
+* confirm moving an attendee to a seminar of another brend ([b841355](https://github.com/BogdanRaicevic/ied-projects/commit/b84135521b7d306a144968ff86879a4c1705a158))
+* preselect the seminar brend on v1 invoices ([9db0936](https://github.com/BogdanRaicevic/ied-projects/commit/9db09367364fa939ff99cc12d19eeb7e5904ba07))
+* preselect the seminar brend on v2 invoices ([fe49c5a](https://github.com/BogdanRaicevic/ied-projects/commit/fe49c5a743f1071eb05d6105927af271024b055b))
+* require a brend on every seminar ([e1f3f51](https://github.com/BogdanRaicevic/ied-projects/commit/e1f3f51e09be73f837f2266dc6a5f948abdb3b33))
+* show and filter seminari by brend ([f52cfc4](https://github.com/BogdanRaicevic/ied-projects/commit/f52cfc4a0a10b04d5483bdc644a75668a1978064))
+* take the certificate brend from the seminar ([674ba30](https://github.com/BogdanRaicevic/ied-projects/commit/674ba304939ed9dde1f6fd5b0f1552518228375b))
+
 ## [1.43.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.42.0...v1.43.0) (2026-12-28)
 
 ### Features
