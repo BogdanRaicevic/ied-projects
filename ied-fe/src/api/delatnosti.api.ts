@@ -1,4 +1,8 @@
-import type { DelatnostFromDBType, DelatnostType } from "ied-shared";
+import type {
+  DelatnostFromDBType,
+  DelatnostType,
+  DelatnostUpdateType,
+} from "ied-shared";
 import axiosInstanceWithAuth from "./interceptors/auth";
 
 export const fetchAllDelatnosti = async (): Promise<DelatnostFromDBType[]> => {
@@ -18,7 +22,7 @@ export const renameDelatnost = async ({
   data,
 }: {
   id: string;
-  data: DelatnostType;
+  data: DelatnostUpdateType;
 }): Promise<DelatnostFromDBType> => {
   const response = await axiosInstanceWithAuth.put(
     `/api/delatnost/${id}`,

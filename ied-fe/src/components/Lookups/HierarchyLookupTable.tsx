@@ -62,6 +62,7 @@ export default function HierarchyLookupTable<T extends Item>({
     [items, label],
   );
   // edit without item = new one, under parentId when given
+  const [globalFilter, setGlobalFilter] = useState("");
   const [dialog, setDialog] = useState<
     | { kind: "edit"; item?: T; parentId?: string }
     | { kind: "delete"; item: T; hasChildren: boolean }
@@ -74,7 +75,10 @@ export default function HierarchyLookupTable<T extends Item>({
     getSubRows: (node) => node.children,
     getRowId: (node) => node.id,
     enableExpanding: true,
-    state: { isLoading },
+    // A search for a child keeps its parent and opens it.
+    filterFromLeafRows: true,
+    onGlobalFilterChange: setGlobalFilter,
+    state: { isLoading, globalFilter, ...(globalFilter && { expanded: true }) },
     enableRowActions: true,
     positionActionsColumn: "last",
     initialState: { pagination: { pageIndex: 0, pageSize: 50 } },

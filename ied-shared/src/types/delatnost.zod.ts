@@ -15,6 +15,9 @@ export const DelatnostFromDBSchema = DelatnostSchema.extend({
 });
 
 export type DelatnostType = z.infer<typeof DelatnostSchema>;
+// An edit sends only the changed fields; a missing field keeps its stored value.
+export const DelatnostUpdateSchema = DelatnostSchema.partial();
+export type DelatnostUpdateType = z.infer<typeof DelatnostUpdateSchema>;
 export type DelatnostFromDBType = z.infer<typeof DelatnostFromDBSchema>;
 
 // Strict: an unknown key must not be read as "no zamena" and fall back.

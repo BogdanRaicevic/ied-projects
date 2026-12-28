@@ -2,6 +2,7 @@ import {
   DELATNOST_FALLBACK,
   type DelatnostFromDBType,
   type DelatnostType,
+  type DelatnostUpdateType,
 } from "ied-shared";
 import type { Types } from "mongoose";
 import {
@@ -72,7 +73,7 @@ export const createDelatnost = async (
 
 export const renameDelatnost = async (
   id: string,
-  data: DelatnostType,
+  data: DelatnostUpdateType,
 ): Promise<
   | DelatnostFromDBType
   | "not_found"
@@ -84,7 +85,7 @@ export const renameDelatnost = async (
   if (!doc) return "not_found";
   if (doc.delatnost === DELATNOST_FALLBACK) return "protected";
   if (!(await parentFits(Delatnost, id, data.parent))) return "invalid_parent";
-  if (await isTaken(data.delatnost, id)) return "duplicate";
+  if (await isTaken(data.delatnost ?? doc.delatnost, id)) return "duplicate";
 
   doc.set(data);
   return toDTO(await doc.save());
