@@ -1,4 +1,4 @@
-import { ExtendedSearchSeminarZod } from "ied-shared";
+import { BEZ_BRENDA, Brend, ExtendedSearchSeminarZod } from "ied-shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Seminar } from "../../src/models/seminar.model";
 import { searchSeminars } from "../../src/services/seminar.service";
@@ -27,6 +27,19 @@ describe("seminar.service searchSeminars", () => {
         datumDo: "2026-03-05T00:00Z",
       }),
     ).toEqual(["Excel (napredni)"]);
+  });
+
+  it("filters by brend, or finds the ones without it", async () => {
+    await Seminar.create([
+      { naziv: "Brend ied", brend: Brend.IED },
+      { naziv: "Brend permanent", brend: Brend.PERMANENT },
+      { naziv: "Brend missing" },
+    ]);
+    const withBrend = (brend?: string) => nazivi({ naziv: "Brend", brend });
+
+    expect(await withBrend(Brend.IED)).toEqual(["Brend ied"]);
+    expect(await withBrend(BEZ_BRENDA)).toEqual(["Brend missing"]);
+    expect(await withBrend()).toHaveLength(3);
   });
 
   it("shows every seminar once when they share a date", async () => {

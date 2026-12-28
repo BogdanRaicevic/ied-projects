@@ -1,8 +1,21 @@
 import { UnfoldLess } from "@mui/icons-material";
-import { Alert, Box, FormControl, Grid, TextField } from "@mui/material";
+import {
+  Alert,
+  Box,
+  FormControl,
+  Grid,
+  MenuItem,
+  TextField,
+} from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
-import type { SeminarQueryParams, TipSeminaraFromDB } from "ied-shared";
+import {
+  BEZ_BRENDA,
+  BREND_LABELS,
+  type SeminarQueryParams,
+  type TipSeminaraFromDB,
+} from "ied-shared";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
+import { useFetchBrendovi } from "../../hooks/useFetchData";
 import MultiSelectAutocomplete from "../Autocomplete/MultiSelectAutocomplete";
 
 export function ParametriPretrageSeminar({
@@ -13,6 +26,7 @@ export function ParametriPretrageSeminar({
   setFilter: (change: Partial<SeminarQueryParams>) => void;
 }) {
   const { data: tipoviSeminara, isLoading, isError } = useFetchTipoviSeminara();
+  const { data: brendovi, isError: brendoviFailed } = useFetchBrendovi();
 
   return (
     <>
@@ -65,6 +79,34 @@ export function ParametriPretrageSeminar({
                 isLoading ? "Učitavanje..." : "Izaberite tipove"
               }
             />
+          </Grid>
+
+          <Grid size={4}>
+            <TextField
+              select
+              value={filters.brend ?? ""}
+              onChange={({ target: { value } }) =>
+                setFilter({
+                  brend: (value || undefined) as SeminarQueryParams["brend"],
+                })
+              }
+              label="Brend"
+              error={brendoviFailed}
+              helperText={brendoviFailed && "Greška pri učitavanju brendova."}
+              fullWidth
+              slotProps={{
+                inputLabel: { shrink: true },
+                select: { displayEmpty: true },
+              }}
+            >
+              <MenuItem value="">Svi brendovi</MenuItem>
+              {brendovi?.map(({ sifra }) => (
+                <MenuItem key={sifra} value={sifra}>
+                  {BREND_LABELS[sifra]}
+                </MenuItem>
+              ))}
+              <MenuItem value={BEZ_BRENDA}>Bez brenda</MenuItem>
+            </TextField>
           </Grid>
         </Grid>
 

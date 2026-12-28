@@ -1,6 +1,10 @@
 import { Box, Dialog, DialogContent } from "@mui/material";
 import { format } from "date-fns";
-import type { SeminarQueryParams, SeminarZodType } from "ied-shared";
+import {
+  BREND_LABELS,
+  type SeminarQueryParams,
+  type SeminarZodType,
+} from "ied-shared";
 import {
   MaterialReactTable,
   type MRT_ColumnDef,
@@ -93,6 +97,10 @@ export default memo(function SeminariTable({
       Cell: ({ row }) => (
         <SeminarLink id={row.original._id} naziv={row.original.naziv} />
       ),
+    },
+    {
+      header: "Brend",
+      accessorFn: ({ brend }) => (brend ? BREND_LABELS[brend] : ""),
     },
     {
       header: "Predavač",

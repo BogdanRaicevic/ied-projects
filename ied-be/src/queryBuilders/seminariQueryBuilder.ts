@@ -1,4 +1,4 @@
-import type { SeminarQueryParams } from "ied-shared";
+import { BEZ_BRENDA, type SeminarQueryParams } from "ied-shared";
 import type { QueryFilter } from "mongoose";
 import type { SeminarType } from "../models/seminar.model";
 import { contains, toDateRangeFilter } from "../utils/utils";
@@ -28,6 +28,11 @@ export function createSeminarQuery(
 
   if (params?.tipSeminara && params.tipSeminara.length > 0) {
     query.tipSeminara = { $in: params.tipSeminara };
+  }
+
+  if (params?.brend) {
+    // null also matches a missing field
+    query.brend = params.brend === BEZ_BRENDA ? null : params.brend;
   }
 
   return query;
