@@ -1,13 +1,13 @@
 import {
+  Brend,
   calcInvoiceTotals,
   calcKonacniDeduction,
-  IzdavacRacuna,
   type RacunV2KonacniDeduction,
   TipRacuna,
 } from "ied-shared";
 import { useMemo } from "react";
 import { useWatch } from "react-hook-form";
-import { useIzdavac } from "../../../hooks/useFetchData";
+import { useBrend } from "../../../hooks/useFetchData";
 import { useRacunV2Form } from "./useRacunV2Form";
 
 const EMPTY_LINKED_AVANSI: ReadonlyArray<RacunV2KonacniDeduction> = [];
@@ -31,15 +31,15 @@ export const useRacunV2Calculations = () => {
     name: "tipRacuna",
     defaultValue: TipRacuna.PREDRACUN,
   });
-  const izdavacRacuna = useWatch({
+  const brend = useWatch({
     control,
-    name: "izdavacRacuna",
-    defaultValue: IzdavacRacuna.IED,
+    name: "brend",
+    defaultValue: Brend.IED,
   });
   const stavke = useWatch({ control, name: "stavke", defaultValue: [] });
   const placeno = useWatch({ control, name: "placeno", defaultValue: 0 });
 
-  const pdvObveznik = useIzdavac(izdavacRacuna)?.pdvObveznik ?? true;
+  const pdvObveznik = useBrend(brend)?.pdvObveznik ?? true;
   const context = useMemo(() => ({ pdvObveznik }), [pdvObveznik]);
 
   const konacniDeduction = useMemo(

@@ -1,5 +1,5 @@
 import {
-  type IzdavacRacuna,
+  type Brend,
   type PretrageRacunaType,
   type RacunType,
   RacunZod,
@@ -40,14 +40,14 @@ export const fetchRacunById = async (id: string): Promise<RacunType> => {
   return RacunZod.parse(response.data);
 };
 
-export const getRacunByPozivNaBrojAndIzdavac = async (
+export const getRacunByPozivNaBrojAndBrend = async (
   pozivNaBroj: string,
-  izdavacRacuna: IzdavacRacuna,
+  brend: Brend,
   tipRacuna?: TipRacuna,
 ): Promise<RacunType> => {
   const params = new URLSearchParams({
     pozivNaBroj: pozivNaBroj,
-    izdavacRacuna: izdavacRacuna,
+    brend,
     ...(tipRacuna && { tipRacuna: tipRacuna }),
   });
 

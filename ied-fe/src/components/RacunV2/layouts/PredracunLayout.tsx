@@ -1,5 +1,5 @@
 import { Stack } from "@mui/material";
-import { IzdavacRacunaSection } from "../sections/IzdavacRacunaSection";
+import { BrendSection } from "../sections/BrendSection";
 import { PrimalacRacunaSection } from "../sections/PrimalacRacunaSection";
 import { StavkeSection } from "../sections/StavkeSection";
 import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
@@ -7,7 +7,7 @@ import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
 /**
  * Form-column layout for the predracun tab.
  *
- * Composes Izdavac → Primalac → Stavke → Uslovi plaćanja in top-to-bottom
+ * Composes Brend → Primalac → Stavke → Uslovi plaćanja in top-to-bottom
  * reading order. `Uslovi` last because it's terms after the invoice content
  * (what is being invoiced → terms of payment).
  *
@@ -19,7 +19,7 @@ import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
 export function PredracunLayout() {
   return (
     <Stack spacing={3}>
-      <IzdavacRacunaSection />
+      <BrendSection />
       <PrimalacRacunaSection />
       <StavkeSection />
       <UsloviPlacanjaSection />

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  type IzdavacRacuna,
+  type Brend,
   type RacunV2Form,
   RacunV2Zod,
   TipRacuna,
@@ -12,14 +12,14 @@ import { getDefaultValues } from "./schema/defaults";
 
 type Props = {
   children: ReactNode;
-  izdavacRacuna: IzdavacRacuna;
+  brend: Brend;
   initialTipRacuna?: TipRacuna;
   initialPrefill?: RacunV2SeminariPrefill;
 };
 
 export function RacunV2FormProvider({
   children,
-  izdavacRacuna,
+  brend,
   initialTipRacuna = TipRacuna.PREDRACUN,
   initialPrefill,
 }: Props) {
@@ -27,11 +27,7 @@ export function RacunV2FormProvider({
     resolver: zodResolver(RacunV2Zod),
     mode: "onBlur",
     shouldFocusError: true,
-    defaultValues: getDefaultValues(
-      initialTipRacuna,
-      izdavacRacuna,
-      initialPrefill,
-    ),
+    defaultValues: getDefaultValues(initialTipRacuna, brend, initialPrefill),
   });
 
   return <FormProvider {...methods}>{children}</FormProvider>;

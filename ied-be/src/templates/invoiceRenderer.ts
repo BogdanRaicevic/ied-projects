@@ -36,7 +36,7 @@ import {
 // Public types
 // ---------------------------------------------------------------------------
 
-export type IzdavacProfile = {
+export type BrendProfile = {
   naziv: string;
   adresa: string;
   telefoni: string[];
@@ -84,7 +84,7 @@ export type InvoiceTemplateData = {
   valuta: "RSD" | "EUR";
   pdvObveznik: boolean;
 
-  izdavac: IzdavacProfile;
+  brend: BrendProfile;
   primalac: PrimalacView;
   uplata: UplataView;
 

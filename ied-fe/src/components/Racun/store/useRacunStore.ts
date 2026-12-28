@@ -1,6 +1,6 @@
 import {
+  Brend,
   type CalculationsRacunType,
-  IzdavacRacuna,
   type RacunType,
   TipRacuna,
 } from "ied-shared";
@@ -83,7 +83,7 @@ const initialRacunData: RacunType = {
     ...initialCalculations,
   },
   tekuciRacun: "",
-  izdavacRacuna: IzdavacRacuna.IED,
+  brend: Brend.IED,
   tipRacuna: TipRacuna.PREDRACUN,
   rokZaUplatu: 0,
   datumUplateAvansa: null,

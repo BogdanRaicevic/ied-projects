@@ -21,7 +21,7 @@ import {
 } from "ied-shared";
 import { useMemo } from "react";
 import { Controller, useWatch } from "react-hook-form";
-import { useIzdavac } from "../../../../hooks/useFetchData";
+import { useBrend } from "../../../../hooks/useFetchData";
 import { NumberField } from "../../../Form/NumberField";
 import { SubtotalStrip } from "../../components/SubtotalStrip";
 import { useRacunV2Form } from "../../hooks/useRacunV2Form";
@@ -50,9 +50,9 @@ type Props = {
  * Same calculator function — no logic divergence.
  *
  * **`stopaPdv` visibility.** The per-stavka rate input is hidden when the
- * izdavac is not a PDV obveznik (ticket 5.2.5). Form value persists at the
+ * brend is not a PDV obveznik (ticket 5.2.5). Form value persists at the
  * snapshot from append time; calculator forces 0 internally regardless. If
- * the user later switches izdavac to a PDV obveznik, the rate is already
+ * the user later switches brend to a PDV obveznik, the rate is already
  * populated and the input reappears.
  *
  * **`jedinicaMere` is hardcoded** (ticket 5.2.6). The empty-stavka factory
@@ -62,11 +62,11 @@ type Props = {
 export function UslugaStavkaCard({ stavkaIndex, onRemove }: Props) {
   const { control } = useRacunV2Form();
 
-  const izdavacRacuna = useWatch({ control, name: "izdavacRacuna" });
+  const brend = useWatch({ control, name: "brend" });
   const valuta = useWatch({ control, name: "valuta" }) as Valuta;
   const stavka = useWatch({ control, name: `stavke.${stavkaIndex}` });
 
-  const pdvObveznik = useIzdavac(izdavacRacuna)?.pdvObveznik ?? true;
+  const pdvObveznik = useBrend(brend)?.pdvObveznik ?? true;
 
   const subtotal = useMemo(
     // useWatch returns the discriminated-union element type; this card only

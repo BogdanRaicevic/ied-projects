@@ -2,7 +2,7 @@ import { Alert, Box, CircularProgress, Stack, Typography } from "@mui/material";
 import { useRacunV2SeminariPrefill } from "../components/RacunV2/hooks/useRacunV2SeminariPrefill";
 import { RacunV2Content } from "../components/RacunV2/RacunV2Content";
 import { RacunV2FormProvider } from "../components/RacunV2/RacunV2FormProvider";
-import { useFetchIzdavaciRacuna } from "../hooks/useFetchData";
+import { useFetchBrendovi } from "../hooks/useFetchData";
 
 /**
  * Page entry for `/racuni-v2`.
@@ -32,20 +32,18 @@ import { useFetchIzdavaciRacuna } from "../hooks/useFetchData";
  */
 export default function RacuniV2() {
   const { status, prefill, errorMessage } = useRacunV2SeminariPrefill();
-  // The first izdavač in this server's database is the form default.
-  const { data: izdavaci, isPending, isError } = useFetchIzdavaciRacuna();
+  // The first brend in this server's database is the form default.
+  const { data: brendovi, isPending, isError } = useFetchBrendovi();
 
   if (status === "loading" || isPending) {
     return <LoadingPlaceholder />;
   }
 
-  const defaultIzdavac = izdavaci?.[0]?.sifra;
-  if (!defaultIzdavac) {
+  const defaultBrend = brendovi?.[0]?.sifra;
+  if (!defaultBrend) {
     return (
       <Alert severity="error">
-        {isError
-          ? "Greška pri učitavanju izdavalaca računa."
-          : "Nema izdavalaca računa u bazi."}
+        {isError ? "Greška pri učitavanju brendova." : "Nema brendova u bazi."}
       </Alert>
     );
   }
@@ -53,10 +51,7 @@ export default function RacuniV2() {
   return (
     <Stack spacing={2}>
       {errorMessage ? <Alert severity="warning">{errorMessage}</Alert> : null}
-      <RacunV2FormProvider
-        izdavacRacuna={defaultIzdavac}
-        initialPrefill={prefill}
-      >
+      <RacunV2FormProvider brend={defaultBrend} initialPrefill={prefill}>
         <RacunV2Content />
       </RacunV2FormProvider>
     </Stack>

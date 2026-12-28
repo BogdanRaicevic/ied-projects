@@ -15,7 +15,7 @@ import {
 import { DatePicker } from "@mui/x-date-pickers";
 import { TipRacuna } from "ied-shared";
 import { useCallback, useEffect } from "react";
-import { getRacunByPozivNaBrojAndIzdavac } from "../../../api/racuni.api";
+import { getRacunByPozivNaBrojAndBrend } from "../../../api/racuni.api";
 import { formatToRSDNumber } from "../../../utils/helpers";
 import { useRacunStore } from "../store/useRacunStore";
 
@@ -44,9 +44,9 @@ export const AvansSection = () => {
       }
 
       try {
-        const avansniRacun = await getRacunByPozivNaBrojAndIzdavac(
+        const avansniRacun = await getRacunByPozivNaBrojAndBrend(
           pozivNaBroj,
-          racunData.izdavacRacuna,
+          racunData.brend,
           TipRacuna.AVANSNI_RACUN,
         );
 
@@ -70,7 +70,7 @@ export const AvansSection = () => {
         resetAvansFields();
       }
     },
-    [racunData.izdavacRacuna, resetAvansFields],
+    [racunData.brend, resetAvansFields],
   );
 
   useEffect(() => {
@@ -117,7 +117,7 @@ export const AvansSection = () => {
                     <>
                       <Chip
                         sx={{ padding: 1, margin: 1 }}
-                        label={racunData.izdavacRacuna}
+                        label={racunData.brend}
                         size="small"
                       />
                       <Chip

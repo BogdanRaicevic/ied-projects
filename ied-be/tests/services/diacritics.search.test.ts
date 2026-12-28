@@ -38,7 +38,7 @@ describe("text searches ignore diacritics", () => {
       ],
     });
     await new RacunBaseModel({
-      izdavacRacuna: "ied",
+      brend: "ied",
       tipRacuna: "predracun",
       tekuciRacun: "1",
       primalacRacuna: { firma_id: FIRMA, naziv: NAZIV },

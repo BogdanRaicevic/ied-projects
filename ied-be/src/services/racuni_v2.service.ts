@@ -1,19 +1,19 @@
 import {
+  type BrendType,
   calcInvoiceTotals,
-  type IzdavacType,
   type RacunV2Parsed,
   TipRacuna,
 } from "ied-shared";
 import {
+  type BrendProfile,
   type InvoiceTemplateData,
   type InvoiceTemplateName,
-  type IzdavacProfile,
   type PrimalacView,
   renderInvoice,
 } from "../templates/invoiceRenderer";
 import { sanitizeFilename } from "../utils/docx.utils";
 import { env } from "../utils/envVariables";
-import { getIzdavac } from "./izdavac.service";
+import { getBrend } from "./brend.service";
 import { renderHtmlToPdfBuffer } from "./pdf.service";
 
 /**
@@ -35,8 +35,8 @@ export const generateRacunV2Pdf = async (
   racunData: RacunV2Parsed,
 ): Promise<{ buffer: Buffer; fileName: string }> => {
   const templateName = pickTemplateName(racunData.tipRacuna);
-  const izdavac = await getIzdavac(racunData.izdavacRacuna);
-  const viewModel = buildInvoiceTemplateData(racunData, izdavac);
+  const brend = await getBrend(racunData.brend);
+  const viewModel = buildInvoiceTemplateData(racunData, brend);
   const html = renderInvoice(templateName, viewModel, { css: "inline" });
   const buffer = await renderHtmlToPdfBuffer(html, {
     format: "A4",
@@ -72,9 +72,9 @@ const pickTemplateName = (tipRacuna: TipRacuna): InvoiceTemplateName => {
  */
 const buildInvoiceTemplateData = (
   racunData: RacunV2Parsed,
-  izdavac: IzdavacType,
+  brend: BrendType,
 ): InvoiceTemplateData => {
-  const { pdvObveznik } = izdavac;
+  const { pdvObveznik } = brend;
   const totals = calcInvoiceTotals(
     racunData.stavke,
     { pdvObveznik },
@@ -92,7 +92,7 @@ const buildInvoiceTemplateData = (
         : undefined,
     valuta: racunData.valuta,
     pdvObveznik,
-    izdavac: buildIzdavacProfile(izdavac),
+    brend: buildBrendProfile(brend),
     primalac: buildPrimalacView(racunData),
     uplata: parseTekuciRacun(racunData.tekuciRacun),
     stavke: racunData.stavke,
@@ -101,8 +101,8 @@ const buildInvoiceTemplateData = (
   };
 };
 
-const buildIzdavacProfile = (issuer: IzdavacType): IzdavacProfile => {
-  const { naziv, adresa } = splitIzdavacNaziv(issuer.naziv);
+const buildBrendProfile = (issuer: BrendType): BrendProfile => {
+  const { naziv, adresa } = splitBrendNaziv(issuer.naziv);
 
   return {
     naziv,
@@ -113,9 +113,9 @@ const buildIzdavacProfile = (issuer: IzdavacType): IzdavacProfile => {
   };
 };
 
-const splitIzdavacNaziv = (
+const splitBrendNaziv = (
   fullNaziv: string,
-): Pick<IzdavacProfile, "naziv" | "adresa"> => {
+): Pick<BrendProfile, "naziv" | "adresa"> => {
   const [naziv = fullNaziv, ...addressParts] = fullNaziv.split(",");
   return {
     naziv: naziv.trim(),

@@ -5,57 +5,51 @@ import {
   type SelectChangeEvent,
   Tooltip,
 } from "@mui/material";
-import {
-  IZDAVAC_RACUNA_LABELS,
-  IzdavacRacuna,
-  type IzdavacType,
-} from "ied-shared";
+import { BREND_LABELS, Brend, type BrendType } from "ied-shared";
 import { useEffect } from "react";
-import { useFetchIzdavaciRacuna } from "../../hooks/useFetchData";
+import { useFetchBrendovi } from "../../hooks/useFetchData";
 import bsLogo from "../../images/bs-logo.png";
 import iedLogo from "../../images/ied-logo.png";
 import permanentLogo from "../../images/permanent-logo.png";
 import { useRacunStore } from "./store/useRacunStore";
 
-const LOGOS: Record<IzdavacRacuna, string> = {
-  [IzdavacRacuna.IED]: iedLogo,
-  [IzdavacRacuna.PERMANENT]: permanentLogo,
-  [IzdavacRacuna.BS]: bsLogo,
+const LOGOS: Record<Brend, string> = {
+  [Brend.IED]: iedLogo,
+  [Brend.PERMANENT]: permanentLogo,
+  [Brend.BS]: bsLogo,
 };
 
-const selectIzdavac = (izdavac: IzdavacType) => {
+const selectBrend = (brend: BrendType) => {
   const { updateField } = useRacunStore.getState();
-  updateField("izdavacRacuna", izdavac.sifra);
+  updateField("brend", brend.sifra);
   updateField("tekuciRacun", "");
-  updateField("stopaPdv", izdavac.pdvObveznik ? 20 : 0);
+  updateField("stopaPdv", brend.pdvObveznik ? 20 : 0);
 };
 
-export default function SelectIzdavacRacuna() {
-  const { data: izdavaci = [] } = useFetchIzdavaciRacuna();
-  const selectedIzdavac = useRacunStore(
-    (state) => state.racunData.izdavacRacuna,
-  );
+export default function SelectBrend() {
+  const { data: brendovi = [] } = useFetchBrendovi();
+  const selectedBrend = useRacunStore((state) => state.racunData.brend);
   const pozivNaBroj = useRacunStore((state) => state.racunData.pozivNaBroj);
 
   const isDisabled = !!pozivNaBroj && pozivNaBroj !== "";
 
   // The store starts on IED; a server without IED in its database (only BS)
-  // switches a new račun to its first izdavač.
+  // switches a new račun to its first brend.
   useEffect(() => {
-    const [first] = izdavaci;
+    const [first] = brendovi;
     if (
       first &&
       !isDisabled &&
-      !izdavaci.some(({ sifra }) => sifra === selectedIzdavac)
+      !brendovi.some(({ sifra }) => sifra === selectedBrend)
     ) {
-      selectIzdavac(first);
+      selectBrend(first);
     }
-  }, [izdavaci, isDisabled, selectedIzdavac]);
+  }, [brendovi, isDisabled, selectedBrend]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
-    const izdavac = izdavaci.find(({ sifra }) => sifra === event.target.value);
-    if (izdavac) {
-      selectIzdavac(izdavac);
+    const brend = brendovi.find(({ sifra }) => sifra === event.target.value);
+    if (brend) {
+      selectBrend(brend);
     }
   };
 
@@ -64,7 +58,7 @@ export default function SelectIzdavacRacuna() {
       <Tooltip
         title={
           isDisabled
-            ? "Izdavač se ne može promeniti nakon što je poziv na broj generisan"
+            ? "Brend se ne može promeniti nakon što je poziv na broj generisan"
             : ""
         }
         arrow
@@ -72,16 +66,16 @@ export default function SelectIzdavacRacuna() {
       >
         <Select
           sx={{ maxWidth: 300, maxHeight: 70 }}
-          value={selectedIzdavac}
+          value={selectedBrend}
           onChange={handleChange}
           disabled={isDisabled}
           variant={isDisabled ? "filled" : "outlined"}
         >
-          {izdavaci.map(({ sifra }) => (
+          {brendovi.map(({ sifra }) => (
             <MenuItem key={sifra} value={sifra}>
               <img
                 src={LOGOS[sifra]}
-                alt={IZDAVAC_RACUNA_LABELS[sifra]}
+                alt={BREND_LABELS[sifra]}
                 style={{ maxWidth: "200px", width: "100%" }}
               />
             </MenuItem>

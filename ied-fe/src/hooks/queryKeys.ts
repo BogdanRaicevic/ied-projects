@@ -48,4 +48,4 @@ export const delatnostKeys = { all: ["delatnosti"] as const };
 export const tipFirmeKeys = { all: ["tipoviFirme"] as const };
 export const velicinaFirmeKeys = { all: ["velicineFirme"] as const };
 export const stanjeFirmeKeys = { all: ["stanjaFirme"] as const };
-export const izdavacRacunaKeys = { all: ["izdavaciRacuna"] as const };
+export const brendKeys = { all: ["brendovi"] as const };

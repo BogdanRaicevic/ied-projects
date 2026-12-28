@@ -1,13 +1,13 @@
-import { IzdavacRacuna, TipRacuna } from "../types/racuni.zod";
+import { Brend, TipRacuna } from "../types/racuni.zod";
 
 /**
- * Display labels for the izdavac dropdown. Used by V2 form (and future V2
+ * Display labels for the brend dropdown. Used by V2 form (and future V2
  * search filters / DOCX rekapitulacija). V1 uses logos instead.
  */
-export const IZDAVAC_RACUNA_LABELS: Record<IzdavacRacuna, string> = {
-  [IzdavacRacuna.IED]: "IED",
-  [IzdavacRacuna.PERMANENT]: "Permanent",
-  [IzdavacRacuna.BS]: "BS",
+export const BREND_LABELS: Record<Brend, string> = {
+  [Brend.IED]: "IED",
+  [Brend.PERMANENT]: "Permanent",
+  [Brend.BS]: "BS",
 };
 
 /**

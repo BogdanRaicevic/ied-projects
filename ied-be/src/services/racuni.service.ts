@@ -1,6 +1,6 @@
 import { isEqual } from "es-toolkit";
 import {
-  type IzdavacRacuna,
+  type Brend,
   type PretrageRacunaType,
   type RacunType,
   RacunZod,
@@ -89,20 +89,20 @@ export const searchRacuni = async (
   }
 };
 
-export const getRacunByPozivNaBrojAndIzdavac = async (
+export const getRacunByPozivNaBrojAndBrend = async (
   pozivNaBroj: string,
-  izdavacRacuna: IzdavacRacuna,
+  brend: Brend,
   tipRacuna?: TipRacuna,
 ) => {
   const racun = await RacunBaseModel.findOne({
     pozivNaBroj: { $eq: pozivNaBroj },
-    izdavacRacuna: { $eq: izdavacRacuna },
+    brend: { $eq: brend },
     ...(tipRacuna && { tipRacuna: { $eq: tipRacuna } }),
   }).lean();
 
   if (!racun) {
     throw new Error(
-      `Racun with PozivNaBroj ${pozivNaBroj}, IzdavacRacuna ${izdavacRacuna} and Tip Racuna ${tipRacuna} not found.`,
+      `Racun with PozivNaBroj ${pozivNaBroj}, Brend ${brend} and Tip Racuna ${tipRacuna} not found.`,
     );
   }
   return racun;

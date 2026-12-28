@@ -14,8 +14,8 @@ import {
 import { alpha } from "@mui/material/styles";
 import { format as formatDate } from "date-fns";
 import {
+  Brend,
   formatMoney,
-  IzdavacRacuna,
   TipRacuna,
   tipRacunaHasRokZaUplatu,
   type Valuta,
@@ -30,10 +30,10 @@ import { useRacunV2ReviewConfirmation } from "./hooks/useRacunV2ReviewConfirmati
 import { collectFormErrors, formatErrorPath } from "./utils/collectFormErrors";
 import { toDateOrNull } from "./utils/date";
 
-const IZDAVAC_LOGOS: Record<IzdavacRacuna, string> = {
-  [IzdavacRacuna.IED]: iedLogo,
-  [IzdavacRacuna.PERMANENT]: permanentLogo,
-  [IzdavacRacuna.BS]: bsLogo,
+const BREND_LOGOS: Record<Brend, string> = {
+  [Brend.IED]: iedLogo,
+  [Brend.PERMANENT]: permanentLogo,
+  [Brend.BS]: bsLogo,
 };
 
 /**
@@ -77,10 +77,10 @@ export function SummaryPanel() {
     name: "tipRacuna",
     defaultValue: TipRacuna.PREDRACUN,
   });
-  const izdavacRacuna = useWatch({
+  const brend = useWatch({
     control,
-    name: "izdavacRacuna",
-    defaultValue: IzdavacRacuna.IED,
+    name: "brend",
+    defaultValue: Brend.IED,
   });
   // `rokZaUplatu` exists on the predracun, konacni, and racun branches of
   // the discriminated union (see `tipRacunaHasRokZaUplatu`). On the avansni
@@ -158,7 +158,7 @@ export function SummaryPanel() {
         <Divider />
         <CardContent>
           <Stack spacing={2}>
-            <IzdavacBadge izdavac={izdavacRacuna} />
+            <BrendBadge brend={brend} />
 
             <Box
               sx={{
@@ -391,14 +391,14 @@ type SummaryRowProps = {
 };
 
 /**
- * Identity strip at the top of Pregled showing which `izdavac` this racun is
- * being created under. Helps the user catch wrong-izdavac mistakes early —
+ * Identity strip at the top of Pregled showing which `brend` this racun is
+ * being created under. Helps the user catch wrong-brend mistakes early —
  * the financial total below is meaningful only in the context of a specific
  * issuer (different PDV regime, different tekuci racun, different branding
  * on the final DOCX).
  */
-function IzdavacBadge({ izdavac }: { izdavac: IzdavacRacuna }) {
-  const logoSrc = IZDAVAC_LOGOS[izdavac];
+function BrendBadge({ brend }: { brend: Brend }) {
+  const logoSrc = BREND_LOGOS[brend];
 
   return (
     <Box

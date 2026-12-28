@@ -21,7 +21,7 @@ import {
 } from "ied-shared";
 import { useMemo } from "react";
 import { Controller, useWatch } from "react-hook-form";
-import { useIzdavac } from "../../../../hooks/useFetchData";
+import { useBrend } from "../../../../hooks/useFetchData";
 import { NumberField } from "../../../Form/NumberField";
 import { useRacunV2Form } from "../../hooks/useRacunV2Form";
 
@@ -33,11 +33,11 @@ type Props = {
 export function AvansniStavkaCard({ stavkaIndex, onRemove }: Props) {
   const { control } = useRacunV2Form();
 
-  const izdavacRacuna = useWatch({ control, name: "izdavacRacuna" });
+  const brend = useWatch({ control, name: "brend" });
   const valuta = useWatch({ control, name: "valuta" }) as Valuta;
   const stavka = useWatch({ control, name: `stavke.${stavkaIndex}` });
 
-  const pdvObveznik = useIzdavac(izdavacRacuna)?.pdvObveznik ?? true;
+  const pdvObveznik = useBrend(brend)?.pdvObveznik ?? true;
   const isUsluga = stavka?.tipStavke === "usluga";
   const accentColor = isUsluga ? "info" : "success";
   const typeLabel = isUsluga ? "Usluga" : "Proizvod";

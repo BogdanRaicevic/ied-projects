@@ -6,7 +6,7 @@ Separate from invoices V2. The two meet only in step 5.
 Tick an item in the commit that does it. Delete it when it ships.
 
 Names in code: client company = `firma`, registration = `prijava`,
-issuer (IED, Permanent, BS) = `izdavac`, proforma invoice = `predracun`.
+issuer (IED, Permanent, BS) = `brend`, proforma invoice = `predracun`.
 New code gets English names. Labels on screen stay Serbian.
 
 ## No-show

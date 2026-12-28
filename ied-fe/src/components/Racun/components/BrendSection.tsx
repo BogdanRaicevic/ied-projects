@@ -7,41 +7,33 @@ import {
   TextField,
 } from "@mui/material";
 import { useMemo } from "react";
-import { useFetchIzdavaciRacuna } from "../../../hooks/useFetchData";
-import SelectIzdavacRacuna from "../SelectIzdavacRacuna";
+import { useFetchBrendovi } from "../../../hooks/useFetchData";
+import SelectBrend from "../SelectBrend";
 import { useRacunStore } from "../store/useRacunStore";
 
-export const IzdavacRacunaSection = () => {
-  const selectedIzdavac = useRacunStore(
-    (state) => state.racunData.izdavacRacuna,
-  );
+export const BrendSection = () => {
+  const selectedBrend = useRacunStore((state) => state.racunData.brend);
   const tekuciRacun = useRacunStore((state) => state.racunData.tekuciRacun);
   const updateField = useRacunStore((state) => state.updateField);
 
-  const {
-    data: allIzdavaciData,
-    isLoading,
-    isError,
-  } = useFetchIzdavaciRacuna();
+  const { data: allBrendoviData, isLoading, isError } = useFetchBrendovi();
 
-  const currentIzdavacData = useMemo(() => {
-    if (isLoading || !allIzdavaciData || !selectedIzdavac) {
+  const currentBrendData = useMemo(() => {
+    if (isLoading || !allBrendoviData || !selectedBrend) {
       return null;
     }
 
-    return allIzdavaciData?.find((f) => f.sifra === selectedIzdavac);
-  }, [selectedIzdavac, isLoading, allIzdavaciData]);
+    return allBrendoviData?.find((f) => f.sifra === selectedBrend);
+  }, [selectedBrend, isLoading, allBrendoviData]);
 
-  const tekuciRacuniOptions = currentIzdavacData?.tekuciRacuni || [];
+  const tekuciRacuniOptions = currentBrendData?.tekuciRacuni || [];
 
   if (isLoading) {
     return <div>Loading Firma data...</div>;
   }
 
   if (isError) {
-    return (
-      <Alert severity="error">Greška pri učitavanju izdavača računa</Alert>
-    );
+    return <Alert severity="error">Greška pri učitavanju brendova</Alert>;
   }
 
   return (
@@ -76,7 +68,7 @@ export const IzdavacRacunaSection = () => {
             p: 1,
           }}
         >
-          <SelectIzdavacRacuna />
+          <SelectBrend />
         </Box>
       </Grid>
     </Grid>

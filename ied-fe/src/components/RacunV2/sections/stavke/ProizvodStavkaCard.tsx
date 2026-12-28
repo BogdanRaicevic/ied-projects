@@ -19,7 +19,7 @@ import {
 } from "ied-shared";
 import { useMemo } from "react";
 import { Controller, useWatch } from "react-hook-form";
-import { useIzdavac } from "../../../../hooks/useFetchData";
+import { useBrend } from "../../../../hooks/useFetchData";
 import { NumberField } from "../../../Form/NumberField";
 import { SubtotalStrip } from "../../components/SubtotalStrip";
 import { useRacunV2Form } from "../../hooks/useRacunV2Form";
@@ -39,7 +39,7 @@ type Props = {
  *   page-level calculator subscription would re-render every card on every
  *   keystroke in any card).
  * - `Controller` per field with consistent error/helperText rendering.
- * - Conditional `stopaPdv` input: hidden when izdavac is not a PDV obveznik;
+ * - Conditional `stopaPdv` input: hidden when brend is not a PDV obveznik;
  *   form value persists at append-time snapshot, calculator forces 0 anyway.
  *
  * Diverges in two places:
@@ -54,11 +54,11 @@ type Props = {
 export function ProizvodStavkaCard({ stavkaIndex, onRemove }: Props) {
   const { control } = useRacunV2Form();
 
-  const izdavacRacuna = useWatch({ control, name: "izdavacRacuna" });
+  const brend = useWatch({ control, name: "brend" });
   const valuta = useWatch({ control, name: "valuta" }) as Valuta;
   const stavka = useWatch({ control, name: `stavke.${stavkaIndex}` });
 
-  const pdvObveznik = useIzdavac(izdavacRacuna)?.pdvObveznik ?? true;
+  const pdvObveznik = useBrend(brend)?.pdvObveznik ?? true;
 
   const subtotal = useMemo(
     // useWatch returns the discriminated-union element type; this card only

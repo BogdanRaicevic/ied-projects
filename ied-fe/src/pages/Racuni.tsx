@@ -21,7 +21,7 @@ import { CreateAvansForm } from "../components/Racun/CreateAvansForm";
 import { CreateKonacniRacunForm } from "../components/Racun/CreateKonacniRacunForm";
 import { CreatePredracunForm } from "../components/Racun/CreatePredracunForm";
 import { CreateRacunForm } from "../components/Racun/CreateRacunForm";
-import { IzdavacRacunaSection } from "../components/Racun/components/IzdavacRacunaSection";
+import { BrendSection } from "../components/Racun/components/BrendSection";
 import { useRacunCalculations } from "../components/Racun/hooks/useRacunCalculations";
 import { PretrageRacuna } from "../components/Racun/PretrageRacuna";
 import { useRacunStore } from "../components/Racun/store/useRacunStore";
@@ -293,7 +293,7 @@ export default function Racuni() {
       </Box>
 
       {renderActiveForm()}
-      {tabValue !== "pretrage" && <IzdavacRacunaSection />}
+      {tabValue !== "pretrage" && <BrendSection />}
 
       {apiError && (
         <Alert severity="error" sx={{ my: 2 }}>

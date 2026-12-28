@@ -1,11 +1,11 @@
-import { IzdavacRacuna, type IzdavacType } from "ied-shared";
+import { Brend, type BrendType } from "ied-shared";
 import { model, Schema } from "mongoose";
 
-const izdavacSchema = new Schema<IzdavacType>(
+const brendSchema = new Schema<BrendType>(
   {
     sifra: {
       type: String,
-      enum: Object.values(IzdavacRacuna),
+      enum: Object.values(Brend),
       required: true,
       unique: true,
     },
@@ -18,7 +18,7 @@ const izdavacSchema = new Schema<IzdavacType>(
     pdvObveznik: { type: Boolean, required: true },
   },
   // No `id` virtual: the business key is `sifra`, Mongo's key is `_id`.
-  { collection: "izdavaci", id: false },
+  { collection: "brendovi", id: false },
 );
 
-export const Izdavac = model<IzdavacType>("Izdavac", izdavacSchema);
+export const BrendModel = model<BrendType>("Brend", brendSchema);
