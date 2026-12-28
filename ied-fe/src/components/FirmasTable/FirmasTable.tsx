@@ -35,6 +35,8 @@ export const FirmasTable = () => {
     firma.e_mail !== null && firma.e_mail !== "";
   const unsubscribedMailingStatus = (firma: FirmaType) =>
     firma.mailing_status === MAILING_STATUS.UNSUBSCRIBED;
+  const spammedMailingStatus = (firma: FirmaType) =>
+    (firma.mailing_status = MAILING_STATUS.SPAM_COMPLAINT);
 
   const table = useMaterialReactTable({
     columns: useMemo<MRT_ColumnDef<FirmaType>[]>(
@@ -76,7 +78,9 @@ export const FirmasTable = () => {
     muiTableBodyRowProps: ({ row }) => ({
       sx: {
         backgroundColor:
-          unsubscribedMailingStatus(row.original) && emailExists(row.original)
+          (unsubscribedMailingStatus(row.original) ||
+            spammedMailingStatus(row.original)) &&
+          emailExists(row.original)
             ? red[100]
             : "inherit",
       },
