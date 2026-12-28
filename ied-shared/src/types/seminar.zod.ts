@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { zDate, zOptionalDate } from "./date.zod";
 import { zObjectId } from "./objectId.zod";
+import { Brend } from "./racuni.zod";
 
 // A copy, so it stays readable after that seminar is deleted.
 const TransferSchema = z.object({
@@ -42,6 +43,8 @@ const zCena = z
   .number("Cena je obavezna")
   .nonnegative("Cena ne može biti negativna");
 
+const zBrend = z.enum(Brend, "Izaberite brend");
+
 // The seminar's own fields. prijave are saved on their own.
 export const SeminarFormSchema = z.object({
   naziv: z.string().min(1, "Naziv seminara je obavezan"),
@@ -52,6 +55,7 @@ export const SeminarFormSchema = z.object({
   datumi: z.array(zDate()),
   detalji: z.string().optional(),
   tipSeminara: zObjectId.or(z.literal("")).nullable().optional(),
+  brend: zBrend,
 });
 
 // Built from the schema without defaults: partial() would fill them in, so
@@ -64,7 +68,10 @@ export const SeminarSchema = SeminarFormSchema.extend({
   onlineCena: zCena.default(0),
   datumi: z.array(zDate()).default(() => [new Date()]),
   prijave: z.array(PrijavaSchema).default([]),
+  brend: zBrend.optional(), // missing on older seminari until someone picks it
 });
+
+export const CreateSeminarSchema = SeminarSchema.extend({ brend: zBrend });
 
 export const SeminarSearchResultsSchema = z.object({
   seminari: z.array(SeminarSchema),

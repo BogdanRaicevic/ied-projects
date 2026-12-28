@@ -1,4 +1,5 @@
 import {
+  Brend,
   SeminarSchema,
   TIP_SEMINARA_FALLBACK,
   UpdateSeminarSchema,
@@ -85,6 +86,19 @@ describe("seminar.service createSeminar / updateSeminar", () => {
       tipSeminara: tip._id,
     });
     expect(edited.prijave).toHaveLength(1);
+  });
+
+  it("saves the brend and can change it", async () => {
+    const created = await createSeminar(
+      SeminarSchema.parse({ naziv: "S4", brend: Brend.IED }),
+    );
+    expect(created.brend).toBe(Brend.IED);
+
+    const edited = await updateSeminar(
+      created._id.toString(),
+      UpdateSeminarSchema.parse({ brend: Brend.PERMANENT }),
+    );
+    expect(edited.brend).toBe(Brend.PERMANENT);
   });
 
   it("a firma registered for a seminar is found by seminar search", async () => {

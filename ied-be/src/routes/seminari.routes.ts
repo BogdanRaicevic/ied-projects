@@ -1,10 +1,10 @@
 import { Router } from "express";
 import {
+  CreateSeminarSchema,
   ExtendedSearchSeminarZod,
   FirmaSeminarSearchParamsSchema,
   NoShowSchema,
   PrijavaSchema,
-  SeminarSchema,
   TransferPrijavaSchema,
   UpdateSeminarSchema,
 } from "ied-shared";
@@ -32,7 +32,7 @@ const seminariAudit = createAuditMiddleware(Seminar);
 router.post(
   "/create",
   seminariAudit,
-  validateRequestBody(SeminarSchema),
+  validateRequestBody(CreateSeminarSchema),
   async (req, res) => {
     const seminar = await createSeminar(req.body);
     res.status(201).json(seminar);

@@ -4,10 +4,12 @@ import {
   Button,
   FormControl,
   Grid,
+  MenuItem,
   TextField,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import {
+  BREND_LABELS,
   SeminarFormSchema,
   type SeminarFormType,
   type SeminarZodType,
@@ -25,6 +27,7 @@ import {
   useUpdateSeminarMutation,
 } from "../../hooks/seminar/useSeminarMutations";
 import { useFetchTipoviSeminara } from "../../hooks/tipSeminara/useTipSeminaraQueries";
+import { useFetchBrendovi } from "../../hooks/useFetchData";
 import { changedFields } from "../../utils/form";
 import { NumberField } from "../Form/NumberField";
 
@@ -37,7 +40,8 @@ export default function SeminarForm({
   onDialogClose?: () => void;
   onSuccess?: (saved: SeminarZodType) => void;
 }) {
-  const defaultSeminarData: SeminarFormType = {
+  // Without brend, so it has to be picked.
+  const defaultSeminarData: Omit<SeminarFormType, "brend"> = {
     naziv: "",
     predavac: "",
     lokacija: "",
@@ -81,6 +85,7 @@ export default function SeminarForm({
     createSeminarMutation.isPending || updateSeminarMutation.isPending;
 
   const { data: tipoviSeminara } = useFetchTipoviSeminara();
+  const { data: brendovi, isError: brendoviFailed } = useFetchBrendovi();
 
   useEffect(() => {
     // The seminar also reloads when a prijava changes, so keep unsaved changes.
@@ -238,6 +243,35 @@ export default function SeminarForm({
                 />
               )}
             />
+          )}
+        />
+      </Grid>
+
+      <Grid size={3}>
+        <Controller
+          name="brend"
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              select
+              value={field.value ?? ""}
+              sx={{ m: 1 }}
+              label="Brend"
+              error={!!errors.brend || brendoviFailed}
+              helperText={
+                brendoviFailed
+                  ? "Greška pri učitavanju brendova."
+                  : errors.brend?.message
+              }
+              fullWidth
+            >
+              {brendovi?.map(({ sifra }) => (
+                <MenuItem key={sifra} value={sifra}>
+                  {BREND_LABELS[sifra]}
+                </MenuItem>
+              ))}
+            </TextField>
           )}
         />
       </Grid>
