@@ -1,3 +1,16 @@
+## [1.43.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.42.0...v1.43.0) (2026-12-28)
+
+### Features
+
+* allow delatnosti to have parents and children ([4da2782](https://github.com/BogdanRaicevic/ied-projects/commit/4da27829570c36b7263f153403f7cbec2d86a564))
+* make Radna Mesta have parents and children ([766cb20](https://github.com/BogdanRaicevic/ied-projects/commit/766cb20be7be506ecd4142232deaaea714998f40))
+* paint red unsubed and spammed rows ([57050b7](https://github.com/BogdanRaicevic/ied-projects/commit/57050b735cff78de114f1e2f6cefc7ef42d55896))
+* standardize picker fields ([da226bc](https://github.com/BogdanRaicevic/ied-projects/commit/da226bc9432acbffbf14a74ea98cbc29b4dc66cf))
+
+### Bug Fixes
+
+* send only changed fields when editing radno mesto and delatnost ([740b747](https://github.com/BogdanRaicevic/ied-projects/commit/740b7473454343398587b11db5d3b41df820ad69))
+
 ## [1.42.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.41.0...v1.42.0) (2026-12-27)
 
 ### Features
