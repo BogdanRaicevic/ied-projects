@@ -2,6 +2,7 @@ import {
   Alert,
   Autocomplete,
   Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
@@ -12,7 +13,11 @@ import {
   TextField,
 } from "@mui/material";
 import { format, startOfToday } from "date-fns";
-import type { PrijavaZodType, SeminarZodType } from "ied-shared";
+import {
+  BREND_LABELS,
+  type PrijavaZodType,
+  type SeminarZodType,
+} from "ied-shared";
 import { useState } from "react";
 import { useTransferPrijavaMutation } from "../../hooks/seminar/useSeminarMutations";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
@@ -22,6 +27,7 @@ type Props = {
   prijava: PrijavaZodType;
   seminarId: string;
   tipSeminara: SeminarZodType["tipSeminara"];
+  brend: SeminarZodType["brend"];
   onClose: () => void;
 };
 
@@ -29,10 +35,12 @@ export default function TransferPrijavaDialog({
   prijava,
   seminarId,
   tipSeminara,
+  brend,
   onClose,
 }: Props) {
   const transfer = useTransferPrijavaMutation();
   const [selected, setSelected] = useState<SeminarZodType | null>(null);
+  const [brendConfirmed, setBrendConfirmed] = useState(false);
   const [prisustvo, setPrisustvo] = useState(prijava.prisustvo);
   const { data, isLoading, isError } = useSearchSeminari({
     pageIndex: 0,
@@ -56,6 +64,12 @@ export default function TransferPrijavaDialog({
     ...upcoming.filter(isSameTip),
     ...upcoming.filter((seminar) => !isSameTip(seminar)),
   ];
+
+  const sameBrend = Boolean(brend) && selected?.brend === brend;
+  const brendNotice =
+    brend && selected?.brend
+      ? `Seminar je drugog brenda: prelazi sa ${BREND_LABELS[brend]} na ${BREND_LABELS[selected.brend]}. Ako je račun već izdat, izdao ga je ${BREND_LABELS[brend]}.`
+      : "Bar jedan od ova dva seminara nema brend, proverite pre prebacivanja.";
 
   const onTransfer = () => {
     if (!selected?._id) return;
@@ -86,12 +100,15 @@ export default function TransferPrijavaDialog({
             isSameTip(seminar) ? "Isti tip seminara" : "Ostali seminari"
           }
           getOptionLabel={(seminar) =>
-            `${seminar.datumi.map((datum) => format(new Date(datum), "dd.MM.yyyy")).join(", ")} - ${seminar.naziv}`
+            `${seminar.datumi.map((datum) => format(new Date(datum), "dd.MM.yyyy")).join(", ")} - ${seminar.naziv} (${seminar.brend ? BREND_LABELS[seminar.brend] : "Bez brenda"})`
           }
           getOptionKey={(seminar) => seminar._id ?? ""}
           isOptionEqualToValue={(a, b) => a._id === b._id}
           value={selected}
-          onChange={(_event, value) => setSelected(value)}
+          onChange={(_event, value) => {
+            setSelected(value);
+            setBrendConfirmed(false);
+          }}
           renderInput={(params) => (
             <TextField {...params} label="Novi seminar" autoFocus />
           )}
@@ -112,6 +129,21 @@ export default function TransferPrijavaDialog({
             label="Offline"
           />
         </RadioGroup>
+        {selected && !sameBrend && (
+          <Alert severity="warning" sx={{ mt: 2 }}>
+            {brendNotice}
+            <FormControlLabel
+              sx={{ display: "flex" }}
+              control={
+                <Checkbox
+                  checked={brendConfirmed}
+                  onChange={(event) => setBrendConfirmed(event.target.checked)}
+                />
+              }
+              label="Razumem, prebaci svejedno"
+            />
+          </Alert>
+        )}
         {isError && (
           <Alert severity="error" sx={{ mt: 2 }}>
             Greška pri učitavanju seminara.
@@ -122,7 +154,9 @@ export default function TransferPrijavaDialog({
         <Button onClick={onClose}>Odustani</Button>
         <Button
           variant="contained"
-          disabled={!selected || transfer.isPending}
+          disabled={
+            !selected || !(sameBrend || brendConfirmed) || transfer.isPending
+          }
           onClick={onTransfer}
         >
           Prebaci

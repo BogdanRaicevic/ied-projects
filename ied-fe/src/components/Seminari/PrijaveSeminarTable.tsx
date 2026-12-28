@@ -357,6 +357,7 @@ export default function PrijaveSeminarTable({
           prijava={transferring}
           seminarId={seminarId}
           tipSeminara={tipSeminara}
+          brend={brend}
           onClose={() => setTransferring(null)}
         />
       )}
