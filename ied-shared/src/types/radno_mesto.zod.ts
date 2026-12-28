@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zObjectId } from "./objectId.zod";
 
 export const RadnoMestoSchema = z.object({
   radno_mesto: z
@@ -6,6 +7,7 @@ export const RadnoMestoSchema = z.object({
     .trim()
     .min(1, "Radno mesto je obavezno")
     .max(100, "Radno mesto ne može biti duže od 100 karaktera"),
+  parent: zObjectId.nullable(),
 });
 
 export const RadnoMestoFromDBSchema = RadnoMestoSchema.extend({

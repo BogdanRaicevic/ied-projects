@@ -62,9 +62,34 @@ describe("radna_mesta.service", () => {
     it("rejects a name that exists in another case", async () => {
       await seed(["Create A"]);
 
-      expect(await createRadnoMesto({ radno_mesto: "create a" })).toBe(
-        "duplicate",
-      );
+      expect(
+        await createRadnoMesto({ radno_mesto: "create a", parent: null }),
+      ).toBe("duplicate");
+    });
+
+    it("accepts a parent that exists", async () => {
+      const { ids } = await seed(["Create Parent"]);
+
+      expect(
+        await createRadnoMesto({
+          radno_mesto: "Create Child",
+          parent: ids[0]!,
+        }),
+      ).toEqual({
+        _id: expect.any(String),
+        radno_mesto: "Create Child",
+        parent: ids[0],
+      });
+    });
+
+    it("rejects a parent that does not exist", async () => {
+      const { ids } = await seed(["Missing Parent"]);
+      const missing = "0".repeat(24);
+
+      expect(
+        await createRadnoMesto({ radno_mesto: "Orphan", parent: missing }),
+      ).toBe("invalid_parent");
+      expect(ids).toHaveLength(1);
     });
   });
 
@@ -73,8 +98,11 @@ describe("radna_mesta.service", () => {
       const { ids, firma, pretraga } = await seed(["Rename A", "Rename B"]);
 
       expect(
-        await renameRadnoMesto(ids[0]!, { radno_mesto: "Rename C" }),
-      ).toEqual({ _id: ids[0], radno_mesto: "Rename C" });
+        await renameRadnoMesto(ids[0]!, {
+          radno_mesto: "Rename C",
+          parent: null,
+        }),
+      ).toEqual({ _id: ids[0], radno_mesto: "Rename C", parent: null });
       expect(await zaposleniOf(firma._id)).toEqual([ids[0], ids[1], ids[0]]);
       expect(await radnaMestaOf(pretraga._id)).toEqual(ids);
     });
@@ -83,20 +111,52 @@ describe("radna_mesta.service", () => {
       const { ids } = await seed(["Case A"]);
 
       expect(
-        await renameRadnoMesto(ids[0]!, { radno_mesto: "CASE A" }),
-      ).toEqual({ _id: ids[0], radno_mesto: "CASE A" });
+        await renameRadnoMesto(ids[0]!, {
+          radno_mesto: "CASE A",
+          parent: null,
+        }),
+      ).toEqual({ _id: ids[0], radno_mesto: "CASE A", parent: null });
     });
 
     it("rejects a name another radno mesto has", async () => {
       const { ids } = await seed(["Taken A", "Taken B"]);
 
-      expect(await renameRadnoMesto(ids[0]!, { radno_mesto: "taken b" })).toBe(
-        "duplicate",
-      );
+      expect(
+        await renameRadnoMesto(ids[0]!, {
+          radno_mesto: "taken b",
+          parent: null,
+        }),
+      ).toBe("duplicate");
+    });
+
+    it("rejects itself or its own descendant as parent", async () => {
+      const { ids } = await seed(["Loop A", "Loop B"]);
+      await RadnoMesto.updateOne({ _id: ids[1] }, { parent: ids[0] });
+
+      expect(
+        await renameRadnoMesto(ids[0]!, {
+          radno_mesto: "Loop A",
+          parent: ids[0]!,
+        }),
+      ).toBe("invalid_parent");
+      expect(
+        await renameRadnoMesto(ids[0]!, {
+          radno_mesto: "Loop A",
+          parent: ids[1]!,
+        }),
+      ).toBe("invalid_parent");
     });
   });
 
   describe("deleteRadnoMesto", () => {
+    it("refuses a row that has children", async () => {
+      const { ids, firma } = await seed(["Parent A", "Parent B"]);
+      await RadnoMesto.updateOne({ _id: ids[1] }, { parent: ids[0] });
+
+      expect(await deleteRadnoMesto(ids[0]!, ids[1])).toBe("has_children");
+      expect(await zaposleniOf(firma._id)).toEqual([ids[0], ids[1], ids[0]]);
+    });
+
     it("moves records to the zamena and deduplicates saved pretrage", async () => {
       const { ids, firma, pretraga } = await seed(["Swap A", "Swap B"]);
 
@@ -134,9 +194,9 @@ describe("radna_mesta.service", () => {
       const id = fallback._id.toString();
 
       expect(await deleteRadnoMesto(id)).toBe("protected");
-      expect(await renameRadnoMesto(id, { radno_mesto: "Nešto" })).toBe(
-        "protected",
-      );
+      expect(
+        await renameRadnoMesto(id, { radno_mesto: "Nešto", parent: null }),
+      ).toBe("protected");
     });
   });
 
