@@ -44,7 +44,7 @@ type Props = {
   items: HierarchyItem[];
   value: string[];
   onChange: (value: string[]) => void;
-  placeholder: string;
+  label: string;
   loading?: boolean;
 };
 
@@ -184,7 +184,7 @@ export default function HierarchyPicker({
   items,
   value,
   onChange,
-  placeholder,
+  label,
   loading,
 }: Props) {
   const tree = useMemo(() => buildTree(items), [items]);
@@ -380,9 +380,7 @@ export default function HierarchyPicker({
             );
           })
         }
-        renderInput={(params) => (
-          <TextField {...params} placeholder={placeholder} />
-        )}
+        renderInput={(params) => <TextField {...params} label={label} />}
       />
     </ListboxContext>
   );
