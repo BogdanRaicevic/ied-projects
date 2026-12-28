@@ -8,6 +8,7 @@ import type { Types } from "mongoose";
 import { Firma } from "../models/firma.model";
 import { Mesto, type MestoType as MestoDoc } from "../models/mesto.model";
 import { Pretrage } from "../models/pretrage.model";
+import { hasChildren } from "../utils/hierarchy";
 
 const toDTO = (item: MestoDoc): MestoFromDBType => ({
   _id: item._id.toString(),
@@ -89,7 +90,7 @@ export const deleteMesto = async (
 ): Promise<"deleted" | "not_found" | "has_children" | "invalid_zamena"> => {
   const doc = await Mesto.findById(id).lean();
   if (!doc) return "not_found";
-  if (await Mesto.exists({ parent: doc._id })) return "has_children";
+  if (await hasChildren(Mesto, doc._id)) return "has_children";
 
   let zamena: Types.ObjectId | null = null;
   if (zamenaId) {

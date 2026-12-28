@@ -168,3 +168,10 @@ export const pathOf = (tree: Tree, node: TreeNode) =>
   [...node.ancestors.map((a) => tree.byId.get(a)?.label), node.label].join(
     " › ",
   );
+
+/** Rows a row may be moved under: everything but itself and its own subtree. */
+export const parentOptions = (tree: Tree, ownId?: string) => {
+  const own = ownId ? tree.byId.get(ownId) : undefined;
+  const excluded = new Set(own ? subtree(own).map((n) => n.id) : []);
+  return visibleRows(tree, () => true).filter((n) => !excluded.has(n.id));
+};

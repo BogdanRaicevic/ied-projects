@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -22,7 +21,8 @@ import {
   useCreateMesto,
   useUpdateMesto,
 } from "../../hooks/mesto/useMestoMutations";
-import { pathOf, type Tree, visibleRows } from "../HierarchyPicker/tree";
+import ParentAutocomplete from "../HierarchyPicker/ParentAutocomplete";
+import { type Tree, visibleRows } from "../HierarchyPicker/tree";
 
 export const TIP_LABEL: Record<MestoTip, string> = {
   drzava: "Država",
@@ -145,22 +145,13 @@ export default function MestoDialog({
             name="parent"
             control={control}
             render={({ field }) => (
-              <Autocomplete
+              <ParentAutocomplete
+                tree={tree}
                 options={parentOptions}
-                getOptionLabel={(node) => pathOf(tree, node)}
-                getOptionKey={(node) => node.id}
-                isOptionEqualToValue={(a, b) => a.id === b.id}
-                value={(field.value && tree.byId.get(field.value)) || null}
-                onChange={(_e, node) => field.onChange(node?.id ?? null)}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Nadređeno mesto"
-                    margin="dense"
-                    error={!!errors.parent}
-                    helperText={errors.parent?.message}
-                  />
-                )}
+                value={field.value}
+                onChange={field.onChange}
+                label="Nadređeno mesto"
+                error={errors.parent?.message}
               />
             )}
           />
