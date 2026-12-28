@@ -13,7 +13,15 @@ const router = Router();
 const ERRORS = {
   not_found: [404, "Radno mesto nije pronađeno"],
   protected: [409, "Ovo radno mesto ne može da se menja ni briše"],
+  invalid_parent: [
+    400,
+    "Nadređeno radno mesto mora postojati i ne sme biti ono samo ili njegovo podređeno",
+  ],
   duplicate: [409, "Radno mesto sa tim nazivom već postoji"],
+  has_children: [
+    409,
+    "Radno mesto ima podređena; prvo njih premestite ili obrišite",
+  ],
   invalid_zamena: [400, "Zamena mora biti drugo postojeće radno mesto"],
 } as const;
 
