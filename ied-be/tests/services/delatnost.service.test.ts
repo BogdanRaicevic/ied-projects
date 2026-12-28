@@ -58,27 +58,55 @@ describe("delatnost.service", () => {
       expect(result[0]).toEqual({
         _id: expect.any(String),
         delatnost: expect.any(String),
+        parent: null,
       });
     });
   });
 
   describe("createDelatnost", () => {
+    it("accepts a parent that exists", async () => {
+      const { ids } = await seed(["Child Parent"]);
+
+      expect(
+        await createDelatnost({ delatnost: "Child New", parent: ids[0]! }),
+      ).toEqual({
+        _id: expect.any(String),
+        delatnost: "Child New",
+        parent: ids[0],
+      });
+    });
+
+    it("rejects a parent that does not exist", async () => {
+      expect(
+        await createDelatnost({
+          delatnost: "Orphan New",
+          parent: "0".repeat(24),
+        }),
+      ).toBe("invalid_parent");
+    });
+
     it("creates a new delatnost", async () => {
-      const result = await createDelatnost({ delatnost: "Create New" });
+      const result = await createDelatnost({
+        delatnost: "Create New",
+        parent: null,
+      });
 
       expect(result).toEqual({
         _id: expect.any(String),
         delatnost: "Create New",
+        parent: null,
       });
-      expect(await Delatnost.exists({ delatnost: "Create New" })).toBeTruthy();
+      expect(
+        await Delatnost.exists({ delatnost: "Create New", parent: null }),
+      ).toBeTruthy();
     });
 
     it("rejects a name that exists in another case", async () => {
       await seed(["Create A"]);
 
-      expect(await createDelatnost({ delatnost: "create a" })).toBe(
-        "duplicate",
-      );
+      expect(
+        await createDelatnost({ delatnost: "create a", parent: null }),
+      ).toBe("duplicate");
     });
   });
 
@@ -86,12 +114,13 @@ describe("delatnost.service", () => {
     it("renames only the lookup row; records keep the id", async () => {
       const { ids, firmaIds, pretraga } = await seed(["Rename A", "Rename B"]);
 
-      expect(await renameDelatnost(ids[0]!, { delatnost: "Rename C" })).toEqual(
-        {
-          _id: ids[0],
-          delatnost: "Rename C",
-        },
-      );
+      expect(
+        await renameDelatnost(ids[0]!, { delatnost: "Rename C", parent: null }),
+      ).toEqual({
+        _id: ids[0],
+        delatnost: "Rename C",
+        parent: null,
+      });
       expect(await delatnostiFirmiOf(firmaIds)).toEqual([
         ids[0],
         ids[1],
@@ -103,22 +132,55 @@ describe("delatnost.service", () => {
     it("allows changing only the case of its own name", async () => {
       const { ids } = await seed(["Case A"]);
 
-      expect(await renameDelatnost(ids[0]!, { delatnost: "CASE A" })).toEqual({
+      expect(
+        await renameDelatnost(ids[0]!, { delatnost: "CASE A", parent: null }),
+      ).toEqual({
         _id: ids[0],
         delatnost: "CASE A",
+        parent: null,
       });
+    });
+
+    it("rejects itself or its own descendant as parent", async () => {
+      const { ids } = await seed(["Loop A", "Loop B"]);
+      await Delatnost.updateOne({ _id: ids[1] }, { parent: ids[0] });
+
+      expect(
+        await renameDelatnost(ids[0]!, {
+          delatnost: "Loop A",
+          parent: ids[0]!,
+        }),
+      ).toBe("invalid_parent");
+      expect(
+        await renameDelatnost(ids[0]!, {
+          delatnost: "Loop A",
+          parent: ids[1]!,
+        }),
+      ).toBe("invalid_parent");
     });
 
     it("rejects a name another delatnost has", async () => {
       const { ids } = await seed(["Taken A", "Taken B"]);
 
-      expect(await renameDelatnost(ids[0]!, { delatnost: "taken b" })).toBe(
-        "duplicate",
-      );
+      expect(
+        await renameDelatnost(ids[0]!, { delatnost: "taken b", parent: null }),
+      ).toBe("duplicate");
     });
   });
 
   describe("deleteDelatnost", () => {
+    it("refuses a row that has children", async () => {
+      const { ids, firmaIds } = await seed(["Parent A", "Parent B"]);
+      await Delatnost.updateOne({ _id: ids[1] }, { parent: ids[0] });
+
+      expect(await deleteDelatnost(ids[0]!, ids[1])).toBe("has_children");
+      expect(await delatnostiFirmiOf(firmaIds)).toEqual([
+        ids[0],
+        ids[1],
+        ids[0],
+      ]);
+    });
+
     it("moves records to the zamena and deduplicates saved pretrage", async () => {
       const { ids, firmaIds, pretraga } = await seed(["Swap A", "Swap B"]);
 
@@ -171,9 +233,9 @@ describe("delatnost.service", () => {
       const id = fallback._id.toString();
 
       expect(await deleteDelatnost(id)).toBe("protected");
-      expect(await renameDelatnost(id, { delatnost: "Nešto" })).toBe(
-        "protected",
-      );
+      expect(
+        await renameDelatnost(id, { delatnost: "Nešto", parent: null }),
+      ).toBe("protected");
     });
   });
 });

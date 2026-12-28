@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
+  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -9,19 +10,34 @@ import {
   TextField,
 } from "@mui/material";
 import { type DelatnostFromDBType, DelatnostSchema } from "ied-shared";
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 import {
   useCreateDelatnost,
   useRenameDelatnost,
 } from "../../hooks/delatnost/useDelatnostMutations";
+import {
+  pathOf,
+  subtree,
+  type Tree,
+  visibleRows,
+} from "../HierarchyPicker/tree";
 
 type Props = {
   delatnost?: DelatnostFromDBType;
+  /** For a new delatnost: the row it goes under. */
+  parent?: DelatnostFromDBType;
+  tree: Tree;
   onClose: () => void;
 };
 
-export default function DelatnostDialog({ delatnost, onClose }: Props) {
+export default function DelatnostDialog({
+  delatnost,
+  parent,
+  tree,
+  onClose,
+}: Props) {
   const create = useCreateDelatnost();
   const rename = useRenameDelatnost();
 
@@ -35,8 +51,18 @@ export default function DelatnostDialog({ delatnost, onClose }: Props) {
     z.output<typeof DelatnostSchema>
   >({
     resolver: zodResolver(DelatnostSchema),
-    defaultValues: { delatnost: delatnost?.delatnost ?? "" },
+    defaultValues: {
+      delatnost: delatnost?.delatnost ?? "",
+      parent: delatnost?.parent ?? parent?._id ?? null,
+    },
   });
+
+  // Never the row itself or anything under it: that would make a loop.
+  const parentOptions = useMemo(() => {
+    const own = delatnost ? tree.byId.get(delatnost._id) : undefined;
+    const excluded = new Set(own ? subtree(own).map((n) => n.id) : []);
+    return visibleRows(tree, () => true).filter((n) => !excluded.has(n.id));
+  }, [tree, delatnost]);
 
   const onSubmit = handleSubmit((data) =>
     delatnost
@@ -69,6 +95,29 @@ export default function DelatnostDialog({ delatnost, onClose }: Props) {
                 margin="dense"
                 error={!!errors.delatnost}
                 helperText={errors.delatnost?.message}
+              />
+            )}
+          />
+          <Controller
+            name="parent"
+            control={control}
+            render={({ field }) => (
+              <Autocomplete
+                options={parentOptions}
+                getOptionLabel={(node) => pathOf(tree, node)}
+                getOptionKey={(node) => node.id}
+                isOptionEqualToValue={(a, b) => a.id === b.id}
+                value={(field.value && tree.byId.get(field.value)) || null}
+                onChange={(_e, node) => field.onChange(node?.id ?? null)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Nadređena delatnost"
+                    margin="dense"
+                    error={!!errors.parent}
+                    helperText={errors.parent?.message}
+                  />
+                )}
               />
             )}
           />

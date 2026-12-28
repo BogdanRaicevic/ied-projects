@@ -7,6 +7,7 @@ export const DelatnostSchema = z.object({
     .trim()
     .min(1, "Delatnost je obavezna")
     .max(100, "Delatnost ne može biti duža od 100 karaktera"),
+  parent: zObjectId.nullable(),
 });
 
 export const DelatnostFromDBSchema = DelatnostSchema.extend({
