@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
-  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -10,25 +9,22 @@ import {
   TextField,
 } from "@mui/material";
 import { type RadnoMestoFromDBType, RadnoMestoSchema } from "ied-shared";
-import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 import {
   useCreateRadnoMesto,
   useRenameRadnoMesto,
 } from "../../hooks/radnoMesto/useRadnoMestoMutations";
-import {
-  pathOf,
-  subtree,
-  type Tree,
-  visibleRows,
-} from "../HierarchyPicker/tree";
+import ParentAutocomplete from "../HierarchyPicker/ParentAutocomplete";
+import type { Tree, TreeNode } from "../HierarchyPicker/tree";
 
 type Props = {
   radnoMesto?: RadnoMestoFromDBType;
   /** For a new radno mesto: the row it goes under. */
   parent?: RadnoMestoFromDBType;
   tree: Tree;
+  /** Rows this one may be moved under. */
+  options: TreeNode[];
   onClose: () => void;
 };
 
@@ -36,6 +32,7 @@ export default function RadnoMestoDialog({
   radnoMesto,
   parent,
   tree,
+  options,
   onClose,
 }: Props) {
   const create = useCreateRadnoMesto();
@@ -56,13 +53,6 @@ export default function RadnoMestoDialog({
       parent: radnoMesto?.parent ?? parent?._id ?? null,
     },
   });
-
-  // Never the row itself or anything under it: that would make a loop.
-  const parentOptions = useMemo(() => {
-    const own = radnoMesto ? tree.byId.get(radnoMesto._id) : undefined;
-    const excluded = new Set(own ? subtree(own).map((n) => n.id) : []);
-    return visibleRows(tree, () => true).filter((n) => !excluded.has(n.id));
-  }, [tree, radnoMesto]);
 
   const onSubmit = handleSubmit((data) =>
     radnoMesto
@@ -102,22 +92,13 @@ export default function RadnoMestoDialog({
             name="parent"
             control={control}
             render={({ field }) => (
-              <Autocomplete
-                options={parentOptions}
-                getOptionLabel={(node) => pathOf(tree, node)}
-                getOptionKey={(node) => node.id}
-                isOptionEqualToValue={(a, b) => a.id === b.id}
-                value={(field.value && tree.byId.get(field.value)) || null}
-                onChange={(_e, node) => field.onChange(node?.id ?? null)}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Nadređeno radno mesto"
-                    margin="dense"
-                    error={!!errors.parent}
-                    helperText={errors.parent?.message}
-                  />
-                )}
+              <ParentAutocomplete
+                tree={tree}
+                options={options}
+                value={field.value}
+                onChange={field.onChange}
+                label="Nadređeno radno mesto"
+                error={errors.parent?.message}
               />
             )}
           />

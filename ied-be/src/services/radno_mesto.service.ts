@@ -10,6 +10,7 @@ import {
   RadnoMesto,
   type RadnoMestoType as RadnoMestoDoc,
 } from "../models/radno_mesto.model";
+import { hasChildren, parentFits } from "../utils/hierarchy";
 
 const toDTO = (doc: RadnoMestoDoc): RadnoMestoFromDBType => ({
   _id: doc._id.toString(),
@@ -31,27 +32,6 @@ const isTaken = async (radno_mesto: string, exceptId?: string) =>
       ...(exceptId && { _id: { $ne: exceptId } }),
     }).collation(CASE_INSENSITIVE),
   );
-
-// The parent must exist, and must not be the row or sit under it: that would
-// make a loop. Lookup tables are small, so the whole chain is read at once.
-const parentFits = async (id: string | undefined, parent: string | null) => {
-  if (!parent) return true;
-  const parents = new Map(
-    (await RadnoMesto.find({}, { parent: 1 }).lean()).map((r) => [
-      r._id.toString(),
-      r.parent?.toString() ?? null,
-    ]),
-  );
-  const start = parent.toLowerCase();
-  if (!parents.has(start)) return false;
-  const seen = new Set<string>();
-  for (let cur: string | null = start; cur && !seen.has(cur); ) {
-    if (cur === id?.toLowerCase()) return false;
-    seen.add(cur);
-    cur = parents.get(cur) ?? null;
-  }
-  return true;
-};
 
 // Records first, lookup last: a run that fails halfway is safe to repeat.
 const replaceEverywhere = async (from: Types.ObjectId, to: Types.ObjectId) => {
@@ -88,7 +68,8 @@ export const resolveRadnoMestoId = async (id?: string): Promise<string> =>
 export const createRadnoMesto = async (
   data: RadnoMestoType,
 ): Promise<RadnoMestoFromDBType | "invalid_parent" | "duplicate"> => {
-  if (!(await parentFits(undefined, data.parent))) return "invalid_parent";
+  if (!(await parentFits(RadnoMesto, undefined, data.parent)))
+    return "invalid_parent";
   if (await isTaken(data.radno_mesto)) return "duplicate";
   return toDTO(await RadnoMesto.create(data));
 };
@@ -106,7 +87,7 @@ export const renameRadnoMesto = async (
   const doc = await RadnoMesto.findById(id);
   if (!doc) return "not_found";
   if (doc.radno_mesto === RADNO_MESTO_FALLBACK) return "protected";
-  if (!(await parentFits(id, data.parent))) return "invalid_parent";
+  if (!(await parentFits(RadnoMesto, id, data.parent))) return "invalid_parent";
   if (await isTaken(data.radno_mesto, id)) return "duplicate";
 
   doc.set(data);
@@ -123,7 +104,7 @@ export const deleteRadnoMesto = async (
   const doc = await RadnoMesto.findById(id).lean();
   if (!doc) return "not_found";
   if (doc.radno_mesto === RADNO_MESTO_FALLBACK) return "protected";
-  if (await RadnoMesto.exists({ parent: doc._id })) return "has_children";
+  if (await hasChildren(RadnoMesto, doc._id)) return "has_children";
 
   let zamena: Types.ObjectId;
   if (zamenaId) {
