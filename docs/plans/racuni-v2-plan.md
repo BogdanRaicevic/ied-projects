@@ -70,13 +70,8 @@ Open work only. Delete an item when it ships.
 
 ## Owner actions
 
-- Fix the account in `ied-be/src/constants/izdavacRacuna.const.ts`: IED and
-  Permanent both list `205-0000000227245-69`.
-- **On release, before the deploy:** paste the brands from
-  `ied-be/src/constants/izdavacRacuna.const.ts`, `pdvObveznik` included, into
-  the `brendovi` collection: `ied` + `permanent` on one server, `bs` on the
-  other. Same for your local database. Without them V1 and V2 can't make
-  invoices. The first one pasted is the V2 form default.
+- Fix the account in the `brendovi` collection: IED and Permanent both list
+  `205-0000000227245-69`.
 
 ## Work, in order
 
