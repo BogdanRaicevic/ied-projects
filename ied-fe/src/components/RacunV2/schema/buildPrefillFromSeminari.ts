@@ -1,4 +1,5 @@
 import {
+  type Brend,
   DEFAULT_STOPA_PDV,
   type FirmaType,
   type MestoFromDBType,
@@ -17,6 +18,7 @@ import { getEmptyUslugaStavka } from "./stavkaDefaults";
  * accidentally inject avansni-only or konacni-only fields through this path.
  */
 export type RacunV2SeminariPrefill = {
+  brend: Brend | undefined;
   primalacRacuna: PrimalacFirmaV2Form;
   stavke: [StavkaUslugaV2Form];
 };
@@ -89,6 +91,7 @@ export function buildPrefillFromSeminari({
   };
 
   return {
+    brend: seminar.brend,
     primalacRacuna,
     stavke: [stavka],
   };
