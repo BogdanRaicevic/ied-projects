@@ -2,13 +2,11 @@ import AddBoxIcon from "@mui/icons-material/AddBox";
 import { Box, Button, Chip, Grid, TextField } from "@mui/material";
 import { xor } from "es-toolkit";
 import {
-  type DelatnostFromDBType,
   MAILING_STATUS,
   MAILING_STATUS_LABEL,
   NEGACIJA,
   type NegacijaType,
   type ParametriPretrage,
-  type RadnoMestoFromDBType,
   type TipFirmeFromDBType,
   type TipSeminaraFromDB,
 } from "ied-shared";
@@ -80,6 +78,15 @@ export default function PretragaParameters() {
 
   const { data: radnaMesta, isLoading: isLoadingRadnaMesta } =
     useGetRadnaMesta();
+  const radnaMestaItems = useMemo(
+    () =>
+      (radnaMesta ?? []).map((r) => ({
+        id: r._id,
+        label: r.radno_mesto,
+        parentId: r.parent,
+      })),
+    [radnaMesta],
+  );
   const { data: mesta, isLoading: isLoadingMesta } = useGetMesta();
   const mestaItems = useMemo(
     () =>
@@ -89,6 +96,15 @@ export default function PretragaParameters() {
         parentId: m.parent,
       })),
     [mesta],
+  );
+  const delatnostiItems = useMemo(
+    () =>
+      (delatnosti ?? []).map((d) => ({
+        id: d._id,
+        label: d.delatnost,
+        parentId: d.parent,
+      })),
+    [delatnosti],
   );
 
   const { data: tipoviSeminara, isLoading: isLoadingTipoviSeminara } =
@@ -125,13 +141,13 @@ export default function PretragaParameters() {
           <Grid container direction="column" gap={2}>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <MultiSelectAutocomplete<RadnoMestoFromDBType>
-                  labelKey="radno_mesto"
-                  options={radnaMesta || []}
+                <HierarchyPicker
+                  id="radnaMesta"
+                  items={radnaMestaItems}
                   value={filters.radnaMesta ?? []}
                   onChange={(radnaMesta) => setFilter({ radnaMesta })}
-                  inputLabel="Radno Mesto"
-                  inputPlaceholder={isLoadingRadnaMesta ? "Učitavanje..." : ""}
+                  label="Radno Mesto"
+                  loading={isLoadingRadnaMesta}
                 />
               </Grid>
               <Grid px={2} size={2}>
@@ -155,13 +171,13 @@ export default function PretragaParameters() {
             </Grid>
             <Grid container alignItems="center">
               <Grid size={10} sx={{ width: "75%" }}>
-                <MultiSelectAutocomplete<DelatnostFromDBType>
-                  labelKey="delatnost"
-                  options={delatnosti || []}
+                <HierarchyPicker
+                  id="delatnosti"
+                  items={delatnostiItems}
                   value={filters.delatnosti ?? []}
                   onChange={(delatnosti) => setFilter({ delatnosti })}
-                  inputLabel="Delatnost"
-                  inputPlaceholder=""
+                  label="Delatnost"
+                  loading={false}
                 />
               </Grid>
               <Grid px={2} size={2}>
@@ -175,7 +191,7 @@ export default function PretragaParameters() {
                   items={mestaItems}
                   value={filters.mesta ?? []}
                   onChange={(mesta) => setFilter({ mesta })}
-                  placeholder="Mesta"
+                  label="Mesta"
                   loading={isLoadingMesta}
                 />
               </Grid>
