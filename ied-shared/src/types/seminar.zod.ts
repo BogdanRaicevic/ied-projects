@@ -81,6 +81,9 @@ export const SeminarSearchResultsSchema = z.object({
 
 export type SeminarSearchResults = z.infer<typeof SeminarSearchResultsSchema>;
 
+// Filter only: finds the older seminari without a brend.
+export const BEZ_BRENDA = "bez_brenda";
+
 export const SeminarQueryParamsSchema = z.object({
   naziv: z.string().default(""),
   lokacija: z.string().default(""),
@@ -88,6 +91,7 @@ export const SeminarQueryParamsSchema = z.object({
   datumOd: zOptionalDate(),
   datumDo: zOptionalDate(),
   tipSeminara: z.array(z.string()).default([]),
+  brend: z.enum(Brend).or(z.literal(BEZ_BRENDA)).optional(),
 });
 
 export type PrijavaZodType = z.infer<typeof PrijavaSchema>;
