@@ -35,6 +35,13 @@ export const ZaposleniTable: React.FC<ZaposleniTableProps> = ({
   const scrollbarProps = useTopScrollbar<ZaposleniType>();
   const { data: radnaMesta } = useGetRadnaMesta();
 
+  const unsubscribedMailingStatus = (zaposleni: ZaposleniType) =>
+    zaposleni.mailing_status === MAILING_STATUS.UNSUBSCRIBED;
+  const spammedMailingStatus = (zaposleni: ZaposleniType) =>
+    (zaposleni.mailing_status = MAILING_STATUS.SPAM_COMPLAINT);
+  const emailExists = (zaposleni: ZaposleniType) =>
+    zaposleni.e_mail !== null && zaposleni.e_mail !== "";
+
   const table = useMaterialReactTable({
     columns: useMemo<MRT_ColumnDef<ZaposleniType>[]>(
       () =>
@@ -92,8 +99,9 @@ export const ZaposleniTable: React.FC<ZaposleniTableProps> = ({
     muiTableBodyRowProps: ({ row }) => ({
       sx: {
         backgroundColor:
-          (row.original.mailing_status ?? MAILING_STATUS.SUBSCRIBED) !==
-          MAILING_STATUS.SUBSCRIBED
+          (unsubscribedMailingStatus(row.original) ||
+            spammedMailingStatus(row.original)) &&
+          emailExists(row.original)
             ? red[100]
             : "inherit",
       },
