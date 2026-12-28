@@ -24,14 +24,17 @@ import { CreateRacunForm } from "../components/Racun/CreateRacunForm";
 import { BrendSection } from "../components/Racun/components/BrendSection";
 import { useRacunCalculations } from "../components/Racun/hooks/useRacunCalculations";
 import { PretrageRacuna } from "../components/Racun/PretrageRacuna";
+import { selectBrend } from "../components/Racun/SelectBrend";
 import { useRacunStore } from "../components/Racun/store/useRacunStore";
 import { useGetMesta } from "../hooks/mesto/useMestoQueries";
+import { useBrend } from "../hooks/useFetchData";
 import handlePromiseError from "../utils/helpers";
 
 export default function Racuni() {
   const [firma, setFirma] = useState<FirmaType | null>(null);
   const { data: mesta } = useGetMesta();
   const [seminar, setSeminar] = useState<SeminarZodType | null>(null);
+  const seminarBrend = useBrend(seminar?.brend);
   const [apiError, setApiError] = useState<string | null>(null); // Keep this for persistent errors if needed
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -179,6 +182,12 @@ export default function Racuni() {
     firmaMesto,
     firmaMaticniBroj,
   ]);
+
+  useEffect(() => {
+    if (seminarBrend) {
+      selectBrend(seminarBrend);
+    }
+  }, [seminarBrend]);
 
   const handleDocxUpdate = async () => {
     setApiError(null);
