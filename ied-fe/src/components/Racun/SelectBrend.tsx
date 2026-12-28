@@ -19,7 +19,7 @@ const LOGOS: Record<Brend, string> = {
   [Brend.BS]: bsLogo,
 };
 
-const selectBrend = (brend: BrendType) => {
+export const selectBrend = (brend: BrendType) => {
   const { updateField } = useRacunStore.getState();
   updateField("brend", brend.sifra);
   updateField("tekuciRacun", "");
