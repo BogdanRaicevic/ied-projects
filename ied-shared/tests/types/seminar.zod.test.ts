@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CreateSeminarSchema,
   PrijavaSchema,
   SeminarSchema,
   UpdateSeminarSchema,
@@ -37,6 +38,24 @@ describe("SeminarSchema tipSeminara", () => {
     expect(parse("not-an-id")).toBe(false);
     expect(parse("65a1f0c2e4b0a1b2c3d4e5f6")).toBe(true);
     expect(parse("")).toBe(true);
+  });
+});
+
+describe("CreateSeminarSchema brend", () => {
+  const parse = (brend?: unknown) =>
+    CreateSeminarSchema.safeParse({ ...seminar, brend });
+
+  it("must be picked", () => {
+    expect(parse().error?.issues[0]?.message).toBe("Izaberite brend");
+  });
+
+  it("accepts only an existing brand", () => {
+    expect(parse("ied").success).toBe(true);
+    expect(parse("abc").success).toBe(false);
+  });
+
+  it("can't be cleared by an edit", () => {
+    expect(UpdateSeminarSchema.safeParse({ brend: null }).success).toBe(false);
   });
 });
 

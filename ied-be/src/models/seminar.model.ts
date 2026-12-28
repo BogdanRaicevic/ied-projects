@@ -1,3 +1,4 @@
+import { Brend } from "ied-shared";
 import { model, Schema, Types } from "mongoose";
 
 export type SeminarType = {
@@ -11,6 +12,7 @@ export type SeminarType = {
   detalji?: string;
   prijave: PrijavaType[];
   tipSeminara?: Types.ObjectId;
+  brend?: Brend;
 };
 
 type TransferType = {
@@ -87,6 +89,7 @@ const seminarSchema = new Schema<SeminarType>(
       ref: "TipSeminara",
       required: false,
     },
+    brend: { type: String, enum: Object.values(Brend) },
   },
   { collection: "seminari" },
 );

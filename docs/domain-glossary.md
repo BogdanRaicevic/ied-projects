@@ -8,7 +8,7 @@ Identifiers in code stay in Serbian. This maps them to meaning.
 |---|---|---|
 | `firma` / `firme` | Company (client or prospect) | `firma.model.ts`, `/firma` |
 | `zaposleni` | Employee of a firma (embedded in firma) | `zaposleni.model.ts`, `Zaposleni/` |
-| `seminar` / `seminari` | Seminar (training event), has one or more `datumi` | `seminar.model.ts`, `/seminari` |
+| `seminar` / `seminari` | Seminar (training event), has one or more `datumi`. `brend` is missing on old ones until someone picks it | `seminar.model.ts`, `/seminari` |
 | `prijava` / `prijave` | Registration of a zaposleni (or firma) for a seminar | embedded in seminar |
 | `tip_seminara` | Seminar type/category | |
 | `pretraga` / `pretrage` | Saved search (a named set of firma filters) | `pretrage.model.ts`, `/pretrage` |
