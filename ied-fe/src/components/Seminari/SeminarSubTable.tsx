@@ -64,6 +64,7 @@ const SeminarSubTable = ({ seminar }: { seminar: SeminarZodType }) => {
                 seminarDates={seminar.datumi ?? []}
                 seminarName={seminar.naziv}
                 tipSeminara={seminar.tipSeminara}
+                brend={seminar.brend}
                 prijave={prijave}
               />
             );

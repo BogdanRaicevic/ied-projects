@@ -51,7 +51,7 @@ data and certificate template.
 | sifra | Name |
 |---|---|
 | `ied` | Institut za Ekonomsku Diplomatiju |
-| `permanent` (`perm`) | Permanent Educom — not a PDV obveznik |
+| `permanent` | Permanent Educom — not a PDV obveznik |
 | `bs` | Balkanski savet za održivi razvoj i edukaciju |
 
 Source of truth: the `brendovi` collection (`ied-be/src/models/brend.model.ts`,

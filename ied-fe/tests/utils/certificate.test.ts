@@ -1,4 +1,4 @@
-import type { PrijavaZodType } from "ied-shared";
+import { Brend, type PrijavaZodType } from "ied-shared";
 import { describe, expect, it } from "vitest";
 import { buildSingleSertifikat } from "../../src/utils/certificate";
 
@@ -13,7 +13,7 @@ const build = (seminarDates: Date[]) =>
     brojSertifikata: 1,
     seminarDates,
     seminarName: "Seminar",
-    templateKey: "ied",
+    brend: Brend.IED,
   }).sertifikat;
 
 // Months are 0-based: new Date(2026, 11, 3) is 3 December 2026.
