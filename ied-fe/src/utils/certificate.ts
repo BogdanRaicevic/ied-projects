@@ -1,16 +1,12 @@
 import { formatDate } from "date-fns";
 import { srLatn } from "date-fns/locale";
-import type {
-  PrijavaZodType,
-  SertifikatTemplateKeyType,
-  SertifikatType,
-} from "ied-shared";
+import type { Brend, PrijavaZodType, SertifikatType } from "ied-shared";
 
 type BuildSertifikatOptions = {
   brojSertifikata: number;
   seminarDates: Date[];
   seminarName: string;
-  templateKey: SertifikatTemplateKeyType;
+  brend: Brend;
   imePrezime?: string;
 };
 
@@ -117,7 +113,7 @@ export const buildSingleSertifikat = (
           ? new Date(options.seminarDates[0])
           : new Date(),
       ),
-      templateKey: options.templateKey,
+      brend: options.brend,
     } satisfies SertifikatType,
   };
 };
@@ -127,7 +123,7 @@ export const buildBatchSertifikati = (
   startingNumber: number,
   seminarName: string,
   seminarDates: Date[],
-  templateKey: SertifikatTemplateKeyType,
+  brend: Brend,
 ) => {
   return prijave.reduce(
     (acc, prijava) => {
@@ -135,7 +131,7 @@ export const buildBatchSertifikati = (
         brojSertifikata: startingNumber + acc.sertifikati.length,
         seminarDates,
         seminarName,
-        templateKey,
+        brend,
       });
 
       if (warning) {

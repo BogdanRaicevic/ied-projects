@@ -186,7 +186,7 @@ const SeminariTableActionCell = memo(
 
     const handleGenerateCertificates = ({
       certificateNumber,
-      templateKey,
+      brend,
     }: CertificateDialogSubmitValues) => {
       const datumi = seminar.datumi ?? [];
       if (!prijave.length || !seminar.naziv || datumi.length === 0) {
@@ -198,7 +198,7 @@ const SeminariTableActionCell = memo(
         certificateNumber,
         seminar.naziv,
         datumi,
-        templateKey,
+        brend,
       );
 
       if (sertifikati.length === 0) {
@@ -314,6 +314,7 @@ const SeminariTableActionCell = memo(
           title="Postavi početni broj za PDF sertifikate"
           description="Unesite broj od kog kreće numeracija sertifikata za validne prijave. Izvoz će biti ZIP PDF fajlova."
           inputLabel="Početni broj sertifikata"
+          brend={seminar.brend}
           alertMessages={dialogMessages}
           alertSeverity={
             disableDialogConfirm || submitError ? "error" : "warning"

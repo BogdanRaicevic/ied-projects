@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { SertifikatTemplateKeyType, SertifikatType } from "ied-shared";
+import type { Brend, SertifikatType } from "ied-shared";
 import PizZip from "pizzip";
 import puppeteer, { type Browser, type PDFOptions } from "puppeteer";
 import {
@@ -20,18 +20,18 @@ const htmlTemplatesDir = path.resolve(
 // Certificate HTML templating
 // ---------------------------------------------------------------------------
 
-// Cache key = "<templateKey>:<variant>"
+// Cache key = "<brend>:<variant>"
 const cachedCertificateHtmlByTemplate = new Map<string, string>();
 
 const buildCertificateHtmlBase = (
-  templateKey: SertifikatTemplateKeyType,
+  brend: Brend,
   variant: CertificatePdfVariant,
 ): string => {
-  const cacheKey = `${templateKey}:${variant}`;
+  const cacheKey = `${brend}:${variant}`;
   const cached = cachedCertificateHtmlByTemplate.get(cacheKey);
   if (cached) return cached;
 
-  const templateDir = path.resolve(htmlTemplatesDir, templateKey);
+  const templateDir = path.resolve(htmlTemplatesDir, brend);
 
   const htmlFileName =
     variant === "print" ? "certificate-print.html" : "certificate.html";
@@ -89,14 +89,14 @@ const renderCertificateHtml = (
   sertifikat: SertifikatType,
   variant: CertificatePdfVariant,
 ): string => {
-  const base = buildCertificateHtmlBase(sertifikat.templateKey, variant);
+  const base = buildCertificateHtmlBase(sertifikat.brend, variant);
   const replacements: Record<string, string> = {
     __BROJ_SERTIFIKATA__: escapeHtml(String(sertifikat.broj_sertifikata)),
     __GODINA_SEMINARA__: escapeHtml(sertifikat.godina_seminara),
     __IME_PREZIME__: escapeHtml(sertifikat.ime_prezime),
     __SEMINAR_NAZIV__: escapeHtml(sertifikat.seminar_naziv),
     __DATUM_SEMINARA__: escapeHtml(sertifikat.datumi_seminara),
-    __TEMPLATE_KEY__: escapeHtml(sertifikat.templateKey),
+    __TEMPLATE_KEY__: escapeHtml(sertifikat.brend),
   };
 
   return Object.entries(replacements).reduce(

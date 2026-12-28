@@ -52,12 +52,14 @@ export default function PrijaveSeminarTable({
   seminarDates,
   seminarName,
   tipSeminara,
+  brend,
   prijave,
 }: {
   seminarId: string;
   seminarDates: Date[];
   seminarName: string;
   tipSeminara: SeminarZodType["tipSeminara"];
+  brend: SeminarZodType["brend"];
   prijave: PrijavaZodType[];
 }) {
   const [open, setOpen] = useState(false);
@@ -122,7 +124,7 @@ export default function PrijaveSeminarTable({
 
   const handleGenerateSingleCertificate = ({
     certificateNumber,
-    templateKey,
+    brend,
   }: CertificateDialogSubmitValues) => {
     if (!selectedPrijava) {
       return;
@@ -132,7 +134,7 @@ export default function PrijaveSeminarTable({
       brojSertifikata: certificateNumber,
       seminarDates,
       seminarName,
-      templateKey,
+      brend,
       imePrezime: certificateName,
     });
 
@@ -367,6 +369,7 @@ export default function PrijaveSeminarTable({
             : undefined
         }
         inputLabel="Broj sertifikata"
+        brend={brend}
         alertMessages={dialogMessages}
         alertSeverity={dialogMessages.length > 0 ? "error" : "warning"}
         disableConfirm={Boolean(selectedWarning)}

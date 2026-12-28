@@ -1,10 +1,5 @@
 import { z } from "zod";
-
-export const SertifikatTemplateKeyValues = ["ied", "bs", "perm"] as const;
-const SertifikatTemplateKeyZod = z.enum(SertifikatTemplateKeyValues);
-export type SertifikatTemplateKeyType = z.infer<
-  typeof SertifikatTemplateKeyZod
->;
+import { Brend } from "./racuni.zod";
 
 export const SertifikatZod = z.object({
   broj_sertifikata: z.int().positive({
@@ -17,7 +12,7 @@ export const SertifikatZod = z.object({
   ime_prezime: z.string().min(1, { message: "Ime i prezime je obavezno" }),
   seminar_naziv: z.string().min(1, { message: "Naziv seminara je obavezan" }),
   firma_naziv: z.string().min(1, { message: "Naziv firme je obavezan" }),
-  templateKey: SertifikatTemplateKeyZod,
+  brend: z.enum(Brend),
 });
 
 export type SertifikatType = z.infer<typeof SertifikatZod>;

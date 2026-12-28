@@ -1,4 +1,4 @@
-import type { SertifikatType } from "ied-shared";
+import { Brend, type SertifikatType } from "ied-shared";
 import { describe, expect, it } from "vitest";
 import { getSertifikatPdfFileName } from "../../src/services/pdf.service";
 
@@ -9,7 +9,7 @@ const base: SertifikatType = {
   seminar_naziv: "Seminar",
   datumi_seminara: "1. jun 2026",
   godina_seminara: "2026",
-  templateKey: "ied",
+  brend: Brend.IED,
 };
 
 describe("getSertifikatPdfFileName", () => {

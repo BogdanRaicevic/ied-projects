@@ -12,22 +12,28 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import {
-  type SertifikatTemplateKeyType,
-  SertifikatTemplateKeyValues,
-} from "ied-shared";
+import { blue, green, purple } from "@mui/material/colors";
+import { BREND_LABELS, Brend } from "ied-shared";
 import { useEffect, useState } from "react";
+import { useFetchBrendovi } from "../../hooks/useFetchData";
+
+// The hues used in the Računi search, dark enough for white text.
+const BREND_COLORS: Record<Brend, string> = {
+  [Brend.IED]: blue[800],
+  [Brend.PERMANENT]: purple[800],
+  [Brend.BS]: green[800],
+};
 
 export type CertificateDialogSubmitValues = {
   certificateNumber: number;
-  templateKey: SertifikatTemplateKeyType;
+  brend: Brend;
 };
 
 type CertificateNumberDialogProps = {
   open: boolean;
   title: string;
   inputLabel: string;
-  templateLabel?: string;
+  brend: Brend | undefined;
   description?: string;
   alertMessages?: string[];
   alertSeverity?: AlertColor;
@@ -43,17 +49,11 @@ type CertificateNumberDialogProps = {
   onConfirm: (values: CertificateDialogSubmitValues) => Promise<void> | void;
 };
 
-const templateLabels: Record<SertifikatTemplateKeyType, string> = {
-  bs: "BS",
-  ied: "IED",
-  perm: "PERM",
-};
-
 export default function CertificateNumberDialog({
   open,
   title,
   inputLabel,
-  templateLabel = "Šablon sertifikata",
+  brend,
   description,
   alertMessages = [],
   alertSeverity = "warning",
@@ -65,23 +65,18 @@ export default function CertificateNumberDialog({
   onConfirm,
 }: CertificateNumberDialogProps) {
   const [certificateNumber, setCertificateNumber] = useState("");
-  const [templateKey, setTemplateKey] =
-    useState<SertifikatTemplateKeyType | null>(null);
   const [inputError, setInputError] = useState("");
-  const [templateError, setTemplateError] = useState("");
+  const { data: brendovi, isError: brendoviFailed } = useFetchBrendovi();
 
   useEffect(() => {
     if (open) {
       setCertificateNumber("");
-      setTemplateKey(null);
       setInputError("");
-      setTemplateError("");
     }
   }, [open]);
 
   const handleConfirm = async () => {
-    if (!templateKey) {
-      setTemplateError("Izaberite šablon sertifikata.");
+    if (!brend) {
       return;
     }
 
@@ -93,10 +88,9 @@ export default function CertificateNumberDialog({
     }
 
     setInputError("");
-    setTemplateError("");
     await onConfirm({
       certificateNumber: parsedValue,
-      templateKey,
+      brend,
     });
   };
 
@@ -128,31 +122,43 @@ export default function CertificateNumberDialog({
             </Alert>
           ) : null}
 
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              {templateLabel}
-            </Typography>
+          <Box>
             <ToggleButtonGroup
-              exclusive
-              value={templateKey}
-              onChange={(_, value: SertifikatTemplateKeyType | null) => {
-                setTemplateKey(value);
-                setTemplateError("");
-              }}
-              disabled={isSubmitting}
+              aria-label="Brend"
+              value={brend ?? null}
+              disabled
               fullWidth
             >
-              {SertifikatTemplateKeyValues.map((templateValue) => (
-                <ToggleButton key={templateValue} value={templateValue}>
-                  {templateLabels[templateValue]}
+              {brendovi?.map(({ sifra }) => (
+                <ToggleButton
+                  key={sifra}
+                  value={sifra}
+                  sx={{
+                    "&.Mui-selected.Mui-disabled": {
+                      backgroundColor: BREND_COLORS[sifra],
+                      color: "common.white",
+                      fontWeight: "bold",
+                    },
+                  }}
+                >
+                  {BREND_LABELS[sifra]}
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
-            {templateError ? (
-              <Typography variant="caption" color="error">
-                {templateError}
+            {brend ? (
+              <Typography variant="caption" color="text.secondary">
+                Brend seminara. Menja se u izmeni seminara.
               </Typography>
-            ) : null}
+            ) : (
+              <Alert severity="error" sx={{ mt: 1 }}>
+                Seminar nema brend. Izaberite ga u izmeni seminara.
+              </Alert>
+            )}
+            {brendoviFailed && (
+              <Alert severity="error" sx={{ mt: 1 }}>
+                Greška pri učitavanju brendova.
+              </Alert>
+            )}
           </Box>
 
           {nameField ? (
@@ -192,7 +198,7 @@ export default function CertificateNumberDialog({
           onClick={handleConfirm}
           variant="contained"
           color="success"
-          disabled={disableConfirm || isSubmitting}
+          disabled={!brend || disableConfirm || isSubmitting}
         >
           {confirmLabel}
         </Button>
