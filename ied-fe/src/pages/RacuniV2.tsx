@@ -32,7 +32,7 @@ import { useFetchBrendovi } from "../hooks/useFetchData";
  */
 export default function RacuniV2() {
   const { status, prefill, errorMessage } = useRacunV2SeminariPrefill();
-  // The first brend in this server's database is the form default.
+  // Used when there is no seminar, or the seminar has no brend.
   const { data: brendovi, isPending, isError } = useFetchBrendovi();
 
   if (status === "loading" || isPending) {
@@ -51,7 +51,10 @@ export default function RacuniV2() {
   return (
     <Stack spacing={2}>
       {errorMessage ? <Alert severity="warning">{errorMessage}</Alert> : null}
-      <RacunV2FormProvider brend={defaultBrend} initialPrefill={prefill}>
+      <RacunV2FormProvider
+        brend={prefill?.brend ?? defaultBrend}
+        initialPrefill={prefill}
+      >
         <RacunV2Content />
       </RacunV2FormProvider>
     </Stack>
