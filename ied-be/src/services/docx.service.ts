@@ -4,7 +4,7 @@ import Docxtemplater from "docxtemplater";
 import type { RacunType } from "ied-shared";
 import PizZip from "pizzip";
 import { formatToLocalDate, sanitizeFilename } from "../utils/docx.utils";
-import { getIzdavac } from "./izdavac.service";
+import { getBrend } from "./brend.service";
 
 const templatesDir = path.resolve(import.meta.dirname, "../templates");
 
@@ -38,14 +38,14 @@ export const generateDocxBuffer = async (
     errorLogging: true,
   });
 
-  const izdavac = await getIzdavac(racunData.izdavacRacuna);
+  const brend = await getBrend(racunData.brend);
   const dataForDocumentRendering = {
     ...racunData,
-    izdavacRacuna: izdavac,
+    brend,
     datumIzdavanjaRacuna: formatToLocalDate(new Date()),
     hasOnline: (racunData.seminar.brojUcesnikaOnline || 0) > 0,
     hasOffline: (racunData.seminar.brojUcesnikaOffline || 0) > 0,
-    shouldRenderPdvBlock: izdavac.pdvObveznik,
+    shouldRenderPdvBlock: brend.pdvObveznik,
     seminar: {
       ...(racunData.seminar ?? {}),
       datum: racunData.seminar?.datum

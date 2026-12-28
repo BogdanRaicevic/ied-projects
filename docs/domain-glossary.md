@@ -36,14 +36,14 @@ Identifiers in code stay in Serbian. This maps them to meaning.
 | `avansni racun` | Advance-payment invoice |
 | `konacni racun` | Final invoice (after avans, deducts it) |
 | `racun` (type) | Regular invoice |
-| `izdavac racuna` | Issuer — one of the brands below |
+| `brend` | Issuer of the invoice — one of the brands below ("Izdavalac" on printed documents) |
 | `primalac racuna` | Recipient (the firma) |
 | `stavka` / `stavke` | Line item; `usluga` = service, `proizvod` = product |
 | `PDV` / `PDV obveznik` | VAT / VAT-registered (Permanent is **not**) |
 | `tekuci racun` | Bank account number |
 | `rekapitulacija` | Totals summary |
 
-## Brands (izdavači)
+## Brands (brendovi)
 
 The same app serves several related organisations. Each has its own invoice
 data and certificate template.
@@ -54,7 +54,7 @@ data and certificate template.
 | `permanent` (`perm`) | Permanent Educom — not a PDV obveznik |
 | `bs` | Balkanski savet za održivi razvoj i edukaciju |
 
-Source of truth: the `izdavaci` collection (`ied-be/src/models/izdavac.model.ts`,
-`GET /api/izdavaci`), read by V1 and V2. Each server's database holds only its
-own izdavači. Šifre: `IzdavacRacuna` in `ied-shared/src/types/racuni.zod.ts`.
+Source of truth: the `brendovi` collection (`ied-be/src/models/brend.model.ts`,
+`GET /api/brendovi`), read by V1 and V2. Each server's database holds only its
+own brands. Šifre: `Brend` in `ied-shared/src/types/racuni.zod.ts`.
 The document `_id` is Mongo's own id.

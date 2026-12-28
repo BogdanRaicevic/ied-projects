@@ -3,7 +3,7 @@ import { ExtendedSearchRacunZod, RacunQueryZod, RacunZod } from "ied-shared";
 import { validateRequestBody } from "../middleware/validateSchema";
 import {
   getRacunById,
-  getRacunByPozivNaBrojAndIzdavac,
+  getRacunByPozivNaBrojAndBrend,
   saveRacun,
   searchRacuni,
   updateRacunById,
@@ -49,12 +49,10 @@ router.put("/update/:id", validateRequestBody(RacunZod), async (req, res) => {
 });
 
 router.get("/", async (req, res) => {
-  const { pozivNaBroj, izdavacRacuna, tipRacuna } = RacunQueryZod.parse(
-    req.query,
-  );
-  const racun = await getRacunByPozivNaBrojAndIzdavac(
+  const { pozivNaBroj, brend, tipRacuna } = RacunQueryZod.parse(req.query);
+  const racun = await getRacunByPozivNaBrojAndBrend(
     pozivNaBroj,
-    izdavacRacuna,
+    brend,
     tipRacuna,
   );
   if (!racun) {

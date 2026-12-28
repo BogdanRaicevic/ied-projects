@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { VALUTA_VALUES } from "../constants/racuni";
 import { zDate } from "./date.zod";
-import { IzdavacRacuna, TipRacuna } from "./racuni.zod";
+import { Brend, TipRacuna } from "./racuni.zod";
 
 const nonNegativeNumber = z
   .number("Vrednost je obavezna")
@@ -87,7 +87,7 @@ export const PrimalacRacunaV2Zod = z.discriminatedUnion("tipPrimaoca", [
 ]);
 
 const BaseRacunV2Zod = z.object({
-  izdavacRacuna: z.enum(IzdavacRacuna),
+  brend: z.enum(Brend),
   tekuciRacun: z.string().min(1, "Tekući račun je obavezan"),
   pozivNaBroj: z.string().trim().min(1, "Poziv na broj je obavezan"),
   valuta: z.enum(VALUTA_VALUES).default("RSD"),
@@ -112,7 +112,7 @@ const KonacniRacunV2Zod = BaseRacunV2Zod.extend({
   stavke: z.array(StavkaV2Zod).min(1, "Dodajte bar jednu stavku"),
   // Single linked avansni (V1 parity). Required at the schema level — Pregled
   // surfaces the error when blank. Phase 3 will additionally validate that
-  // this resolves to a real avansni by (izdavac + pozivNaBroj); Phase 1 only
+  // this resolves to a real avansni by (brend + pozivNaBroj); Phase 1 only
   // requires a non-empty string and console.log's the lookup intent.
   linkedPozivNaBroj: z
     .string()

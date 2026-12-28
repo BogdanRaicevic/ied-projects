@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { IzdavacRacuna } from "./racuni.zod";
+import { Brend } from "./racuni.zod";
 
-// One document of the `izdavaci` collection (GET /api/izdavaci).
+// One document of the `brendovi` collection (GET /api/brendovi).
 // `sifra` is the business code. `_id` is assigned by Mongo.
-export const IzdavacZod = z.object({
+export const BrendZod = z.object({
   _id: z.string().optional(),
-  sifra: z.enum(IzdavacRacuna),
+  sifra: z.enum(Brend),
   naziv: z.string(),
   kontaktTelefoni: z.array(z.string()),
   pib: z.number(),
@@ -15,4 +15,4 @@ export const IzdavacZod = z.object({
   pdvObveznik: z.boolean(),
 });
 
-export type IzdavacType = z.infer<typeof IzdavacZod>;
+export type BrendType = z.infer<typeof BrendZod>;

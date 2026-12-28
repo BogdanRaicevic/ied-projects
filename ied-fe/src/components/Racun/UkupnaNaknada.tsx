@@ -1,5 +1,5 @@
 import { Box, TextField, Typography } from "@mui/material";
-import { IzdavacRacuna, TipRacuna } from "ied-shared";
+import { Brend, TipRacuna } from "ied-shared";
 import { formatToRSDNumber } from "../../utils/helpers";
 import { useRacunStore } from "./store/useRacunStore";
 
@@ -22,7 +22,7 @@ export const UkupnaNaknada = () => {
           Ukupna naknada po svim stavkama:{" "}
           {formatToRSDNumber(racunData.calculations.ukupnaNaknada ?? 0)}
         </Typography>
-        {racunData.izdavacRacuna !== IzdavacRacuna.PERMANENT && (
+        {racunData.brend !== Brend.PERMANENT && (
           <Typography variant="h6" sx={{ mr: 1 }}>
             Ukupni PDV po svim stavkama:{" "}
             {formatToRSDNumber(racunData.calculations.ukupanPdv ?? 0)}

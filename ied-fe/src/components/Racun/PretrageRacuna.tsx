@@ -129,9 +129,9 @@ export const PretrageRacuna = () => {
         },
       },
       {
-        accessorKey: "izdavacRacuna",
-        header: "Izdavač računa",
-        Header: ({ column }) => <IzdavacFilterHeader column={column} />,
+        accessorKey: "brend",
+        header: "Brend",
+        Header: ({ column }) => <BrendFilterHeader column={column} />,
         filterVariant: "select",
         enableColumnFilter: false,
         filterFn: (row, id, filterValue) => {
@@ -312,7 +312,7 @@ export const PretrageRacuna = () => {
   );
 };
 
-const IzdavacFilterHeader = ({ column }: { column: any }) => {
+const BrendFilterHeader = ({ column }: { column: any }) => {
   const [value, setValue] = useState<string>("");
 
   const handleChange = (event: SelectChangeEvent) => {
@@ -323,7 +323,7 @@ const IzdavacFilterHeader = ({ column }: { column: any }) => {
 
   return (
     <Box>
-      <Box mb={1}>Izdavač računa</Box>
+      <Box mb={1}>Brend</Box>
       <FormControl fullWidth size="small">
         <Select
           value={value}
@@ -331,7 +331,7 @@ const IzdavacFilterHeader = ({ column }: { column: any }) => {
           displayEmpty
           variant="outlined"
         >
-          <MenuItem value="">Svi izdavači</MenuItem>
+          <MenuItem value="">Svi brendovi</MenuItem>
           <MenuItem value="ied">
             <Chip
               label="IED"

@@ -1,5 +1,5 @@
 import { Stack } from "@mui/material";
-import { IzdavacRacunaSection } from "../sections/IzdavacRacunaSection";
+import { BrendSection } from "../sections/BrendSection";
 import { LinkedAvansniSection } from "../sections/LinkedAvansniSection";
 import { PrimalacRacunaSection } from "../sections/PrimalacRacunaSection";
 import { StavkeSection } from "../sections/StavkeSection";
@@ -8,7 +8,7 @@ import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
 /**
  * Form-column layout for the konacni racun tab.
  *
- * Composes Izdavac → Primalac → Stavke → Povezani avansni → Uslovi
+ * Composes Brend → Primalac → Stavke → Povezani avansni → Uslovi
  * plaćanja. The linked-avansni section sits between content (stavke) and
  * terms (uslovi) because it's a structural reference to the avans this
  * konacni closes — closer to "what is being invoiced" than to the
@@ -25,7 +25,7 @@ import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
 export function KonacniLayout() {
   return (
     <Stack spacing={3}>
-      <IzdavacRacunaSection />
+      <BrendSection />
       <PrimalacRacunaSection />
       <StavkeSection />
       <LinkedAvansniSection />

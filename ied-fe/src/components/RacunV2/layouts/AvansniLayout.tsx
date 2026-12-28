@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 import { AvansDatumUplateSection } from "../sections/AvansDatumUplateSection";
-import { IzdavacRacunaSection } from "../sections/IzdavacRacunaSection";
+import { BrendSection } from "../sections/BrendSection";
 import { PrimalacRacunaSection } from "../sections/PrimalacRacunaSection";
 import { StavkeSection } from "../sections/StavkeSection";
 
@@ -22,7 +22,7 @@ import { StavkeSection } from "../sections/StavkeSection";
 export function AvansniLayout() {
   return (
     <Stack spacing={3}>
-      <IzdavacRacunaSection />
+      <BrendSection />
       <PrimalacRacunaSection />
       <StavkeSection />
       <AvansDatumUplateSection />

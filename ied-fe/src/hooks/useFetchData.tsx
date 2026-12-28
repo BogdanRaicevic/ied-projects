@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import type { IzdavacRacuna } from "ied-shared";
+import type { Brend } from "ied-shared";
+import { fetchAllBrendovi } from "../api/brend.api";
 import { fetchAllDelatnosti } from "../api/delatnosti.api";
-import { fetchAllIzdavaci } from "../api/izdavac.api";
 import { fetchAllStanjaFirme } from "../api/stanja_firme.api";
 import { fetchAllTipoviFirme } from "../api/tip_firme.api";
 import { fetchAllVelicineFirme } from "../api/velicina_firme.api";
 import {
+  brendKeys,
   delatnostKeys,
-  izdavacRacunaKeys,
   stanjeFirmeKeys,
   tipFirmeKeys,
   velicinaFirmeKeys,
@@ -42,12 +42,12 @@ export function useFetchPretragaData() {
   };
 }
 
-export const useFetchIzdavaciRacuna = () => {
+export const useFetchBrendovi = () => {
   return useQuery({
-    queryKey: izdavacRacunaKeys.all,
-    queryFn: fetchAllIzdavaci,
+    queryKey: brendKeys.all,
+    queryFn: fetchAllBrendovi,
   });
 };
 
-export const useIzdavac = (sifra: IzdavacRacuna | undefined) =>
-  useFetchIzdavaciRacuna().data?.find((izdavac) => izdavac.sifra === sifra);
+export const useBrend = (sifra: Brend | undefined) =>
+  useFetchBrendovi().data?.find((brend) => brend.sifra === sifra);

@@ -54,14 +54,14 @@ export enum TipRacuna {
   RACUN = "racun",
 }
 
-export enum IzdavacRacuna {
+export enum Brend {
   IED = "ied",
   PERMANENT = "permanent",
   BS = "bs",
 }
 
 export const RacunZod = z.object({
-  izdavacRacuna: z.enum(IzdavacRacuna),
+  brend: z.enum(Brend),
   tipRacuna: z.enum(TipRacuna),
   tekuciRacun: z.string().min(1, { message: "Tekući račun je obavezan" }),
   primalacRacuna: PrimalacRacunaZod,
@@ -79,7 +79,7 @@ export const RacunZod = z.object({
 
 export const RacunQueryZod = z.object({
   pozivNaBroj: z.string().min(1, "pozivNaBroj is required"),
-  izdavacRacuna: z.enum(IzdavacRacuna),
+  brend: z.enum(Brend),
   tipRacuna: z.enum(TipRacuna).optional(),
 });
 
@@ -90,7 +90,7 @@ export const PretrageRacunaZod = z.object({
     .optional(),
   datumOd: zOptionalDate(),
   datumDo: zOptionalDate(),
-  izdavacRacuna: z.array(z.enum(IzdavacRacuna)).optional(),
+  brend: z.array(z.enum(Brend)).optional(),
   tipRacuna: z.array(z.enum(TipRacuna)).optional(),
   imeFirme: z.string().optional(),
   pibFirme: z

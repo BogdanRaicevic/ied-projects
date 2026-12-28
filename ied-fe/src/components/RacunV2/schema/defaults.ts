@@ -1,13 +1,13 @@
 import {
+  type Brend,
   DEFAULT_STOPA_PDV,
-  type IzdavacRacuna,
   type RacunV2Form,
   TipRacuna,
 } from "ied-shared";
 import type { RacunV2SeminariPrefill } from "./buildPrefillFromSeminari";
 
-const getCommonDefaults = (izdavacRacuna: IzdavacRacuna) => ({
-  izdavacRacuna,
+const getCommonDefaults = (brend: Brend) => ({
+  brend,
   tekuciRacun: "",
   pozivNaBroj: "",
   valuta: "RSD" as const,
@@ -38,10 +38,10 @@ const getCommonDefaults = (izdavacRacuna: IzdavacRacuna) => ({
  */
 export const getDefaultValues = (
   tipRacuna: TipRacuna,
-  izdavacRacuna: IzdavacRacuna,
+  brend: Brend,
   prefill?: RacunV2SeminariPrefill,
 ): RacunV2Form => {
-  const commonDefaults = getCommonDefaults(izdavacRacuna);
+  const commonDefaults = getCommonDefaults(brend);
 
   if (prefill) {
     return {

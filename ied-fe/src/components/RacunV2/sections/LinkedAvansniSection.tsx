@@ -18,11 +18,11 @@ import { useRacunV2Form } from "../hooks/useRacunV2Form";
  * Phase 1 (today): plain text input. The on-blur callback console.log's
  * the value as a TODO marker — no real lookup yet.
  *
- * Phase 3: this section grows a debounced `getRacunByPozivNaBrojAndIzdavac`
+ * Phase 3: this section grows a debounced `getRacunByPozivNaBrojAndBrend`
  * lookup (the V1 API already exists), wires the resolved avans amounts into
  * the calculator via `extras.konacniDeduction`, surfaces a "linked: <naziv
  * primaoca>" confirmation, and adds an inline error for unresolved /
- * mismatched-izdavac inputs. The Pregled "− Avans" line is already wired to
+ * mismatched-brend inputs. The Pregled "− Avans" line is already wired to
  * `totals.odbitak`, so flipping the deduction from 0 → real is a single-call
  * change in `useRacunV2Calculations`.
  *
@@ -56,7 +56,7 @@ export function LinkedAvansniSection() {
                     field.onBlur();
                     const value = event.target.value.trim();
                     if (value.length > 0) {
-                      // TODO(Phase 3): debounced getRacunByPozivNaBrojAndIzdavac
+                      // TODO(Phase 3): debounced getRacunByPozivNaBrojAndBrend
                       // lookup; on success, write the resolved deduction into
                       // useRacunV2Calculations via extras.konacniDeduction.
                       console.log(

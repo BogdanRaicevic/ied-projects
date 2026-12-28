@@ -12,7 +12,7 @@ import { blue, green, grey, purple, red } from "@mui/material/colors";
 import { DatePicker } from "@mui/x-date-pickers";
 import { subMonths } from "date-fns";
 import {
-  type IzdavacRacuna,
+  type Brend,
   type PretrageRacunaType,
   PretrageRacunaZod,
   type TipRacuna,
@@ -33,7 +33,7 @@ export const ParametriPretrageRacuna = ({
       tipRacuna: [],
       datumOd: subMonths(new Date(), 3),
       datumDo: new Date(),
-      izdavacRacuna: [],
+      brend: [],
       nazivSeminara: "",
       imeFirme: "",
       pibFirme: undefined,
@@ -48,7 +48,7 @@ export const ParametriPretrageRacuna = ({
     racun: { label: "Račun", color: grey[300] },
   };
 
-  const izdavacRacunaChips: Record<string, { label: string; color: string }> = {
+  const brendChips: Record<string, { label: string; color: string }> = {
     ied: { label: "IED", color: blue[500] },
     bs: { label: "BS", color: green[500] },
     permanent: { label: "Permanent", color: purple[500] },
@@ -169,23 +169,23 @@ export const ParametriPretrageRacuna = ({
       />
 
       <Controller
-        name="izdavacRacuna"
+        name="brend"
         control={control}
         render={({ field }) => (
           <Select
             {...field}
             displayEmpty
             multiple
-            onChange={(e) => field.onChange(e.target.value as IzdavacRacuna[])}
+            onChange={(e) => field.onChange(e.target.value as Brend[])}
             renderValue={(selected = []) => {
               if ((selected as string[]).length === 0) {
-                return <InputLabel>Izdavač računa</InputLabel>;
+                return <InputLabel>Brend</InputLabel>;
               }
 
               return (
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
                   {(selected as string[]).map((val) => {
-                    const cfg = izdavacRacunaChips[val];
+                    const cfg = brendChips[val];
                     return (
                       <Chip
                         key={val}
@@ -199,7 +199,7 @@ export const ParametriPretrageRacuna = ({
               );
             }}
           >
-            {Object.entries(izdavacRacunaChips).map(([value, cfg]) => (
+            {Object.entries(brendChips).map(([value, cfg]) => (
               <MenuItem key={value} value={value}>
                 <Chip
                   label={cfg.label}

@@ -226,7 +226,7 @@ describe("racuniV2 calculators — calcInvoiceTotals", () => {
     ]);
   });
 
-  it("forces PDV to zero when izdavac is not PDV obveznik", () => {
+  it("forces PDV to zero when brend is not PDV obveznik", () => {
     const totals = calcInvoiceTotals(
       [
         {

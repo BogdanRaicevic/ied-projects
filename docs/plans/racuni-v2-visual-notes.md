@@ -72,7 +72,7 @@ Use section accents sparingly, mostly in:
 
 Suggested mapping:
 
-- `Izdavac racuna`: `primary` / blue
+- `Brend`: `primary` / blue
 - `Primalac racuna`: `secondary` or `info`
 - `Stavke`: `teal` / `info`
 - `Avans` / `Uslovi placanja`: `warning`

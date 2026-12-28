@@ -1,4 +1,4 @@
-import { IzdavacRacuna, type RacunType, TipRacuna } from "ied-shared";
+import { Brend, type RacunType, TipRacuna } from "ied-shared";
 import { Types } from "mongoose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { RacunBaseModel } from "../../src/models/racun.model";
@@ -21,10 +21,10 @@ const stavke = {
 
 const racun = (
   tipRacuna: TipRacuna,
-  izdavacRacuna: IzdavacRacuna,
+  brend: Brend,
   ukupno: { ukupnaNaknada: number; ukupanPdv: number },
 ): RacunType => ({
-  izdavacRacuna,
+  brend,
   tipRacuna,
   tekuciRacun: "160-0000000000001-00",
   primalacRacuna: { firma_id: new Types.ObjectId().toString(), naziv: "Alfa" },
@@ -58,9 +58,7 @@ describe("racuni.service (v1)", () => {
       "%s is saved with ukupnaNaknada %d and ukupanPdv %d",
       async (tip, ukupnaNaknada, ukupanPdv) => {
         await expect(
-          saveRacun(
-            racun(tip, IzdavacRacuna.IED, { ukupnaNaknada, ukupanPdv }),
-          ),
+          saveRacun(racun(tip, Brend.IED, { ukupnaNaknada, ukupanPdv })),
         ).resolves.toBeDefined();
       },
     );
@@ -68,7 +66,7 @@ describe("racuni.service (v1)", () => {
     it("rejects a racun that subtracts the avans instead of what was paid", async () => {
       await expect(
         saveRacun(
-          racun(TipRacuna.RACUN, IzdavacRacuna.IED, {
+          racun(TipRacuna.RACUN, Brend.IED, {
             ukupnaNaknada: 4200,
             ukupanPdv: 800,
           }),
@@ -78,27 +76,27 @@ describe("racuni.service (v1)", () => {
   });
 
   describe("poziv na broj", () => {
-    it("numbers racuni of one izdavac and type consecutively", async () => {
+    it("numbers racuni of one brend and type consecutively", async () => {
       const ukupno = { ukupnaNaknada: 4500, ukupanPdv: 800 };
       const prvi = await saveRacun(
-        racun(TipRacuna.RACUN, IzdavacRacuna.PERMANENT, ukupno),
+        racun(TipRacuna.RACUN, Brend.PERMANENT, ukupno),
       );
       const drugi = await saveRacun(
-        racun(TipRacuna.RACUN, IzdavacRacuna.PERMANENT, ukupno),
+        racun(TipRacuna.RACUN, Brend.PERMANENT, ukupno),
       );
 
       expect(broj(drugi.pozivNaBroj)).toBe(broj(prvi.pozivNaBroj) + 1);
     });
 
-    it("a predracun and a racun of one izdavac can share a poziv na broj", async () => {
+    it("a predracun and a racun of one brend can share a poziv na broj", async () => {
       const predracun = await saveRacun(
-        racun(TipRacuna.PREDRACUN, IzdavacRacuna.BS, {
+        racun(TipRacuna.PREDRACUN, Brend.BS, {
           ukupnaNaknada: 4800,
           ukupanPdv: 800,
         }),
       );
       const racunBs = await saveRacun(
-        racun(TipRacuna.RACUN, IzdavacRacuna.BS, {
+        racun(TipRacuna.RACUN, Brend.BS, {
           ukupnaNaknada: 4500,
           ukupanPdv: 800,
         }),
@@ -111,7 +109,7 @@ describe("racuni.service (v1)", () => {
   describe("searchRacuni", () => {
     it("datumOd filters on the creation date and lists the newest first", async () => {
       const kreiran = (pozivNaBroj: string, datum: string) => ({
-        izdavacRacuna: IzdavacRacuna.IED,
+        brend: Brend.IED,
         tipRacuna: TipRacuna.RACUN,
         tekuciRacun: "1",
         primalacRacuna: { naziv: "Datum test" },

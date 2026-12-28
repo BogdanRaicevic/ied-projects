@@ -1,5 +1,5 @@
 import { Stack } from "@mui/material";
-import { IzdavacRacunaSection } from "../sections/IzdavacRacunaSection";
+import { BrendSection } from "../sections/BrendSection";
 import { PrimalacRacunaSection } from "../sections/PrimalacRacunaSection";
 import { StavkeSection } from "../sections/StavkeSection";
 import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
@@ -7,7 +7,7 @@ import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
 /**
  * Form-column layout for the racun (final invoice) tab.
  *
- * Composes Izdavac → Primalac → Stavke → Uslovi plaćanja in top-to-bottom
+ * Composes Brend → Primalac → Stavke → Uslovi plaćanja in top-to-bottom
  * reading order — same shape as `PredracunLayout` since racun and predracun
  * carry the same editable surface today.
  *
@@ -25,7 +25,7 @@ import { UsloviPlacanjaSection } from "../sections/UsloviPlacanjaSection";
 export function RacunLayout() {
   return (
     <Stack spacing={3}>
-      <IzdavacRacunaSection />
+      <BrendSection />
       <PrimalacRacunaSection />
       <StavkeSection />
       <UsloviPlacanjaSection />

@@ -11,14 +11,14 @@
   <div class="page">
     <!-- ============ TOP HEADER ============ -->
     <header class="top">
-      <section class="izdavac">
+      <section class="brend">
         <p class="label">Izdavalac</p>
-        <p class="name">{{izdavac.naziv}}</p>
-        <p class="meta">{{izdavac.adresa}}</p>
-        {{#if izdavac.telefoni.length}}
-        <p class="meta">tel. {{#each izdavac.telefoni}}{{this}}{{#unless @last}} · {{/unless}}{{/each}}</p>
+        <p class="name">{{brend.naziv}}</p>
+        <p class="meta">{{brend.adresa}}</p>
+        {{#if brend.telefoni.length}}
+        <p class="meta">tel. {{#each brend.telefoni}}{{this}}{{#unless @last}} · {{/unless}}{{/each}}</p>
         {{/if}}
-        <p class="meta">PIB {{izdavac.pib}} · MB {{izdavac.maticniBroj}}</p>
+        <p class="meta">PIB {{brend.pib}} · MB {{brend.maticniBroj}}</p>
       </section>
 
       <section class="doc-title">

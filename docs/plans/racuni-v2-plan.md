@@ -13,10 +13,10 @@ Open work only. Delete an item when it ships.
 - Avansni amounts are typed without PDV; PDV is derived. Already built.
 - Datum izdavanja: form field, default today, any date.
 - Save stores totals computed on the backend.
-- Editable and deletable until plaćeno/stornirano exist. Izdavač, tip and
+- Editable and deletable until plaćeno/stornirano exist. Brend, tip and
   poziv na broj never change after create.
 - One button: "Sačuvaj i preuzmi PDF". After saving, the list opens.
-- Poziv na broj: one series per izdavač + tip + month, `YYMM` + 4 digits, as V1.
+- Poziv na broj: one series per brend + tip + month, `YYMM` + 4 digits, as V1.
 - No gaps in konačni and račun series (SEF).
 - Everything goes to SEF. A document already in SEF is never deleted.
 - V1 → V2 switch on the 1st of a month.
@@ -30,7 +30,7 @@ Open work only. Delete an item when it ships.
 
 - **Next number** = highest number in the series + 1, assigned on save. No
   counter document, so a failed save leaves no gap. A unique index on
-  `{izdavacRacuna, tipRacuna, pozivNaBroj}` makes a parallel save retry.
+  `{brend, tipRacuna, pozivNaBroj}` makes a parallel save retry.
 - **Series month = month of creation**, not datum izdavanja. Otherwise a
   document back-dated after the switch restarts a V1 month at 0001.
 - **Poziv na broj on a new document:** empty = automatic; typed = used as is.
@@ -41,7 +41,7 @@ Open work only. Delete an item when it ships.
   to another.
 - **List first.** `+ Novi` → pick type → form for that type. No type tabs, so
   nothing to reset. A saved document opens in the same form.
-- **Model 97:** switch per izdavač. The PDF prints model 97 and two check
+- **Model 97:** switch per brend. The PDF prints model 97 and two check
   digits before the number (`26110008` → `9626110008`). Later; no data change.
 - **Storage:** primalac, stavke and totals are stored as sent; Zod validates them.
 - **"Sačuvano"** shows as an `Alert` on the list. No new snackbar.
@@ -51,7 +51,7 @@ Open work only. Delete an item when it ships.
 |---|---|
 | IED predračun, Nov 2026 | 26110001, 26110002, … |
 | IED račun, Nov 2026 | 26110001 (series per tip) |
-| BS račun, Nov 2026 | 26110001 (series per izdavač) |
+| BS račun, Nov 2026 | 26110001 (series per brend) |
 | IED račun, Dec 2026 | 26120001 (new month) |
 | IED račun 26110015 typed by hand | next automatic: 26110016 |
 | Newest IED račun (26110016) deleted | next automatic: 26110016 again |
@@ -61,7 +61,7 @@ Open work only. Delete an item when it ships.
 1. Accountant's rules: does any type keep counting across months (avansni)?
    Until then, every type restarts monthly.
 2. EUR: which PDV exemption code(s), NBS rate on the PDF, English text, which
-   izdavač has a EUR account. Needed when EUR starts.
+   brend has a EUR account. Needed when EUR starts.
 3. V1 invoices after the switch: archive only, read-only list, or move into
    `racuni_v2`.
 4. Delete confirmation: build the shared `ConfirmDialog` that `docs/ui.md`
@@ -72,9 +72,9 @@ Open work only. Delete an item when it ships.
 
 - Fix the account in `ied-be/src/constants/izdavacRacuna.const.ts`: IED and
   Permanent both list `205-0000000227245-69`.
-- **On release, before the deploy:** paste the izdavači from
+- **On release, before the deploy:** paste the brands from
   `ied-be/src/constants/izdavacRacuna.const.ts`, `pdvObveznik` included, into
-  the `izdavaci` collection: `ied` + `permanent` on one server, `bs` on the
+  the `brendovi` collection: `ied` + `permanent` on one server, `bs` on the
   other. Same for your local database. Without them V1 and V2 can't make
   invoices. The first one pasted is the V2 form default.
 

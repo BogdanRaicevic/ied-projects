@@ -58,7 +58,7 @@ const walk = (
  */
 const SEGMENT_LABELS: Record<string, string> = {
   primalacRacuna: "Primalac",
-  izdavacRacuna: "Izdavač",
+  brend: "Brend",
   tipRacuna: "Tip računa",
   valuta: "Valuta",
   stavke: "Stavke",

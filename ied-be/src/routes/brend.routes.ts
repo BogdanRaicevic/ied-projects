@@ -1,10 +1,10 @@
 import { Router } from "express";
-import { getIzdavaci } from "../services/izdavac.service";
+import { getBrendovi } from "../services/brend.service";
 
 const router = Router();
 
 router.get("/", async (_req, res) => {
-  res.json(await getIzdavaci());
+  res.json(await getBrendovi());
 });
 
 export default router;

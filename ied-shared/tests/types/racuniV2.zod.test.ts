@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IzdavacRacuna, TipRacuna } from "../../src/types/racuni.zod";
+import { Brend, TipRacuna } from "../../src/types/racuni.zod";
 import {
   RacunV2Zod,
   StavkaProizvodV2Zod,
@@ -66,7 +66,7 @@ describe("racuniV2 stavke number fields", () => {
 
 describe("RacunV2Zod required fields", () => {
   const racun = {
-    izdavacRacuna: IzdavacRacuna.IED,
+    brend: Brend.IED,
     tekuciRacun: "160-0000000000001-00",
     pozivNaBroj: "26030001",
     defaultStopaPdv: 20,

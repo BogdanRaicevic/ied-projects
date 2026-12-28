@@ -3,7 +3,7 @@ import { SequenceModel } from "./sequence.model";
 
 const racunBaseSchema = new Schema(
   {
-    izdavacRacuna: {
+    brend: {
       type: String,
       enum: ["ied", "permanent", "bs"],
       required: true,
@@ -53,7 +53,7 @@ const racunBaseSchema = new Schema(
 
 // --- COMPOUND UNIQUE INDEX ---
 racunBaseSchema.index(
-  { izdavacRacuna: 1, tipRacuna: 1, pozivNaBroj: 1 },
+  { brend: 1, tipRacuna: 1, pozivNaBroj: 1 },
   { unique: true },
 );
 
@@ -71,7 +71,7 @@ racunBaseSchema.pre("save", async function () {
     const datePrefix = `${year}${month}`; // e.g., "2504"
 
     const sequenceDoc = await SequenceModel.findByIdAndUpdate(
-      `${this.izdavacRacuna}_${this.tipRacuna}_${datePrefix}`,
+      `${this.brend}_${this.tipRacuna}_${datePrefix}`,
       { $inc: { sequenceNumber: 1 } },
       {
         returnDocument: "after",
@@ -168,7 +168,7 @@ RacunBaseModel.discriminator(
 
 export type RacunBaseType = {
   _id: Types.ObjectId;
-  izdavacRacuna: "ied" | "permanent" | "bs";
+  brend: "ied" | "permanent" | "bs";
   tipRacuna: "predracun" | "racun" | "avansniRacun" | "konacniRacun";
   tekuciRacun: string;
   primalacRacuna: {

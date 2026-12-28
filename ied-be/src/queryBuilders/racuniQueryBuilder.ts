@@ -25,8 +25,8 @@ export function createRacunQuery(
     query.created_at = dateRange;
   }
 
-  if (params?.izdavacRacuna && params.izdavacRacuna.length > 0) {
-    query.izdavacRacuna = { $in: params.izdavacRacuna }; // Case-insensitive partial match
+  if (params?.brend && params.brend.length > 0) {
+    query.brend = { $in: params.brend }; // Case-insensitive partial match
   }
 
   if (params?.imeFirme && params.imeFirme.length > 0) {

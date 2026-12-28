@@ -14,63 +14,54 @@ import {
   Stack,
   TextField,
 } from "@mui/material";
-import {
-  IZDAVAC_RACUNA_LABELS,
-  IzdavacRacuna,
-  VALUTA_LABELS,
-  VALUTA_VALUES,
-} from "ied-shared";
+import { BREND_LABELS, Brend, VALUTA_LABELS, VALUTA_VALUES } from "ied-shared";
 import { Controller, useWatch } from "react-hook-form";
-import { useFetchIzdavaciRacuna } from "../../../hooks/useFetchData";
+import { useFetchBrendovi } from "../../../hooks/useFetchData";
 import { NumberField } from "../../Form/NumberField";
 import { useRacunV2Form } from "../hooks/useRacunV2Form";
 
-export function IzdavacRacunaSection() {
+export function BrendSection() {
   const { control, setValue } = useRacunV2Form();
-  const selectedIzdavac = useWatch({
+  const selectedBrend = useWatch({
     control,
-    name: "izdavacRacuna",
-    defaultValue: IzdavacRacuna.IED,
+    name: "brend",
+    defaultValue: Brend.IED,
   });
 
-  const { data: izdavaciRacuna, isLoading, isError } = useFetchIzdavaciRacuna();
-  const izdavac = izdavaciRacuna?.find(
-    ({ sifra }) => sifra === selectedIzdavac,
-  );
-  const pdvObveznik = izdavac?.pdvObveznik ?? true;
-  const tekuciRacuniOptions = izdavac?.tekuciRacuni ?? [];
+  const { data: brendovi, isLoading, isError } = useFetchBrendovi();
+  const brend = brendovi?.find(({ sifra }) => sifra === selectedBrend);
+  const pdvObveznik = brend?.pdvObveznik ?? true;
+  const tekuciRacuniOptions = brend?.tekuciRacuni ?? [];
 
   return (
     <Card variant="outlined">
       <CardHeader
-        title="Izdavač računa"
-        subheader="Osnovni podaci o izdavaocu, tekućem računu i valuti prikaza."
+        title="Brend"
+        subheader="Osnovni podaci o brendu, tekućem računu i valuti prikaza."
       />
       <Divider />
       <CardContent>
         <Stack spacing={2.5}>
           {isError ? (
             <Alert severity="error">
-              Greška pri učitavanju izdavalaca računa. Pokušajte ponovo.
+              Greška pri učitavanju brendova. Pokušajte ponovo.
             </Alert>
           ) : null}
 
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 4 }}>
               <Controller
-                name="izdavacRacuna"
+                name="brend"
                 control={control}
                 render={({ field, fieldState }) => (
                   <FormControl fullWidth error={!!fieldState.error}>
-                    <InputLabel id="racun-v2-izdavac-label">
-                      Izdavač računa
-                    </InputLabel>
+                    <InputLabel id="racun-v2-brend-label">Brend</InputLabel>
                     <Select
                       {...field}
-                      labelId="racun-v2-izdavac-label"
-                      label="Izdavač računa"
+                      labelId="racun-v2-brend-label"
+                      label="Brend"
                       onChange={(event) => {
-                        const nextValue = event.target.value as IzdavacRacuna;
+                        const nextValue = event.target.value as Brend;
                         field.onChange(nextValue);
                         setValue("tekuciRacun", "", {
                           shouldDirty: true,
@@ -79,15 +70,15 @@ export function IzdavacRacunaSection() {
                         });
                       }}
                     >
-                      {izdavaciRacuna?.map(({ sifra }) => (
+                      {brendovi?.map(({ sifra }) => (
                         <MenuItem key={sifra} value={sifra}>
-                          {IZDAVAC_RACUNA_LABELS[sifra]}
+                          {BREND_LABELS[sifra]}
                         </MenuItem>
                       ))}
                     </Select>
                     <FormHelperText>
                       {fieldState.error?.message ??
-                        "Promena izdavaoca resetuje tekući račun."}
+                        "Promena brenda resetuje tekući račun."}
                     </FormHelperText>
                   </FormControl>
                 )}
@@ -118,7 +109,7 @@ export function IzdavacRacunaSection() {
                     noOptionsText={
                       isLoading
                         ? "Učitavanje..."
-                        : "Nema tekućih računa za izabranog izdavaoca"
+                        : "Nema tekućih računa za izabrani brend"
                     }
                   />
                 )}
@@ -195,8 +186,8 @@ export function IzdavacRacunaSection() {
             ) : (
               <Grid size={{ xs: 12 }}>
                 <Alert severity="info">
-                  Izabrani izdavac nije PDV obveznik. Podrazumevana stopa PDV-a
-                  je skrivena, a kalkulatori interno forsiraju 0%.
+                  Izabrani brend nije PDV obveznik. Podrazumevana stopa PDV-a je
+                  skrivena, a kalkulatori interno forsiraju 0%.
                 </Alert>
               </Grid>
             )}
