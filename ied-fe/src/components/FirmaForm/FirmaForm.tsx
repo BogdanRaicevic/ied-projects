@@ -328,7 +328,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     handleMailingListChange,
     isPending: isMailingStatusPending,
     withEmailBlur,
-  } = useEmailSuppression(email, setValue);
+  } = useEmailSuppression(email, mailingStatus, setValue);
 
   const previousContacts = inputCompany?.last_contacted || [];
   const lastContact = previousContacts[previousContacts.length - 1];

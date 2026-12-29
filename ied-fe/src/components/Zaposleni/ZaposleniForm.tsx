@@ -75,7 +75,7 @@ export function ZaposleniForm({
     handleMailingListChange,
     isPending: isMailingStatusPending,
     withEmailBlur,
-  } = useEmailSuppression(email, setValue);
+  } = useEmailSuppression(email, mailingStatus, setValue);
 
   useEffect(() => {
     if (zaposleni?.e_mail) {
