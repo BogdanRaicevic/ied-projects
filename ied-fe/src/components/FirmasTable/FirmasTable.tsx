@@ -36,7 +36,7 @@ export const FirmasTable = () => {
   const unsubscribedMailingStatus = (firma: FirmaType) =>
     firma.mailing_status === MAILING_STATUS.UNSUBSCRIBED;
   const spammedMailingStatus = (firma: FirmaType) =>
-    (firma.mailing_status = MAILING_STATUS.SPAM_COMPLAINT);
+    firma.mailing_status === MAILING_STATUS.SPAM_COMPLAINT;
 
   const table = useMaterialReactTable({
     columns: useMemo<MRT_ColumnDef<FirmaType>[]>(

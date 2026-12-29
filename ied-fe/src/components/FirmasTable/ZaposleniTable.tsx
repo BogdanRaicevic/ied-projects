@@ -38,7 +38,7 @@ export const ZaposleniTable: React.FC<ZaposleniTableProps> = ({
   const unsubscribedMailingStatus = (zaposleni: ZaposleniType) =>
     zaposleni.mailing_status === MAILING_STATUS.UNSUBSCRIBED;
   const spammedMailingStatus = (zaposleni: ZaposleniType) =>
-    (zaposleni.mailing_status = MAILING_STATUS.SPAM_COMPLAINT);
+    zaposleni.mailing_status === MAILING_STATUS.SPAM_COMPLAINT;
   const emailExists = (zaposleni: ZaposleniType) =>
     zaposleni.e_mail !== null && zaposleni.e_mail !== "";
 
