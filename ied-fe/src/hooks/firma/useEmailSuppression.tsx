@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  isPermanent,
   MAILING_STATUS,
+  type MailingStatus,
   type SettableMailingStatus,
 } from "ied-shared";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import type { UseFormSetValue } from "react-hook-form";
 import {
   addEmailToSuppressionList,
@@ -13,47 +13,34 @@ import {
 } from "../../api/email_suppression.api";
 import { firmaKeys } from "../queryKeys";
 
+const WARNINGS: Record<MailingStatus, string | null> = {
+  SUBSCRIBED: null,
+  HARD_BOUNCE:
+    "Ovaj email je označen kao neispravan. Prijavite ga ponovo samo ako ste sigurni da je ispravan.",
+  SPAM_COMPLAINT:
+    "Ovaj email je u listi za suzbijanje SPAM_COMPLAINT. Ne možete ga prijaviti na mailing listu.",
+  UNSUBSCRIBED: "Ovaj email je na listi za odjavu. Možete ga ponovo prijaviti.",
+  INACTIVE:
+    "Ovaj email je neaktivan (ne otvara naše mejlove). Možete ga ponovo prijaviti.",
+};
+
 export const useEmailSuppression = (
   email: string | undefined,
+  mailingStatus: MailingStatus,
   setValue: UseFormSetValue<any>,
   opts: { autoInit?: boolean } = { autoInit: true },
 ) => {
   const queryClient = useQueryClient();
-  const [suppressionWarning, setSuppressionWarning] = useState<string | null>(
-    null,
-  );
+  const suppressionWarning = email ? WARNINGS[mailingStatus] : null;
 
   const handleEmailChange = useCallback(async () => {
-    if (!email) {
-      setSuppressionWarning(null);
-      return;
-    }
+    if (!email) return;
 
     try {
       // Status follows the email, also one typed but not saved yet.
-      const suppressed = await fetchMailingStatus(email);
-      setValue("mailing_status", suppressed);
-      if (suppressed === MAILING_STATUS.UNSUBSCRIBED) {
-        setSuppressionWarning(
-          "Ovaj email je na listi za odjavu. Možete ga ponovo prijaviti.",
-        );
-      } else if (suppressed === MAILING_STATUS.HARD_BOUNCE) {
-        setSuppressionWarning(
-          "Ovaj email je označen kao neispravan. Prijavite ga ponovo samo ako ste sigurni da je ispravan.",
-        );
-      } else if (suppressed === MAILING_STATUS.INACTIVE) {
-        setSuppressionWarning(
-          "Ovaj email je neaktivan (ne otvara naše mejlove). Možete ga ponovo prijaviti.",
-        );
-      } else if (isPermanent(suppressed)) {
-        setSuppressionWarning(
-          `Ovaj email je u listi za suzbijanje ${suppressed}. Ne možete ga prijaviti na mailing listu.`,
-        );
-      } else {
-        setSuppressionWarning(null);
-      }
+      setValue("mailing_status", await fetchMailingStatus(email));
     } catch {
-      setSuppressionWarning(null);
+      // Keeps the last known status; the BE sets the real one on save.
     }
   }, [email, setValue]);
 
@@ -95,8 +82,6 @@ export const useEmailSuppression = (
   useEffect(() => {
     if (opts.autoInit && email) {
       handleEmailChange();
-    } else if (!email) {
-      setSuppressionWarning(null);
     }
   }, [email, opts.autoInit, handleEmailChange]);
 
