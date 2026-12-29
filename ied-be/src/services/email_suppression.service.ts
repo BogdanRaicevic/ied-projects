@@ -1,3 +1,4 @@
+import { groupBy } from "es-toolkit";
 import {
   isPermanent,
   MAILING_STATUS,
@@ -79,24 +80,53 @@ const upsertReason = (
   },
 ];
 
+// No row = SUBSCRIBED.
+const statusByEmail = async (emails: string[]) => {
+  const statuses = new Map<string, MailingStatus>(
+    emails.map((email) => [email, MAILING_STATUS.SUBSCRIBED]),
+  );
+  const rows = await EmailSuppression.find({ email: { $in: emails } }).lean();
+  for (const { email, reason } of rows) statuses.set(email, reason);
+  return statuses;
+};
+
+export const mailingStatusForEmail = async (
+  email?: string,
+): Promise<MailingStatus> => {
+  const normalizedEmail = normalizeEmail(email);
+  if (!normalizedEmail) return MAILING_STATUS.SUBSCRIBED;
+  const statuses = await statusByEmail([normalizedEmail]);
+  return statuses.get(normalizedEmail) ?? MAILING_STATUS.SUBSCRIBED;
+};
+
 // The only writer of mailing_status for existing contacts. Keeps the
-// invariant: every firma and zaposleni that shares an email has one status.
-const setStatusForEmails = (emails: string[], status: MailingStatus) =>
-  Promise.all([
-    Firma.updateMany(
-      { e_mail: { $in: emails } },
-      { $set: { mailing_status: status } },
-      { collation: CASE_INSENSITIVE },
-    ).exec(),
-    Firma.updateMany(
-      { "zaposleni.e_mail": { $in: emails } },
-      { $set: { "zaposleni.$[z].mailing_status": status } },
-      {
-        arrayFilters: [{ "z.e_mail": { $in: emails } }],
-        collation: CASE_INSENSITIVE,
-      },
-    ).exec(),
-  ]);
+// invariant: every firma and zaposleni that shares an email has the status
+// that follows from the email's rows.
+const syncContacts = async (emails: string[]) => {
+  const groups = groupBy(
+    [...(await statusByEmail(emails))],
+    ([, status]) => status,
+  );
+  for (const group of Object.values(groups)) {
+    const inGroup = { $in: group.map(([email]) => email) };
+    const mailing_status = group[0]?.[1];
+    await Promise.all([
+      Firma.updateMany(
+        { e_mail: inGroup },
+        { $set: { mailing_status } },
+        { collation: CASE_INSENSITIVE },
+      ).exec(),
+      Firma.updateMany(
+        { "zaposleni.e_mail": inGroup },
+        { $set: { "zaposleni.$[z].mailing_status": mailing_status } },
+        {
+          arrayFilters: [{ "z.e_mail": inGroup }],
+          collation: CASE_INSENSITIVE,
+        },
+      ).exec(),
+    ]);
+  }
+};
 
 export const addSuppressedEmail = async (
   suppressedEmails: SuppressedEmail[],
@@ -176,18 +206,7 @@ export const addSuppressedEmail = async (
     result.upsertedCount += bulkResult.upsertedCount ?? 0;
     result.modifiedCount += bulkResult.modifiedCount ?? 0;
 
-    // Contacts get the row's final reason: an import onto a higher-ranked
-    // row keeps that one.
-    const rows = await EmailSuppression.find(
-      { email: { $in: chunk.map(([email]) => email) } },
-      { email: 1, reason: 1 },
-    ).lean();
-    for (const status of new Set(rows.map((r) => r.reason))) {
-      await setStatusForEmails(
-        rows.filter((r) => r.reason === status).map((r) => r.email),
-        status,
-      );
-    }
+    await syncContacts(chunk.map(([email]) => email));
   }
 
   return result;
@@ -195,6 +214,17 @@ export const addSuppressedEmail = async (
 
 const permanentlySuppressed = () =>
   new ExpectedError(409, "Email je trajno blokiran (SPAM_COMPLAINT).");
+
+const refusePermanent = async (email: string) => {
+  if (
+    await EmailSuppression.exists({
+      email,
+      reason: { $in: PERMANENT_REASONS },
+    })
+  ) {
+    throw permanentlySuppressed();
+  }
+};
 
 /**
  * Staff choice (e.g. INACTIVE → UNSUBSCRIBED and back): overrides any
@@ -206,50 +236,31 @@ export const setSuppressedEmail = async (
   reason: SetSuppressedEmail["reason"],
 ) => {
   const normalizedEmail = normalizeEmail(email);
+  // Never touches a permanent row, even one an upload added a moment ago.
   await EmailSuppression.bulkWrite(
     upsertReason(normalizedEmail, reason, PERMANENT_REASONS),
     { ordered: false },
   );
-  const row = await EmailSuppression.findOne(
-    { email: normalizedEmail },
-    { reason: 1 },
-  ).lean();
-  if (row && isPermanent(row.reason)) throw permanentlySuppressed();
+  await refusePermanent(normalizedEmail);
 
-  // row.reason, not reason: a concurrent import may have raised it.
-  await setStatusForEmails(
-    [normalizedEmail],
-    row?.reason ?? MAILING_STATUS.SUBSCRIBED,
-  );
-  return normalizedEmail;
+  await syncContacts([normalizedEmail]);
 };
 
 /**
- * Re-subscribe: removes a non-permanent email and sets SUBSCRIBED on every
- * contact with it. Throws a 409 for spam.
+ * Re-subscribe: removes a non-permanent email, then syncs every contact with
+ * it. Throws a 409 for spam.
  */
 export const removeSuppressedEmail = async (email: string) => {
   const normalizedEmail = normalizeEmail(email);
   // The reason filter makes the delete itself refuse a permanent row, even
   // if an upload upgraded it a moment ago.
-  const { deletedCount } = await EmailSuppression.deleteOne({
+  await EmailSuppression.deleteOne({
     email: normalizedEmail,
     reason: { $nin: PERMANENT_REASONS },
   }).exec();
-  // Nothing deleted: either permanent (refuse) or no row at all (legacy
-  // unsubscribed contact — re-subscribe still applies).
-  if (
-    deletedCount === 0 &&
-    (await EmailSuppression.exists({
-      email: normalizedEmail,
-      reason: { $in: PERMANENT_REASONS },
-    }))
-  ) {
-    throw permanentlySuppressed();
-  }
+  await refusePermanent(normalizedEmail);
 
-  await setStatusForEmails([normalizedEmail], MAILING_STATUS.SUBSCRIBED);
-  return normalizedEmail;
+  await syncContacts([normalizedEmail]);
 };
 
 export const deleteEmails = async (emails: string[]) => {
@@ -295,17 +306,4 @@ export const deleteEmails = async (emails: string[]) => {
   });
 
   return results;
-};
-
-export const isEmailSuppressed = async (email?: string) => {
-  const normalizedEmail = normalizeEmail(email);
-  if (!normalizedEmail) {
-    return null;
-  }
-
-  const result = await EmailSuppression.findOne({
-    email: normalizedEmail,
-  }).exec();
-
-  return result !== null ? result.reason : null;
 };

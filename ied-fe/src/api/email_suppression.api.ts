@@ -1,4 +1,4 @@
-import type { SetSuppressedEmail, SuppressionReasons } from "ied-shared";
+import type { MailingStatus, SetSuppressedEmail } from "ied-shared";
 import axiosInstanceWithAuth from "./interceptors/auth";
 
 export const addEmailToSuppressionList = async (
@@ -28,9 +28,9 @@ export const removeEmailFromSuppressionList = async (email: string) => {
   };
 };
 
-export const checkIfEmailIsSuppressed = async (
+export const fetchMailingStatus = async (
   email: string,
-): Promise<SuppressionReasons | null> => {
+): Promise<MailingStatus> => {
   const response = await axiosInstanceWithAuth.get(
     `/api/email-suppression/check-status`,
     { params: { email } },

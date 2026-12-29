@@ -19,7 +19,10 @@ import {
 } from "../queryBuilders/firmaQueryBuilder";
 import { ExpectedError } from "../utils/expectedError";
 import { resolveDelatnostId } from "./delatnost.service";
-import { isEmailSuppressed, normalizeEmail } from "./email_suppression.service";
+import {
+  mailingStatusForEmail,
+  normalizeEmail,
+} from "./email_suppression.service";
 import { appendKomentar } from "./komentar.service";
 import { resolveMestoId } from "./mesto.service";
 import { resolveRadnoMestoId } from "./radno_mesto.service";
@@ -28,9 +31,6 @@ import { resolveTipFirmeId } from "./tip_firme.service";
 const firmaNotFound = () => new ExpectedError(404, "Firma nije pronađena.");
 const zaposleniNotFound = () =>
   new ExpectedError(404, "Zaposleni nije pronađen.");
-
-const statusForEmail = async (email?: string): Promise<MailingStatus> =>
-  (await isEmailSuppressed(email)) ?? MAILING_STATUS.SUBSCRIBED;
 
 // mailing_status follows the email and is never taken from the client. Only
 // recomputed when the email changes: an unchanged email already has it.
@@ -43,7 +43,7 @@ const syncMailingStatus = async (
     data.e_mail !== undefined &&
     normalizeEmail(data.e_mail) !== normalizeEmail(await persistedEmail())
   ) {
-    data.mailing_status = await statusForEmail(data.e_mail);
+    data.mailing_status = await mailingStatusForEmail(data.e_mail);
   }
 };
 
@@ -58,12 +58,12 @@ export const deleteFirmaById = async (id: string): Promise<FirmaType> => {
 export const create = async (
   firmaData: Partial<FirmaInput>,
 ): Promise<FirmaType> => {
-  firmaData.mailing_status = await statusForEmail(firmaData.e_mail);
+  firmaData.mailing_status = await mailingStatusForEmail(firmaData.e_mail);
   firmaData.tip_firme = await resolveTipFirmeId(firmaData.tip_firme);
   firmaData.delatnost = await resolveDelatnostId(firmaData.delatnost);
   firmaData.mesto = await resolveMestoId(firmaData.mesto);
   for (const z of firmaData.zaposleni ?? []) {
-    z.mailing_status = await statusForEmail(z.e_mail);
+    z.mailing_status = await mailingStatusForEmail(z.e_mail);
     z.radno_mesto = await resolveRadnoMestoId(z.radno_mesto);
   }
 
@@ -231,7 +231,9 @@ export const createZaposleni = async (
     zaposleniData.radno_mesto,
   );
 
-  zaposleniData.mailing_status = await statusForEmail(zaposleniData.e_mail);
+  zaposleniData.mailing_status = await mailingStatusForEmail(
+    zaposleniData.e_mail,
+  );
 
   const updatedFirma = await Firma.findByIdAndUpdate(
     firmaId,

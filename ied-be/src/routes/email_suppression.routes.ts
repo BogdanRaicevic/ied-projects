@@ -10,7 +10,7 @@ import { validateRequestBody } from "../middleware/validateSchema";
 import {
   addSuppressedEmail,
   deleteEmails,
-  isEmailSuppressed,
+  mailingStatusForEmail,
   removeSuppressedEmail,
   setSuppressedEmail,
 } from "../services/email_suppression.service";
@@ -100,8 +100,7 @@ router.get("/check-status", async (req, res) => {
   const { email } = SuppressedEmailSchema.pick({ email: true }).parse(
     req.query,
   );
-  const isSuppressed = await isEmailSuppressed(email);
-  res.status(200).json(isSuppressed);
+  res.status(200).json(await mailingStatusForEmail(email));
 });
 
 // Same as the nightly job, on demand. Runs in the background: a full sync can
