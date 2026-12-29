@@ -1,3 +1,9 @@
+## [1.44.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.0...v1.44.1) (2026-12-29)
+
+### Bug Fixes
+
+* conditional overwrite bug ([96f8848](https://github.com/BogdanRaicevic/ied-projects/commit/96f88480a6a9aa7cb747c2f46920c1fff3b78127))
+
 ## [1.44.0](https://github.com/BogdanRaicevic/ied-projects/compare/v1.43.0...v1.44.0) (2026-12-28)
 
 ### Features
