@@ -9,7 +9,7 @@ import { Firma } from "../../src/models/firma.model";
 import {
   addSuppressedEmail,
   deleteEmails,
-  isEmailSuppressed,
+  mailingStatusForEmail,
   removeSuppressedEmail,
   setSuppressedEmail,
 } from "../../src/services/email_suppression.service";
@@ -134,9 +134,7 @@ describe("setSuppressedEmail (staff choice)", () => {
   it("inserts a row for an email without one", async () => {
     const firma = await Firma.create({ naziv_firme: "N", e_mail: "New@In.rs" });
 
-    expect(
-      await setSuppressedEmail("new@in.rs", SUPPRESSION_REASONS.INACTIVE),
-    ).not.toBeNull();
+    await setSuppressedEmail("new@in.rs", SUPPRESSION_REASONS.INACTIVE);
 
     expect(await reasonOf("new@in.rs")).toBe(SUPPRESSION_REASONS.INACTIVE);
     expect((await Firma.findById(firma._id).lean())?.mailing_status).toBe(
@@ -155,9 +153,7 @@ describe("setSuppressedEmail (staff choice)", () => {
       zaposleni: [zaposleni("PICK@firma.rs", MAILING_STATUS.UNSUBSCRIBED)],
     });
 
-    expect(
-      await setSuppressedEmail("pick@FIRMA.rs", SUPPRESSION_REASONS.INACTIVE),
-    ).not.toBeNull();
+    await setSuppressedEmail("pick@FIRMA.rs", SUPPRESSION_REASONS.INACTIVE);
 
     expect(await reasonOf("pick@firma.rs")).toBe(SUPPRESSION_REASONS.INACTIVE);
     const f = await Firma.findById(firma._id).lean();
@@ -171,9 +167,7 @@ describe("setSuppressedEmail (staff choice)", () => {
       { email: "sp@firma.rs", reason: SUPPRESSION_REASONS.SPAM_COMPLAINT },
     ]);
 
-    expect(
-      await setSuppressedEmail("hb@firma.rs", SUPPRESSION_REASONS.INACTIVE),
-    ).not.toBeNull();
+    await setSuppressedEmail("hb@firma.rs", SUPPRESSION_REASONS.INACTIVE);
     await expect(
       setSuppressedEmail("sp@firma.rs", SUPPRESSION_REASONS.INACTIVE),
     ).rejects.toMatchObject({ status: 409 });
@@ -196,9 +190,8 @@ describe("removeSuppressedEmail (re-subscribe)", () => {
       zaposleni: [zaposleni("BACK@firma.rs", MAILING_STATUS.UNSUBSCRIBED)],
     });
 
-    const result = await removeSuppressedEmail("back@FIRMA.rs");
+    await removeSuppressedEmail("back@FIRMA.rs");
 
-    expect(result).not.toBeNull();
     expect(await reasonOf("back@firma.rs")).toBeUndefined();
     const c = await Firma.findById(firma._id).lean();
     expect(c?.mailing_status).toBe(MAILING_STATUS.SUBSCRIBED);
@@ -212,9 +205,8 @@ describe("removeSuppressedEmail (re-subscribe)", () => {
       mailing_status: MAILING_STATUS.UNSUBSCRIBED,
     });
 
-    const result = await removeSuppressedEmail("legacy@firma.rs");
+    await removeSuppressedEmail("legacy@firma.rs");
 
-    expect(result).not.toBeNull();
     expect((await Firma.findById(firma._id).lean())?.mailing_status).toBe(
       MAILING_STATUS.SUBSCRIBED,
     );
@@ -231,7 +223,7 @@ describe("removeSuppressedEmail (re-subscribe)", () => {
       zaposleni: [zaposleni("HB-back@firma.rs", MAILING_STATUS.HARD_BOUNCE)],
     });
 
-    expect(await removeSuppressedEmail("hb-back@firma.rs")).not.toBeNull();
+    await removeSuppressedEmail("hb-back@firma.rs");
     expect(await reasonOf("hb-back@firma.rs")).toBeUndefined();
     const h = await Firma.findById(firma._id).lean();
     expect(h?.mailing_status).toBe(MAILING_STATUS.SUBSCRIBED);
@@ -260,17 +252,17 @@ describe("removeSuppressedEmail (re-subscribe)", () => {
   });
 });
 
-describe("isEmailSuppressed", () => {
+describe("mailingStatusForEmail", () => {
   it("normalizes whitespace and case", async () => {
     await EmailSuppression.create({
       email: "check@firma.rs",
       reason: SUPPRESSION_REASONS.HARD_BOUNCE,
     });
 
-    expect(await isEmailSuppressed("  CHECK@firma.rs  ")).toBe(
-      SUPPRESSION_REASONS.HARD_BOUNCE,
+    expect(await mailingStatusForEmail("  CHECK@firma.rs  ")).toBe(
+      MAILING_STATUS.HARD_BOUNCE,
     );
-    expect(await isEmailSuppressed("   ")).toBeNull();
+    expect(await mailingStatusForEmail("   ")).toBe(MAILING_STATUS.SUBSCRIBED);
   });
 });
 

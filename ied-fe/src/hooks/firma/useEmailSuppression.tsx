@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { UseFormSetValue } from "react-hook-form";
 import {
   addEmailToSuppressionList,
-  checkIfEmailIsSuppressed,
+  fetchMailingStatus,
   removeEmailFromSuppressionList,
 } from "../../api/email_suppression.api";
 import { firmaKeys } from "../queryKeys";
@@ -31,8 +31,8 @@ export const useEmailSuppression = (
 
     try {
       // Status follows the email, also one typed but not saved yet.
-      const suppressed = await checkIfEmailIsSuppressed(email);
-      setValue("mailing_status", suppressed ?? MAILING_STATUS.SUBSCRIBED);
+      const suppressed = await fetchMailingStatus(email);
+      setValue("mailing_status", suppressed);
       if (suppressed === MAILING_STATUS.UNSUBSCRIBED) {
         setSuppressionWarning(
           "Ovaj email je na listi za odjavu. Možete ga ponovo prijaviti.",
@@ -45,7 +45,7 @@ export const useEmailSuppression = (
         setSuppressionWarning(
           "Ovaj email je neaktivan (ne otvara naše mejlove). Možete ga ponovo prijaviti.",
         );
-      } else if (suppressed && isPermanent(suppressed)) {
+      } else if (isPermanent(suppressed)) {
         setSuppressionWarning(
           `Ovaj email je u listi za suzbijanje ${suppressed}. Ne možete ga prijaviti na mailing listu.`,
         );

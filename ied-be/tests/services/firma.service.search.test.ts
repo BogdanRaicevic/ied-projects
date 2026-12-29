@@ -12,7 +12,7 @@ import * as firmaService from "../../src/services/firma.service";
 import staticTestData from "../fixtures/staticTestData.json";
 
 vi.mock("../../src/services/email_suppression.service", () => ({
-  isEmailSuppressed: vi.fn().mockResolvedValue(null),
+  mailingStatusForEmail: vi.fn(),
 }));
 
 const ALL_STATUSES: MailingStatus[] = [
