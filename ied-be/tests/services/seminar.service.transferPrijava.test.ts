@@ -26,6 +26,7 @@ const setup = async () => {
     firma_id: firma._id,
     firma_naziv: "Alfa",
     prisustvo: "online" as const,
+    vrsta_prijave: "telefon" as const,
     komercijalista: "prodaja@example.com",
   };
   const seminar = async (naziv: string, zaposleni: string[] = []) =>
@@ -57,7 +58,8 @@ const prijavaOf = async (seminarId: string, zaposleniId: string) =>
 
 describe("seminar.service transferPrijava", () => {
   it("links both prijave and does not copy the no-show or the komercijalista", async () => {
-    const { marko, ana, missed, next } = await setup();
+    const { marko, ana, firmaId, missed, next } = await setup();
+    await Firma.updateOne({ _id: firmaId }, { "zaposleni.0.prezime": "Novi" });
 
     await transferPrijava(missed, marko, next, "offline");
 
@@ -67,6 +69,8 @@ describe("seminar.service transferPrijava", () => {
     });
     const moved = await prijavaOf(next, marko);
     expect(moved).toMatchObject({
+      zaposleni_prezime: "Novi",
+      vrsta_prijave: "telefon",
       prisustvo: "offline",
       createdAt: expect.any(Date),
       transferredFrom: {

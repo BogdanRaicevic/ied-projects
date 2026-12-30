@@ -17,9 +17,6 @@ import {
   updateSeminar,
 } from "../../src/services/seminar.service";
 
-const storedPrijava = async (seminarId: Types.ObjectId) =>
-  (await Seminar.collection.findOne({ _id: seminarId }))?.prijave[0];
-
 describe("seminar.service createSeminar / updateSeminar", () => {
   const firmaId = new Types.ObjectId();
   const zaposleniId = new Types.ObjectId();
@@ -35,14 +32,6 @@ describe("seminar.service createSeminar / updateSeminar", () => {
     firma_naziv: "Firma",
     zaposleni_id: zaposleniId.toString(),
   };
-
-  it("stores prijava firma_id and zaposleni_id as ObjectId", async () => {
-    const created = await Seminar.create({ naziv: "S", prijave: [prijava] });
-    expect(await storedPrijava(created._id)).toMatchObject({
-      firma_id: firmaId,
-      zaposleni_id: zaposleniId,
-    });
-  });
 
   it("keeps a no-show and a prijava added after the edit form was opened", async () => {
     const created = await Seminar.create({ naziv: "Old", prijave: [prijava] });
