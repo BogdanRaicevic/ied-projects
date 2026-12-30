@@ -107,8 +107,9 @@ export const ZaposleniPretrageTable = () => {
     muiTableBodyRowProps: ({ row }) => ({
       sx: {
         backgroundColor:
-          (row.original.mailing_status ?? MAILING_STATUS.SUBSCRIBED) !==
-          MAILING_STATUS.SUBSCRIBED
+          row.original.e_mail &&
+          (row.original.mailing_status === MAILING_STATUS.UNSUBSCRIBED ||
+            row.original.mailing_status === MAILING_STATUS.SPAM_COMPLAINT)
             ? red[100]
             : "inherit",
       },
