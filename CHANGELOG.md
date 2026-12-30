@@ -1,3 +1,9 @@
+## [1.44.4](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.3...v1.44.4) (2026-12-30)
+
+### Bug Fixes
+
+* leave missing names and emails empty in the seminar CSV ([f12e11f](https://github.com/BogdanRaicevic/ied-projects/commit/f12e11f56191869154e2c6df725388de871e2378))
+
 ## [1.44.3](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.2...v1.44.3) (2026-12-30)
 
 ### Bug Fixes
