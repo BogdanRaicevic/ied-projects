@@ -129,7 +129,6 @@ export const ZaposleniPretrageTable = () => {
           open
           onClose={() => setPrijavaRow(null)}
           companyData={{
-            _id: prijavaRow.firma_id,
             naziv_firme: prijavaRow.firma_naziv,
             e_mail: prijavaRow.firma_email,
             telefon: prijavaRow.firma_telefon,
