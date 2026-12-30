@@ -92,8 +92,7 @@ all 12 report runs match the old code on local data. The other runs are the name
 - [ ] **Small leftovers:** `result || []` on lists that always exist, two copies of `chunkArray`
   (`chunk` is in es-toolkit), `{ zaposleni: 0 }` in the seminar search (no such field),
   `velicinaFirme` and `stanjeFirme` in `NEGACIJA` (nothing reads them), default page sizes repeated
-  in services, the outdated "QUICK FIX" comment in `utils.ts`, `isEmailSuppressed` returning a
-  reason instead of yes/no.
+  in services, the outdated "QUICK FIX" comment in `utils.ts`.
 
 ### 5. Needs a decision
 
