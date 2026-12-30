@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  ExtendedSearchSeminarZod,
+  FirmaSeminarSearchParamsSchema,
   PrijavaSchema,
   SeminarFormSchema,
   SeminarSchema,
@@ -62,6 +64,25 @@ describe("SeminarFormSchema brend", () => {
   it("can't be cleared by an edit", () => {
     expect(UpdateSeminarSchema.safeParse({ brend: null }).success).toBe(false);
   });
+});
+
+describe("seminar searches", () => {
+  it.each([{ pageSize: 0 }, { pageSize: 101 }, { pageIndex: -1 }])(
+    "rejects %o",
+    (page) => {
+      expect(ExtendedSearchSeminarZod.safeParse(page).success).toBe(false);
+    },
+  );
+
+  it.each([ExtendedSearchSeminarZod, FirmaSeminarSearchParamsSchema])(
+    "accepts only ids in tipSeminara",
+    (schema) => {
+      const accepts = (id: string) =>
+        schema.safeParse({ tipSeminara: [id] }).success;
+      expect(accepts("65a1f0c2e4b0a1b2c3d4e5f6")).toBe(true);
+      expect(accepts("not-an-id")).toBe(false);
+    },
+  );
 });
 
 describe("PrijavaSchema", () => {

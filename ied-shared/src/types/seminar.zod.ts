@@ -97,7 +97,7 @@ export const SeminarQueryParamsSchema = z.object({
   predavac: z.string().default(""),
   datumOd: zOptionalDate(),
   datumDo: zOptionalDate(),
-  tipSeminara: z.array(z.string()).default([]),
+  tipSeminara: z.array(zObjectId).default([]),
   brend: z.enum(Brend).or(z.literal(BEZ_BRENDA)).optional(),
 });
 
@@ -108,8 +108,8 @@ export type UpdateSeminarType = z.infer<typeof UpdateSeminarSchema>;
 export type SeminarQueryParams = z.infer<typeof SeminarQueryParamsSchema>;
 
 export const ExtendedSearchSeminarZod = SeminarQueryParamsSchema.extend({
-  pageIndex: z.coerce.number<number | string>().default(0),
-  pageSize: z.coerce.number<number | string>().default(50),
+  pageIndex: z.number().int().min(0).default(0),
+  pageSize: z.number().int().min(1).max(100).default(50),
 });
 
 export type ExtendedSearchSeminarType = z.infer<
@@ -126,7 +126,7 @@ export const FirmaSeminarSearchParamsSchema = z.object({
   predavac: z.string().default(""),
   datumOd: zOptionalDate(),
   datumDo: zOptionalDate(),
-  tipSeminara: z.array(z.string()).default([]),
+  tipSeminara: z.array(zObjectId).default([]),
 });
 
 export type FirmaSeminarSearchParams = z.infer<
