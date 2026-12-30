@@ -1,3 +1,9 @@
+## [1.44.3](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.2...v1.44.3) (2026-12-30)
+
+### Bug Fixes
+
+* show the email warning only for the email it belongs to ([e4af77b](https://github.com/BogdanRaicevic/ied-projects/commit/e4af77ba337f3fcb1dd0c35f076e3fe973212319))
+
 ## [1.44.2](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.1...v1.44.2) (2026-12-30)
 
 ### Bug Fixes
