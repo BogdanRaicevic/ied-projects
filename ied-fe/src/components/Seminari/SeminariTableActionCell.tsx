@@ -21,6 +21,7 @@ import {
 import {
   buildBatchSertifikati,
   getCertificateWarning,
+  getPrijavaFullName,
 } from "../../utils/certificate";
 import CertificateNumberDialog, {
   type CertificateDialogSubmitValues,
@@ -92,7 +93,7 @@ const SeminariTableActionCell = memo(
       const data = prijave
         .map(
           (p, index) =>
-            `${index + 1},${p.firma_naziv},${p.zaposleni_ime} ${p.zaposleni_prezime},${p.zaposleni_email}`,
+            `${index + 1},${p.firma_naziv},${getPrijavaFullName(p)},${p.zaposleni_email ?? ""}`,
         )
         .join("\n");
 
@@ -106,7 +107,7 @@ const SeminariTableActionCell = memo(
         "Redni Broj, Naziv firme, Ime i Prezime, Email\n" +
         prijave
           .map((p, index) => {
-            return `${index + 1}, ${p.firma_naziv},${p.zaposleni_ime} ${p.zaposleni_prezime},${p.zaposleni_email}`;
+            return `${index + 1}, ${p.firma_naziv},${getPrijavaFullName(p)},${p.zaposleni_email ?? ""}`;
           })
           .join("\n");
 
