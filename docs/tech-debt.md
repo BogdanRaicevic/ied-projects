@@ -65,8 +65,8 @@ on purpose: both get replaced.
   Fixed: the service throws `ExpectedError(404)`.
 - [x] **Expected refusals are 500s:** transferring someone who has left the company, deleting a
   transferred prijava, and a broken CSV upload. Fix: 409, 409 and 400.
-- [ ] **Ids in some bodies are plain `z.string()`:** `tipSeminara` in both seminar searches. A bad value is a 500. Fix: `zObjectId`.
-- [ ] **`ExtendedSearchSeminarZod` has no limits** and coerces a body. `pageSize: 0` returns every
+- [x] **Ids in some bodies are plain `z.string()`:** `tipSeminara` in both seminar searches. A bad value is a 500. Fix: `zObjectId`.
+- [x] **`ExtendedSearchSeminarZod` has no limits** and coerces a body. `pageSize: 0` returns every
   seminar, `pageIndex: -1` is a 500. Fix: the same page fields as the other searches.
 - [x] **Errors are sent as text, `{ message }` or `{ error }`.** Fixed, except in the invoices v1 routes.
 
