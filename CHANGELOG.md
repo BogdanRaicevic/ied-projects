@@ -1,3 +1,9 @@
+## [1.44.2](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.1...v1.44.2) (2026-12-30)
+
+### Bug Fixes
+
+* show red line for unsubed or blocked zaposleni ([2334fab](https://github.com/BogdanRaicevic/ied-projects/commit/2334fabf8edcb1cfbef2fe30eb0ee59a42132bf0))
+
 ## [1.44.1](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.0...v1.44.1) (2026-12-29)
 
 ### Bug Fixes
