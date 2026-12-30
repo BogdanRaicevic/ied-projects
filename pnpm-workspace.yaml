@@ -6,11 +6,11 @@ packages:
 
 catalog:
   typescript: ^7.1.2
-  "@biomejs/biome": ^2.6.11
+  "@biomejs/biome": ^2.6.12
   "@types/node": ^26.6.12
   zod: ^4.6.7
   tsx: ^4.23.16
-  globals: ^17.15.0
+  globals: ^17.15.1
   date-fns: ^4.4.0
   es-toolkit: ^1.54.0
   vitest: ^5.1.2
