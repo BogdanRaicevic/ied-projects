@@ -38,8 +38,6 @@ describe("seminar.service createPrijava", () => {
   });
 
   const prijava = () => ({
-    firma_id: firmaId.toString(),
-    firma_naziv: "Test Firma",
     zaposleni_id: zaposleniId.toString(),
     prisustvo: "offline" as const,
     vrsta_prijave: "email" as const,
@@ -49,6 +47,34 @@ describe("seminar.service createPrijava", () => {
     const updated = await createPrijava(seminarId, prijava());
 
     expect(updated?.prijave).toHaveLength(1);
+  });
+
+  it("copies the current contact details from the firma", async () => {
+    await Firma.updateOne(
+      { _id: firmaId },
+      { telefon: "011 222", "zaposleni.0.e_mail": "marko@example.com" },
+    );
+
+    await createPrijava(seminarId, prijava());
+
+    const saved = await Seminar.collection.findOne({
+      _id: new Types.ObjectId(seminarId),
+    });
+    expect(saved?.prijave).toEqual([
+      {
+        _id: expect.any(Types.ObjectId),
+        createdAt: expect.any(Date),
+        firma_id: firmaId,
+        firma_naziv: "Test Firma",
+        firma_telefon: "011 222",
+        zaposleni_id: zaposleniId,
+        zaposleni_ime: "Marko",
+        zaposleni_prezime: "Markovic",
+        zaposleni_email: "marko@example.com",
+        prisustvo: "offline",
+        vrsta_prijave: "email",
+      },
+    ]);
   });
 
   it("throws a 409 for a duplicate and adds no second prijava", async () => {
@@ -67,14 +93,8 @@ describe("seminar.service createPrijava", () => {
       { _id: firmaId },
       { komentar: "traže popust", "zaposleni.0.komentar": "zvati ujutru" },
     );
-    const named = {
-      ...prijava(),
-      zaposleni_ime: "Marko",
-      zaposleni_prezime: "Markovic",
-    };
-
-    await createPrijava(seminarId, named);
-    await expect(createPrijava(seminarId, named)).rejects.toThrow();
+    await createPrijava(seminarId, prijava());
+    await expect(createPrijava(seminarId, prijava())).rejects.toThrow();
 
     const firma = await Firma.findById(firmaId).lean();
     const line = `\n${formatToLocalDate(new Date())} - Marko Markovic - Test Seminar - PRIJAVA`;

@@ -19,7 +19,12 @@ import {
   Typography,
 } from "@mui/material";
 import { addMonths, format, subMonths } from "date-fns";
-import type { FirmaType, PrijavaZodType, ZaposleniType } from "ied-shared";
+import type {
+  CreatePrijavaType,
+  FirmaType,
+  PrijavaZodType,
+  ZaposleniType,
+} from "ied-shared";
 import { useEffect, useMemo, useState } from "react";
 import { useCreatePrijavaMutation } from "../../hooks/seminar/useSeminarMutations";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
@@ -55,20 +60,12 @@ export default function PrijavaNaSeminarDialog({
   }, [open]);
 
   const handleSavePrijava = () => {
-    if (!companyData?._id || !zaposleniData?._id || !selectedSeminarId) {
-      throw new Error("Nedostaju podaci o firmi, zaposlenom ili seminaru");
+    if (!zaposleniData?._id || !selectedSeminarId) {
+      throw new Error("Nedostaju podaci o zaposlenom ili seminaru");
     }
 
-    const prijava: PrijavaZodType = {
-      firma_id: companyData._id,
+    const prijava: CreatePrijavaType = {
       zaposleni_id: zaposleniData._id,
-      firma_naziv: companyData.naziv_firme || "",
-      firma_email: companyData.e_mail || "",
-      firma_telefon: companyData.telefon || "",
-      zaposleni_ime: zaposleniData.ime,
-      zaposleni_prezime: zaposleniData.prezime,
-      zaposleni_email: zaposleniData.e_mail,
-      zaposleni_telefon: zaposleniData.telefon,
       prisustvo,
       vrsta_prijave: vrstaPrijave,
       komercijalista: komercijalista || undefined,

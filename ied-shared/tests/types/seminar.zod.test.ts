@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  CreateSeminarSchema,
   PrijavaSchema,
+  SeminarFormSchema,
   SeminarSchema,
   UpdateSeminarSchema,
 } from "../../src/types/seminar.zod";
@@ -41,9 +41,14 @@ describe("SeminarSchema tipSeminara", () => {
   });
 });
 
-describe("CreateSeminarSchema brend", () => {
+describe("SeminarFormSchema brend", () => {
   const parse = (brend?: unknown) =>
-    CreateSeminarSchema.safeParse({ ...seminar, brend });
+    SeminarFormSchema.safeParse({
+      ...seminar,
+      offlineCena: 0,
+      onlineCena: 0,
+      brend,
+    });
 
   it("must be picked", () => {
     expect(parse().error?.issues[0]?.message).toBe("Izaberite brend");

@@ -1,5 +1,6 @@
 import {
   Brend,
+  SeminarFormSchema,
   SeminarSchema,
   TIP_SEMINARA_FALLBACK,
   UpdateSeminarSchema,
@@ -22,6 +23,13 @@ const storedPrijava = async (seminarId: Types.ObjectId) =>
 describe("seminar.service createSeminar / updateSeminar", () => {
   const firmaId = new Types.ObjectId();
   const zaposleniId = new Types.ObjectId();
+  const form = SeminarFormSchema.parse({
+    naziv: "S",
+    offlineCena: 0,
+    onlineCena: 0,
+    datumi: [],
+    brend: Brend.IED,
+  });
   const prijava = {
     firma_id: firmaId.toString(),
     firma_naziv: "Firma",
@@ -29,9 +37,7 @@ describe("seminar.service createSeminar / updateSeminar", () => {
   };
 
   it("stores prijava firma_id and zaposleni_id as ObjectId", async () => {
-    const created = await createSeminar(
-      SeminarSchema.parse({ naziv: "S", prijave: [prijava] }),
-    );
+    const created = await Seminar.create({ naziv: "S", prijave: [prijava] });
     expect(await storedPrijava(created._id)).toMatchObject({
       firma_id: firmaId,
       zaposleni_id: zaposleniId,
@@ -39,9 +45,7 @@ describe("seminar.service createSeminar / updateSeminar", () => {
   });
 
   it("keeps a no-show and a prijava added after the edit form was opened", async () => {
-    const created = await createSeminar(
-      SeminarSchema.parse({ naziv: "Old", prijave: [prijava] }),
-    );
+    const created = await Seminar.create({ naziv: "Old", prijave: [prijava] });
     const id = created._id.toString();
     const openedForm = UpdateSeminarSchema.parse(
       JSON.parse(JSON.stringify(created)),
@@ -62,16 +66,14 @@ describe("seminar.service createSeminar / updateSeminar", () => {
 
   it("changes only the fields that are sent", async () => {
     const tip = await TipSeminara.create({ tipSeminara: "Webinar" });
-    const created = await createSeminar(
-      SeminarSchema.parse({
-        naziv: "Old",
-        offlineCena: 100,
-        onlineCena: 80,
-        datumi: ["2026-01-15T00:00:00.000Z"],
-        tipSeminara: tip._id.toString(),
-        prijave: [prijava],
-      }),
-    );
+    const created = await Seminar.create({
+      naziv: "Old",
+      offlineCena: 100,
+      onlineCena: 80,
+      datumi: [new Date("2026-01-15T00:00:00.000Z")],
+      tipSeminara: tip._id,
+      prijave: [prijava],
+    });
 
     const edited = await updateSeminar(
       created._id.toString(),
@@ -89,9 +91,7 @@ describe("seminar.service createSeminar / updateSeminar", () => {
   });
 
   it("saves the brend and can change it", async () => {
-    const created = await createSeminar(
-      SeminarSchema.parse({ naziv: "S4", brend: Brend.IED }),
-    );
+    const created = await createSeminar({ ...form, naziv: "S4" });
     expect(created.brend).toBe(Brend.IED);
 
     const edited = await updateSeminar(
@@ -103,9 +103,7 @@ describe("seminar.service createSeminar / updateSeminar", () => {
 
   it("a firma registered for a seminar is found by seminar search", async () => {
     await Firma.create({ _id: firmaId, naziv_firme: "Firma" });
-    const seminar = await createSeminar(
-      SeminarSchema.parse({ naziv: "S2", prijave: [prijava] }),
-    );
+    const seminar = await Seminar.create({ naziv: "S2", prijave: [prijava] });
 
     const { firmas } = await search({ seminari: [seminar._id.toString()] });
     expect(firmas.map((f) => f._id)).toEqual([firmaId]);
@@ -113,7 +111,7 @@ describe("seminar.service createSeminar / updateSeminar", () => {
 
   it('stores "nema" when the tip is empty or deleted', async () => {
     const tip = await TipSeminara.create({ tipSeminara: "Obuka" });
-    const seminar = await createSeminar(SeminarSchema.parse({ naziv: "S3" }));
+    const seminar = await createSeminar({ ...form, naziv: "S3" });
     const nema = await TipSeminara.findOne({
       tipSeminara: TIP_SEMINARA_FALLBACK,
     });

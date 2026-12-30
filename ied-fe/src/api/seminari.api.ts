@@ -1,4 +1,5 @@
 import type {
+  CreatePrijavaType,
   FirmaSeminarSearchParams,
   PrijavaZodType,
   SeminarFormType,
@@ -70,14 +71,11 @@ export const fetchSeminarById = async (id: string): Promise<SeminarZodType> => {
 
 export const createPrijava = async (
   seminar_id: string,
-  prijava: PrijavaZodType,
+  prijava: CreatePrijavaType,
 ) => {
-  const payload = {
-    ...prijava,
-  };
   const response = await axiosInstanceWithAuth.post(
     `/api/seminari/create-prijava/${seminar_id}`,
-    payload,
+    prijava,
   );
 
   return response.data;

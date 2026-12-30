@@ -1,13 +1,12 @@
 import * as Sentry from "@sentry/node";
-import { omit } from "es-toolkit";
 import type {
+  CreatePrijavaType,
   ExtendedSearchSeminarType,
   FirmaSeminarSearchParams,
-  PrijavaZodType,
-  SeminarZodType,
+  SeminarFormType,
   UpdateSeminarType,
 } from "ied-shared";
-import { type PipelineStage, Types } from "mongoose";
+import { type PipelineStage, type QueryFilter, Types } from "mongoose";
 import { Firma } from "../models/firma.model";
 import {
   type PrijavaType,
@@ -30,11 +29,13 @@ const prijavaChanged = () =>
   );
 
 export const createSeminar = async (
-  seminarData: SeminarZodType,
+  seminarData: SeminarFormType,
 ): Promise<SeminarType> => {
-  const dataToSave = await prepareSeminarData(seminarData);
-  const seminar = new Seminar(dataToSave);
-  return (await seminar.save()).toObject();
+  const seminar = await Seminar.create({
+    ...seminarData,
+    tipSeminara: await resolveTipSeminaraId(seminarData.tipSeminara),
+  });
+  return seminar.toObject();
 };
 
 export const updateSeminar = async (
@@ -84,30 +85,42 @@ export const getAllSeminars = async () => {
     .lean();
 };
 
-const insertPrijava = async (seminar_id: string, prijava: PrijavaZodType) => {
-  const transformedPrijava = transformPrijavaToDb(prijava as PrijavaZodType);
+// A copy, so the prijava stays readable after the person or the firma is deleted.
+const copyContact = async (zaposleni_id: string) => {
+  const firma = await Firma.findOne(
+    { "zaposleni._id": zaposleni_id },
+    { naziv_firme: 1, e_mail: 1, telefon: 1, "zaposleni.$": 1 },
+  ).lean();
+  const zaposleni = firma?.zaposleni[0];
+  if (!firma || !zaposleni) {
+    throw new ExpectedError(404, "Zaposleni nije pronađen.");
+  }
 
+  return {
+    firma_id: firma._id,
+    firma_naziv: firma.naziv_firme,
+    firma_email: firma.e_mail,
+    firma_telefon: firma.telefon,
+    zaposleni_id: zaposleni._id,
+    zaposleni_ime: zaposleni.ime,
+    zaposleni_prezime: zaposleni.prezime,
+    zaposleni_email: zaposleni.e_mail,
+    zaposleni_telefon: zaposleni.telefon,
+  };
+};
+
+const insertPrijava = async (seminar_id: string, prijava: PrijavaType) => {
   if (!(await Seminar.exists({ _id: seminar_id }))) {
     throw seminarNotFound();
   }
 
-  // Verify zaposleni exists in firma
-  const firma = await Firma.findOne({
-    "zaposleni._id": { $eq: transformedPrijava.zaposleni_id },
-  }).lean();
-
-  if (!firma) {
-    throw new ExpectedError(404, "Zaposleni nije pronađen.");
-  }
-
-  // Atomically find the seminar and push the new prijava if the zaposleni is not already registered.
-  // Existence was confirmed above, so no match means the $ne guard rejected it: a duplicate.
+  // The seminar exists, so no match means the person is already registered.
   return await Seminar.findOneAndUpdate(
     {
-      _id: { $eq: seminar_id },
-      "prijave.zaposleni_id": { $ne: transformedPrijava.zaposleni_id },
+      _id: seminar_id,
+      "prijave.zaposleni_id": { $ne: prijava.zaposleni_id },
     },
-    { $push: { prijave: transformedPrijava } },
+    { $push: { prijave: prijava } },
     { returnDocument: "after" },
   )
     .orFail(
@@ -118,12 +131,13 @@ const insertPrijava = async (seminar_id: string, prijava: PrijavaZodType) => {
 
 export const createPrijava = async (
   seminar_id: string,
-  prijava: PrijavaZodType,
+  { zaposleni_id, ...rest }: CreatePrijavaType,
 ) => {
+  const prijava = { ...rest, ...(await copyContact(zaposleni_id)) };
   const seminar = await insertPrijava(seminar_id, prijava);
   // The prijava is saved by now, so a failed comment must not report it as failed.
-  await addPrijavaComment(transformPrijavaToDb(prijava), seminar.naziv).catch(
-    (error) => Sentry.captureException(error),
+  await addPrijavaComment(prijava, seminar.naziv).catch((error) =>
+    Sentry.captureException(error),
   );
   return seminar;
 };
@@ -145,7 +159,7 @@ export const setNoShow = async (
     .lean();
 
 const transferOf = ({ _id, naziv, datumi }: SeminarType) => ({
-  seminar_id: _id.toString(),
+  seminar_id: _id,
   naziv,
   firstDateOfSeminar: datumi?.[0],
 });
@@ -163,24 +177,15 @@ export const transferPrijava = async (
   if (!from || !prijava?.noShow || prijava.transferredTo) {
     throw prijavaChanged();
   }
-  if (!(await Firma.exists({ "zaposleni._id": zaposleni_id }))) {
-    throw new ExpectedError(409, "Osoba se više ne nalazi u ovoj firmi.");
-  }
 
-  const to = await insertPrijava(to_id, {
+  const newPrijava = {
+    ...(await copyContact(zaposleni_id)),
     // Without komercijalista, or the sale is counted for them twice.
-    ...omit(prijava, [
-      "_id",
-      "createdAt",
-      "komercijalista",
-      "noShow",
-      "transferredTo",
-    ]),
-    firma_id: prijava.firma_id.toString(),
-    zaposleni_id,
+    vrsta_prijave: prijava.vrsta_prijave,
     prisustvo,
     transferredFrom: transferOf(from),
-  });
+  };
+  const to = await insertPrijava(to_id, newPrijava);
 
   const updated = await Seminar.findOneAndUpdate(
     {
@@ -203,7 +208,7 @@ export const transferPrijava = async (
   // The transfer is saved by now, so a failed comment must not report it as failed.
   try {
     await removePrijavaComment(from_id, zaposleni_id);
-    await addPrijavaComment(prijava, to.naziv);
+    await addPrijavaComment(newPrijava, to.naziv);
   } catch (error) {
     Sentry.captureException(error);
   }
@@ -353,31 +358,6 @@ export const searchFirmaSeminars = async (
   };
 };
 
-const transformPrijavaToDb = (prijava: PrijavaZodType): PrijavaType => {
-  return {
-    ...prijava,
-    firma_id: new Types.ObjectId(prijava.firma_id),
-    zaposleni_id: new Types.ObjectId(prijava.zaposleni_id),
-    _id: prijava._id ? new Types.ObjectId(prijava._id) : undefined,
-  } as PrijavaType;
-};
-
-const prepareSeminarData = async (seminarData: SeminarZodType) => {
-  const { tipSeminara, ...rest } = seminarData;
-
-  const transformedPrijave = (seminarData.prijave || []).map((prijava) =>
-    transformPrijavaToDb(prijava as PrijavaZodType),
-  );
-
-  const data: any = {
-    ...rest,
-    prijave: transformedPrijave,
-    tipSeminara: await resolveTipSeminaraId(tipSeminara),
-  };
-
-  return data;
-};
-
 type SeminarAggregationItem = {
   firmaId: Types.ObjectId;
   seminars: {
@@ -404,7 +384,7 @@ const aggregateSeminarsByFirma = async (
   const pipeline: PipelineStage[] = [];
 
   // Match seminars based on filters
-  const seminarMatch: any = {};
+  const seminarMatch: QueryFilter<SeminarType> = {};
   if (queryParams.nazivSeminara) {
     seminarMatch.naziv = contains(queryParams.nazivSeminara);
   }
