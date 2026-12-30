@@ -4,7 +4,7 @@ import {
   type MailingStatus,
   type SettableMailingStatus,
 } from "ied-shared";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { UseFormSetValue } from "react-hook-form";
 import {
   addEmailToSuppressionList,
@@ -31,7 +31,10 @@ export const useEmailSuppression = (
   opts: { autoInit?: boolean } = { autoInit: true },
 ) => {
   const queryClient = useQueryClient();
-  const suppressionWarning = email ? WARNINGS[mailingStatus] : null;
+  // While a new email is typed, mailingStatus still belongs to the previous one.
+  const [checkedEmail, setCheckedEmail] = useState<string>();
+  const suppressionWarning =
+    email && email === checkedEmail ? WARNINGS[mailingStatus] : null;
 
   const handleEmailChange = useCallback(async () => {
     if (!email) return;
@@ -39,6 +42,7 @@ export const useEmailSuppression = (
     try {
       // Status follows the email, also one typed but not saved yet.
       setValue("mailing_status", await fetchMailingStatus(email));
+      setCheckedEmail(email);
     } catch {
       // Keeps the last known status; the BE sets the real one on save.
     }
