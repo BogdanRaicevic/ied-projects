@@ -1,3 +1,9 @@
+## [1.44.5](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.4...v1.44.5) (2026-12-30)
+
+### Bug Fixes
+
+* reject invalid page sizes and tip seminara ids in seminar searches ([e5d9d2c](https://github.com/BogdanRaicevic/ied-projects/commit/e5d9d2c13a9d4f29fdbdfc3c3e292b06b2fd92f0))
+
 ## [1.44.4](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.3...v1.44.4) (2026-12-30)
 
 ### Bug Fixes
