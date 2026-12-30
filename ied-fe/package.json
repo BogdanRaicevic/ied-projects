@@ -20,7 +20,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "^5.3.1",
-    "@hookform/resolvers": "^7.0.24",
+    "@hookform/resolvers": "^7.0.26",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",
     "@mui/system": "^7.3.11",
@@ -28,7 +28,7 @@
     "@mui/x-date-pickers": "^8.29.7",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-virtual": "^3.15.4",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "date-fns": "catalog:",
     "diff": "catalog:",
     "es-toolkit": "catalog:",
@@ -40,17 +40,17 @@
     "react-hook-form": "^7.94.0",
     "react-router-dom": "^7.18.8",
     "zod": "catalog:",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "globals": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "catalog:"
   },
   "engines": {
