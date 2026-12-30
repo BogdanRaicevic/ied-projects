@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type {
+  CreatePrijavaType,
   PrijavaZodType,
   SeminarFormType,
   SertifikatType,
@@ -129,7 +130,7 @@ export function useCreatePrijavaMutation() {
       prijava,
     }: {
       seminarId: string;
-      prijava: PrijavaZodType;
+      prijava: CreatePrijavaType;
     }) => createPrijava(seminarId, prijava),
     onSuccess: () => invalidatePrijava(queryClient),
   });

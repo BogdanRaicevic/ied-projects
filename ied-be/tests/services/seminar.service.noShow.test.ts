@@ -1,9 +1,9 @@
-import { FirmaSeminarSearchParamsSchema, SeminarSchema } from "ied-shared";
+import { FirmaSeminarSearchParamsSchema } from "ied-shared";
 import { Types } from "mongoose";
 import { describe, expect, it } from "vitest";
 import { Firma } from "../../src/models/firma.model";
+import { Seminar } from "../../src/models/seminar.model";
 import {
-  createSeminar,
   searchFirmaSeminars,
   setNoShow,
 } from "../../src/services/seminar.service";
@@ -13,17 +13,15 @@ const createSeminarWithTwoPrijave = async () => {
   const marko = String(new Types.ObjectId());
   const ana = String(new Types.ObjectId());
   const prijava = { firma_id: String(firma._id), firma_naziv: "Alfa" };
-  const seminar = await createSeminar(
-    SeminarSchema.parse({
-      naziv: "BZR",
-      onlineCena: 100,
-      offlineCena: 200,
-      prijave: [
-        { ...prijava, zaposleni_id: marko, prisustvo: "online" },
-        { ...prijava, zaposleni_id: ana, prisustvo: "offline" },
-      ],
-    }),
-  );
+  const seminar = await Seminar.create({
+    naziv: "BZR",
+    onlineCena: 100,
+    offlineCena: 200,
+    prijave: [
+      { ...prijava, zaposleni_id: marko, prisustvo: "online" },
+      { ...prijava, zaposleni_id: ana, prisustvo: "offline" },
+    ],
+  });
   return { firmaId: String(firma._id), seminarId: String(seminar._id), marko };
 };
 

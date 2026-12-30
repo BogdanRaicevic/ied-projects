@@ -65,8 +65,7 @@ on purpose: both get replaced.
   Fixed: the service throws `ExpectedError(404)`.
 - [x] **Expected refusals are 500s:** transferring someone who has left the company, deleting a
   transferred prijava, and a broken CSV upload. Fix: 409, 409 and 400.
-- [ ] **Ids in some bodies are plain `z.string()`:** `firma_id` and `zaposleni_id` in `PrijavaSchema`,
-  `tipSeminara` in both seminar searches. A bad value is a 500. Fix: `zObjectId`.
+- [ ] **Ids in some bodies are plain `z.string()`:** `tipSeminara` in both seminar searches. A bad value is a 500. Fix: `zObjectId`.
 - [ ] **`ExtendedSearchSeminarZod` has no limits** and coerces a body. `pageSize: 0` returns every
   seminar, `pageIndex: -1` is a 500. Fix: the same page fields as the other searches.
 - [x] **Errors are sent as text, `{ message }` or `{ error }`.** Fixed, except in the invoices v1 routes.
@@ -80,8 +79,9 @@ all 12 report runs match the old code on local data. The other runs are the name
   counts from the seminari first and loads only those firme: about 350 → 50 ms on local data.
 - [x] **The firma report lists a firma's seminari from the same day in random order.** They swapped
   places on every reload. Fix: add `"_id.seminar_id": 1` to the `$sort` in `aggregateSeminarsByFirma`.
-- [ ] **`seminar.service.ts` has code it doesn't need.** `transformPrijavaToDb` and
-  `prepareSeminarData` go away, Mongoose casts ids itself. No `any` left.
+- [x] **`seminar.service.ts` has code it doesn't need.** The browser sent a copy of the firma's and
+  person's details, and the server saved it even when outdated. Now it sends only the choices made in
+  the dialog and the server copies the rest. `transformPrijavaToDb`, `prepareSeminarData` and `any` are gone.
 - [x] **`firmaQueryBuilder.ts`, 268 → about 185 lines.** One
   helper for the repeated "in or not in, if any are selected" blocks.
 - [x] **`pretrage.service.ts`, 75 → about 20 lines.** The schema already casts every field that is
@@ -191,7 +191,5 @@ the rest comes from reading the code. Counts are from the local copy of the data
   both seminars. Staff can delete the new registration. Same fix.
 - **A → B → C, then seminar B is deleted.** The person can be transferred from A again while
   still registered on C. Fix: refuse to delete a seminar with transferred people.
-- **`/create` and `/create-prijava` accept `noShow`, `transferredTo` and `transferredFrom`.**
-  The app never sends them. Fix: omit them from the schema those routes use.
 - **The transfer list loads at most 100 upcoming seminars,** and the nearest ones would be
   missing. The most at one time so far is 19. Fix: sort by nearest date on the backend.

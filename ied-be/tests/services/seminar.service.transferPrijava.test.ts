@@ -1,11 +1,9 @@
-import { SeminarSchema } from "ied-shared";
 import { Types } from "mongoose";
 import { describe, expect, it, vi } from "vitest";
 import { Firma } from "../../src/models/firma.model";
 import { Seminar } from "../../src/models/seminar.model";
 import { deleteZaposleni } from "../../src/services/firma.service";
 import {
-  createSeminar,
   deletePrijava,
   deleteSeminar,
   setNoShow,
@@ -25,27 +23,25 @@ const setup = async () => {
   });
   const firmaId = String(firma._id);
   const prijava = {
-    firma_id: firmaId,
+    firma_id: firma._id,
     firma_naziv: "Alfa",
-    prisustvo: "online",
+    prisustvo: "online" as const,
     komercijalista: "prodaja@example.com",
   };
   const seminar = async (naziv: string, zaposleni: string[] = []) =>
     String(
       (
-        await createSeminar(
-          SeminarSchema.parse({
-            naziv,
-            onlineCena: 100,
-            datumi: [new Date(2027, 0, 20)],
-            prijave: zaposleni.map((zaposleni_id) => ({
-              ...prijava,
-              zaposleni_id,
-              zaposleni_ime: zaposleni_id === marko ? "Marko" : "Ana",
-              zaposleni_prezime: zaposleni_id === marko ? "Marković" : "Anić",
-            })),
-          }),
-        )
+        await Seminar.create({
+          naziv,
+          onlineCena: 100,
+          datumi: [new Date(2027, 0, 20)],
+          prijave: zaposleni.map((zaposleni_id) => ({
+            ...prijava,
+            zaposleni_id: new Types.ObjectId(zaposleni_id),
+            zaposleni_ime: zaposleni_id === marko ? "Marko" : "Ana",
+            zaposleni_prezime: zaposleni_id === marko ? "Marković" : "Anić",
+          })),
+        })
       )._id,
     );
   const missed = await seminar("Missed", [marko, ana]);
@@ -104,8 +100,8 @@ describe("seminar.service transferPrijava", () => {
     await expect(
       transferPrijava(missed, marko, next, "online"),
     ).rejects.toMatchObject({
-      status: 409,
-      message: "Osoba se više ne nalazi u ovoj firmi.",
+      status: 404,
+      message: "Zaposleni nije pronađen.",
     });
     expect((await prijavaOf(missed, marko))?.transferredTo).toBeUndefined();
     expect(await prijavaOf(next, marko)).toBeUndefined();

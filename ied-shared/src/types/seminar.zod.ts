@@ -32,6 +32,15 @@ export const PrijavaSchema = z.object({
   transferredFrom: TransferSchema.optional(),
 });
 
+// The backend copies the name, email and phone from the firma.
+export const CreatePrijavaSchema = PrijavaSchema.pick({
+  prisustvo: true,
+  vrsta_prijave: true,
+  komercijalista: true,
+}).extend({ zaposleni_id: zObjectId });
+
+export type CreatePrijavaType = z.infer<typeof CreatePrijavaSchema>;
+
 export const NoShowSchema = PrijavaSchema.pick({ noShow: true }).required();
 
 export const TransferPrijavaSchema = z.object({
@@ -70,8 +79,6 @@ export const SeminarSchema = SeminarFormSchema.extend({
   prijave: z.array(PrijavaSchema).default([]),
   brend: zBrend.optional(), // missing on older seminari until someone picks it
 });
-
-export const CreateSeminarSchema = SeminarSchema.extend({ brend: zBrend });
 
 export const SeminarSearchResultsSchema = z.object({
   seminari: z.array(SeminarSchema),

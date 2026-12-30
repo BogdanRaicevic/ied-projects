@@ -25,14 +25,14 @@ export type PrijavaType = {
   _id?: Types.ObjectId;
   firma_id: Types.ObjectId;
   firma_naziv: string;
-  firma_email: string;
-  firma_telefon: string;
+  firma_email?: string;
+  firma_telefon?: string;
 
   zaposleni_id: Types.ObjectId;
-  zaposleni_ime: string;
-  zaposleni_prezime: string;
-  zaposleni_email: string;
-  zaposleni_telefon: string;
+  zaposleni_ime?: string;
+  zaposleni_prezime?: string;
+  zaposleni_email?: string;
+  zaposleni_telefon?: string;
   prisustvo: "online" | "offline";
   vrsta_prijave: "telefon" | "email" | "drustvene_mreze";
   komercijalista?: string;
