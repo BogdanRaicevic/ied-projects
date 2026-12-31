@@ -64,12 +64,13 @@ export default function TipFirmeTable() {
       ),
   });
 
-  if (isError) {
-    return <Alert severity="error">Učitavanje tipova firmi nije uspelo.</Alert>;
-  }
-
   return (
     <>
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Učitavanje tipova firmi nije uspelo.
+        </Alert>
+      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" && (
         <TipFirmeDialog

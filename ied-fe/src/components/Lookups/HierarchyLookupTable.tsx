@@ -124,12 +124,13 @@ export default function HierarchyLookupTable<T extends Item>({
     },
   });
 
-  if (isError) {
-    return <Alert severity="error">{texts.error}</Alert>;
-  }
-
   return (
     <>
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {texts.error}
+        </Alert>
+      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" &&
         renderEdit({

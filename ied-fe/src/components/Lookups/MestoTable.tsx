@@ -109,12 +109,13 @@ export default function MestoTable() {
     },
   });
 
-  if (isError) {
-    return <Alert severity="error">Učitavanje mesta nije uspelo.</Alert>;
-  }
-
   return (
     <>
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Učitavanje mesta nije uspelo.
+        </Alert>
+      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" && (
         <MestoDialog
