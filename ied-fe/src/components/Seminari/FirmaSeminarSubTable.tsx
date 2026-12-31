@@ -38,6 +38,10 @@ export default function FirmaSeminarSubTable({
       },
       {
         accessorFn: (originalRow) => formatDatumi(originalRow.datumi),
+        // "dd.MM.yyyy" text doesn't sort by date
+        sortingFn: (a, b) =>
+          Number(new Date(a.original.datumi?.[0] ?? 0)) -
+          Number(new Date(b.original.datumi?.[0] ?? 0)),
         header: "Datum",
         id: "datum",
       },
