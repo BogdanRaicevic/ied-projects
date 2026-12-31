@@ -31,7 +31,7 @@ export function AvansDatumUplateSection() {
               render={({ field, fieldState }) => (
                 <DatePicker
                   label="Datum uplate avansa"
-                  format="yyyy.MM.dd"
+                  format="dd.MM.yyyy"
                   value={toDateOrNull(field.value)}
                   onChange={(next) => {
                     setValue("datumUplateAvansa", toDateOrNull(next), {

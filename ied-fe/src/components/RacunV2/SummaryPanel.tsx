@@ -574,12 +574,12 @@ const formatStavkeCount = (count: number): string => {
  * the other tabs (the two are mutually exclusive — avansni doesn't have
  * `rokZaUplatu`, the others don't have `datumUplateAvansa`).
  *
- * Format `yyyy.MM.dd` matches the DatePicker input format. When the user
+ * Format `dd.MM.yyyy` matches the DatePicker input format. When the user
  * hasn't picked a date yet, renders "—" so the row is always present
  * (avoids layout shift when the value lands).
  */
 function DatumUplateAvansaRow({ date }: { date: Date | null }) {
-  const display = date ? formatDate(date, "yyyy.MM.dd") : "—";
+  const display = date ? formatDate(date, "dd.MM.yyyy") : "—";
   return (
     <Stack
       direction="row"

@@ -165,7 +165,7 @@ export function UslugaStavkaCard({ stavkaIndex, onRemove }: Props) {
                 render={({ field, fieldState }) => (
                   <DatePicker
                     label="Datum"
-                    format="yyyy.MM.dd"
+                    format="dd.MM.yyyy"
                     value={toDateOrNull(field.value)}
                     onChange={(next) => field.onChange(next)}
                     slotProps={{
