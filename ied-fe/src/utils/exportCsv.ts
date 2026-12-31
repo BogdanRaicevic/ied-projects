@@ -24,7 +24,7 @@ const escapeCsvField = (field: string) => {
   return field;
 };
 
-const buildCsv = (rows: string[][]) =>
+export const buildCsv = (rows: string[][]) =>
   bom + rows.map((row) => row.map(escapeCsvField).join(",")).join("\r\n");
 
 const normalize = (input: ExportInput): NormalizedRow[] =>
