@@ -23,6 +23,7 @@ import {
   getCertificateWarning,
   getPrijavaFullName,
 } from "../../utils/certificate";
+import { buildCsv } from "../../utils/exportCsv";
 import CertificateNumberDialog, {
   type CertificateDialogSubmitValues,
 } from "./CertificateNumberDialog";
@@ -36,9 +37,7 @@ const exportDataToCSV = async ({
   exportSubject: "seminar" | "klijenti";
   csvData: string;
 }) => {
-  // Prepend BOM for Excel to recognize UTF-8 encoding of special Serbian characters
-  const bom = "\uFEFF";
-  const blob = new Blob([bom + csvData], {
+  const blob = new Blob([csvData], {
     type: "text/csv;charset=utf-8;",
   });
   const url = URL.createObjectURL(blob);
@@ -88,30 +87,30 @@ const SeminariTableActionCell = memo(
       }
     };
 
-    const handleExportUcesnikaSeminara = (seminar: Partial<SeminarZodType>) => {
-      let csv = "Redni Broj, Naziv firme, Ime i Prezime, Email\n";
-      const data = prijave
-        .map(
-          (p, index) =>
-            `${index + 1},${p.firma_naziv},${getPrijavaFullName(p)},${p.zaposleni_email ?? ""}`,
-        )
-        .join("\n");
+    const ucesnici = () => [
+      ["Redni Broj", "Naziv firme", "Ime i Prezime", "Email"],
+      ...prijave.map((p, index) => [
+        String(index + 1),
+        p.firma_naziv,
+        getPrijavaFullName(p),
+        p.zaposleni_email ?? "",
+      ]),
+    ];
 
-      csv += data;
-      exportCsv.mutate({ seminar, exportSubject: "klijenti", csvData: csv });
+    const handleExportUcesnikaSeminara = (seminar: Partial<SeminarZodType>) => {
+      exportCsv.mutate({
+        seminar,
+        exportSubject: "klijenti",
+        csvData: buildCsv(ucesnici()),
+      });
     };
 
     const handleExportSeminarTable = (seminar: Partial<SeminarZodType>) => {
-      const csvRows: string =
-        `${seminar.naziv}\n` +
-        "Redni Broj, Naziv firme, Ime i Prezime, Email\n" +
-        prijave
-          .map((p, index) => {
-            return `${index + 1}, ${p.firma_naziv},${getPrijavaFullName(p)},${p.zaposleni_email ?? ""}`;
-          })
-          .join("\n");
-
-      exportCsv.mutate({ seminar, exportSubject: "seminar", csvData: csvRows });
+      exportCsv.mutate({
+        seminar,
+        exportSubject: "seminar",
+        csvData: buildCsv([[seminar.naziv ?? ""], ...ucesnici()]),
+      });
     };
 
     const dialogMessages = useMemo(() => {
