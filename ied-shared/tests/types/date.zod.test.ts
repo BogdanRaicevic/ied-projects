@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { zDate, zOptionalDate } from "../../src/types/date.zod";
+import { zDate, zOptionalDate, zTypedDate } from "../../src/types/date.zod";
 
 describe("zDate", () => {
   it("parses ISO strings and Dates", () => {
@@ -17,6 +17,23 @@ describe("zDate", () => {
   it("uses the custom message", () => {
     const result = zDate("Datum je obavezan").safeParse(null);
     expect(result.error?.issues[0]?.message).toBe("Datum je obavezan");
+  });
+});
+
+describe("zTypedDate", () => {
+  it("rejects a year typed with two digits", () => {
+    const result = zTypedDate().safeParse(new Date("0026-01-15T12:00:00.000Z"));
+    expect(result.error?.issues[0]?.message).toBe("Unesite godinu sa 4 cifre");
+    expect(zTypedDate().safeParse("2026-01-15T12:00:00.000Z").success).toBe(
+      true,
+    );
+  });
+
+  it("still asks for a missing date", () => {
+    const result = zTypedDate("Datum je obavezan").safeParse(null);
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      "Datum je obavezan",
+    ]);
   });
 });
 

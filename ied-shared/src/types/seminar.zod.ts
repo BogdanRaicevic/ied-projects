@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zDate, zOptionalDate } from "./date.zod";
+import { zDate, zOptionalDate, zTypedDate } from "./date.zod";
 import { zObjectId } from "./objectId.zod";
 import { Brend } from "./racuni.zod";
 
@@ -61,7 +61,7 @@ export const SeminarFormSchema = z.object({
   lokacija: z.string().optional(),
   offlineCena: zCena,
   onlineCena: zCena,
-  datumi: z.array(zDate()),
+  datumi: z.array(zTypedDate()),
   detalji: z.string().optional(),
   tipSeminara: zObjectId.or(z.literal("")).nullable().optional(),
   brend: zBrend,

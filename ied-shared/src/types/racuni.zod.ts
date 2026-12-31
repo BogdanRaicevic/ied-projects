@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zDate, zOptionalDate } from "./date.zod";
+import { zDate, zOptionalDate, zTypedDate } from "./date.zod";
 
 export const PrimalacRacunaZod = z.object({
   firma_id: z.string(),
@@ -75,6 +75,11 @@ export const RacunZod = z.object({
   stopaPdv: z.coerce.number<number | string>().default(20),
   linkedPozivNaBroj: z.string().optional(),
   _id: z.string().optional(),
+});
+
+// RacunZod also reads saved invoices, so only saving checks the year.
+export const SaveRacunZod = RacunZod.extend({
+  datumUplateAvansa: zTypedDate().nullable().optional(),
 });
 
 export const RacunQueryZod = z.object({

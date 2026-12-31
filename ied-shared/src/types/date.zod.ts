@@ -12,6 +12,14 @@ export const zDate = (message?: string) =>
     z.coerce.date<Date | string | undefined>(message),
   );
 
+// For a date that a user types and saves: "15.01.26" is the year 0026. 1900 is
+// also where the date picker turns red. Not for reading saved records: one old
+// bad date would break the whole list.
+export const zTypedDate = (message?: string) =>
+  zDate(message).refine((date) => date.getFullYear() >= 1900, {
+    message: "Unesite godinu sa 4 cifre",
+  });
+
 export const zOptionalDate = () =>
   z.preprocess(
     emptyToUndefined,

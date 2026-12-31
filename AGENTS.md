@@ -45,7 +45,8 @@ build, lint and test on every PR to `main`.
 - **Shared shape of an entity** (request body, form values) → Zod schema in
   `ied-shared/src/types/<entity>.zod.ts`, exported from `ied-shared/src/index.ts`.
   BE validates with it, FE forms resolve with it. Never redefine it locally.
-  Dates: `zDate()` / `zOptionalDate()` (`date.zod.ts`), never bare
+  Dates: `zDate()` / `zOptionalDate()` (`date.zod.ts`), `zTypedDate()` for one
+  a user types and saves, never bare
   `z.coerce.date()` — it turns `null` into 1970-01-01. Numbers typed in a
   form: plain `z.number()` + `Form/NumberField` — `z.coerce.number()` turns
   an empty field into 0. Coerce only query params, and declare the input:

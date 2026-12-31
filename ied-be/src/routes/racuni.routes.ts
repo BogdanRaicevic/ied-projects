@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { ExtendedSearchRacunZod, RacunQueryZod, RacunZod } from "ied-shared";
+import {
+  ExtendedSearchRacunZod,
+  RacunQueryZod,
+  SaveRacunZod,
+} from "ied-shared";
 import { validateRequestBody } from "../middleware/validateSchema";
 import {
   getRacunById,
@@ -32,21 +36,25 @@ router.get("/:id", async (req, res) => {
   res.json(racun);
 });
 
-router.post("/save", validateRequestBody(RacunZod), async (req, res) => {
+router.post("/save", validateRequestBody(SaveRacunZod), async (req, res) => {
   const result = await saveRacun(req.body);
   res.json(result || []);
 });
 
-router.put("/update/:id", validateRequestBody(RacunZod), async (req, res) => {
-  const { id } = req.params;
-  const racun = req.body;
-  const result = await updateRacunById(id, racun);
-  if (!result) {
-    res.status(404).send("Racun not found");
-    return;
-  }
-  res.json(result);
-});
+router.put(
+  "/update/:id",
+  validateRequestBody(SaveRacunZod),
+  async (req, res) => {
+    const { id } = req.params;
+    const racun = req.body;
+    const result = await updateRacunById(id, racun);
+    if (!result) {
+      res.status(404).send("Racun not found");
+      return;
+    }
+    res.json(result);
+  },
+);
 
 router.get("/", async (req, res) => {
   const { pozivNaBroj, brend, tipRacuna } = RacunQueryZod.parse(req.query);
