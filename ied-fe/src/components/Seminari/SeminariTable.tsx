@@ -1,5 +1,4 @@
 import { Box, Dialog, DialogContent } from "@mui/material";
-import { format } from "date-fns";
 import {
   BREND_LABELS,
   type SeminarQueryParams,
@@ -15,6 +14,7 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { useSearchPagination } from "../../hooks/useSearchPagination";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
+import { formatDatumi } from "../../utils/helpers";
 import SeminarForm from "./SeminarForm";
 import SeminariTableActionCell from "./SeminariTableActionCell";
 import { SeminarLink } from "./SeminarLink";
@@ -113,23 +113,15 @@ export default memo(function SeminariTable({
     {
       header: "Datum",
       id: "datumi",
-      accessorFn: (row) =>
-        (row.datumi ?? [])
-          .map((date) => format(new Date(date), "yyyy-MM-dd"))
-          .join(", "),
-      Cell: ({ row }) => {
-        const datumi = row.original.datumi ?? [];
-
-        if (datumi.length === 0) {
-          return null;
-        }
-
-        return datumi.map((date) => (
-          <div key={date.toString()}>
-            {format(new Date(date), "yyyy-MM-dd")}
-          </div>
-        ));
-      },
+      accessorFn: (row) => formatDatumi(row.datumi),
+      // "dd.MM.yyyy" text doesn't sort by date
+      sortingFn: (a, b) =>
+        Number(new Date(a.original.datumi?.[0] ?? 0)) -
+        Number(new Date(b.original.datumi?.[0] ?? 0)),
+      Cell: ({ row }) =>
+        row.original.datumi?.map((date) => (
+          <div key={date.toString()}>{formatDatumi([date])}</div>
+        )),
     },
 
     {

@@ -284,7 +284,7 @@ export default function SeminarForm({
               control={control}
               render={({ field }) => (
                 <DatePicker
-                  format="yyyy-MM-dd"
+                  format="dd.MM.yyyy"
                   label={`Datum održavanja ${index + 1}`}
                   value={field.value ? new Date(field.value) : null}
                   onChange={(date) => {
