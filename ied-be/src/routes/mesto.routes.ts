@@ -23,8 +23,7 @@ const ERRORS = {
 } as const;
 
 router.get("/", async (_req, res) => {
-  const result = await getMesta();
-  res.json(result || []);
+  res.json(await getMesta());
 });
 
 router.post("/", validateRequestBody(MestoSchema), async (req, res) => {

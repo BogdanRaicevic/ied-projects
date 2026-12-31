@@ -89,7 +89,7 @@ all 12 report runs match the old code on local data. The other runs are the name
 - [x] **`Zaposleni` and `FirmaType` disagree with their schemas.** `Zaposleni` lists `fax`,
   `kontaktiran_puta` and `ucesce_na_seminarima`, which the schema doesn't have; optional fields
   are typed as always present. Fix: correct both types by hand.
-- [ ] **Small leftovers:** `result || []` on lists that always exist, two copies of `chunkArray`
+- [x] **Small leftovers:** `result || []` on lists that always exist, two copies of `chunkArray`
   (`chunk` is in es-toolkit), `{ zaposleni: 0 }` in the seminar search (no such field),
   `velicinaFirme` and `stanjeFirme` in `NEGACIJA` (nothing reads them), default page sizes repeated
   in services, the outdated "QUICK FIX" comment in `utils.ts`.
@@ -102,7 +102,7 @@ all 12 report runs match the old code on local data. The other runs are the name
   pointing at nothing (reproduced; the app never sends that). Proposal: one `createLookup` service
   and router before veličina and stanje firme become the fifth and sixth copy. It throws
   `ExpectedError` instead of returning names of errors that the route looks up.
-- [ ] **Indexes are not needed yet.** `firmas` and `seminari` have none besides `_id`, but the slowest
+- [x] **Indexes are not needed yet.** `firmas` and `seminari` have none besides `_id`, but the slowest
   lookup takes about 55 ms. Remove the "add indexes" TODO; revisit if a query passes 300 ms.
 
 ## Frontend cleanup (review of 2026-12-24)

@@ -18,8 +18,7 @@ const ERRORS = {
 } as const;
 
 router.get("/", async (_req, res) => {
-  const result = await getAllTipoviFirme();
-  res.json(result || []);
+  res.json(await getAllTipoviFirme());
 });
 
 router.post("/", validateRequestBody(TipFirmeSchema), async (req, res) => {

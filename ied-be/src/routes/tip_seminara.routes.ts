@@ -18,8 +18,7 @@ const ERRORS = {
 } as const;
 
 router.get("/", async (_req, res) => {
-  const result = await getAllTipSeminara();
-  res.json(result || []);
+  res.json(await getAllTipSeminara());
 });
 
 router.post("/", validateRequestBody(TipSeminaraSchema), async (req, res) => {

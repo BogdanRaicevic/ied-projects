@@ -55,14 +55,14 @@ export const updateSeminar = async (
 };
 
 export const searchSeminars = async (qq: ExtendedSearchSeminarType) => {
-  const { pageIndex = 0, pageSize = 50, ...filters } = qq;
+  const { pageIndex, pageSize, ...filters } = qq;
 
   const skip = pageIndex * pageSize;
   const mongoQuery = createSeminarQuery(filters);
 
   const totalDocuments = await Seminar.countDocuments(mongoQuery);
 
-  const seminari = await Seminar.find(mongoQuery, { zaposleni: 0 })
+  const seminari = await Seminar.find(mongoQuery)
     .sort({ datumi: -1, _id: 1 })
     .skip(skip)
     .limit(pageSize)
@@ -267,10 +267,9 @@ export const deleteSeminar = async (id: string) => {
     .lean();
 };
 
-// TODO: add indexes to optimize aggregation performance
 export const searchFirmaSeminars = async (
-  pageIndex: number = 0,
-  pageSize: number = 50,
+  pageIndex: number,
+  pageSize: number,
   queryParams: FirmaSeminarSearchParams,
 ) => {
   // Step 1: Count učesnici from the seminari; most firme never had a prijava

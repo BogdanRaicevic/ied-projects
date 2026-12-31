@@ -1,4 +1,4 @@
-import { groupBy } from "es-toolkit";
+import { chunk, groupBy } from "es-toolkit";
 import {
   isPermanent,
   MAILING_STATUS,
@@ -47,16 +47,6 @@ export const normalizeEmail = (email: string | undefined | null) =>
 
 const normalizeReason = (reason: string | undefined | null) =>
   reason?.trim().toUpperCase() ?? "";
-
-const chunkArray = <T>(items: T[], chunkSize: number) => {
-  const chunks: T[][] = [];
-
-  for (let index = 0; index < items.length; index += chunkSize) {
-    chunks.push(items.slice(index, index + chunkSize));
-  }
-
-  return chunks;
-};
 
 // Inserts the row, or overwrites a reason not in `keep`. Correct in either op
 // order for one writer; concurrent writers to one email can race (rare).
@@ -187,11 +177,9 @@ export const addSuppressedEmail = async (
     return result;
   }
 
-  const chunks = chunkArray(entries, BULK_WRITE_CHUNK_SIZE);
-
-  for (const chunk of chunks) {
+  for (const batch of chunk(entries, BULK_WRITE_CHUNK_SIZE)) {
     // An import never overwrites a higher-ranked reason (see RANK).
-    const operations = chunk.flatMap(([email, reason]) =>
+    const operations = batch.flatMap(([email, reason]) =>
       upsertReason(
         email,
         reason,
@@ -206,7 +194,7 @@ export const addSuppressedEmail = async (
     result.upsertedCount += bulkResult.upsertedCount ?? 0;
     result.modifiedCount += bulkResult.modifiedCount ?? 0;
 
-    await syncContacts(chunk.map(([email]) => email));
+    await syncContacts(batch.map(([email]) => email));
   }
 
   return result;
