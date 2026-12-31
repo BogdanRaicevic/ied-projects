@@ -45,7 +45,7 @@ Open work only. Delete an item when it ships.
   digits before the number (`26110008` → `9626110008`). Later; no data change.
 - **Storage:** primalac, stavke and totals are stored as sent; Zod validates them.
 - **"Sačuvano"** shows as an `Alert` on the list. No new snackbar.
-- Unchanged: the "Podrazumevana stopa PDV-a" field, `yyyy.MM.dd` dates.
+- Unchanged: the "Podrazumevana stopa PDV-a" field.
 
 | Document | Number |
 |---|---|
