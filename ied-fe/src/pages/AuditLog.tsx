@@ -68,9 +68,12 @@ export default function AuditLog() {
         },
       },
       {
-        accessorKey: "timestamp",
+        id: "timestamp",
         header: "Timestamp",
-        Cell: ({ cell }) => formatDatum(cell.getValue<Date>()),
+        accessorFn: (row) => formatDatum(row.timestamp),
+        sortingFn: (a, b) =>
+          Number(new Date(a.original.timestamp)) -
+          Number(new Date(b.original.timestamp)),
       },
       {
         accessorKey: "userEmail",

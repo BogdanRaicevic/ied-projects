@@ -175,13 +175,6 @@ export const PretrageRacuna = () => {
             : "";
           return `${naziv} ${datum}`;
         },
-        // "dd.MM.yyyy" text doesn't sort by date
-        sortingFn: (a, b) =>
-          (a.original.seminar?.naziv ?? "").localeCompare(
-            b.original.seminar?.naziv ?? "",
-          ) ||
-          Number(new Date(a.original.seminar?.datum ?? 0)) -
-            Number(new Date(b.original.seminar?.datum ?? 0)),
         id: "seminarInfo",
         header: "Seminar",
         filterVariant: "text",
