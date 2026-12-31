@@ -60,6 +60,9 @@ to each server in the `VPS_TARGETS` repo variable, check out the ref, run
 Each server keeps its own gitignored `.env`. Releases (version + changelog)
 are created by semantic-release on every push to `main`.
 
+The database stores UTC. The backend runs in Belgrade time (`TZ` in the `start` and `dev`
+scripts of `ied-be/package.json`), or a date picked at midnight prints one day early.
+
 ### Server setup (new server, or after changing nginx / `.env`)
 
 - nginx: one HTTPS domain; `/api/` → `127.0.0.1:$BE_APP_PORT`, the rest →
