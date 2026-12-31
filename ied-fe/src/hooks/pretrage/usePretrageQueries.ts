@@ -7,6 +7,4 @@ export const usePretrage = () =>
   useQuery<PretragaType[]>({
     queryKey: pretrageKeys.all,
     queryFn: fetchAllPretrage,
-    // Saved pretrage are shared by all users; pick up others' changes.
-    refetchOnMount: true,
   });

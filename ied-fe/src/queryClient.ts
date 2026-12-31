@@ -47,8 +47,6 @@ export const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
       retry: false,
     },
     // Without it a save made offline waits silently instead of failing.

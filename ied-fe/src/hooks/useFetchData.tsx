@@ -13,6 +13,7 @@ import {
   velicinaFirmeKeys,
 } from "./queryKeys";
 
+// staleTime: no screen edits velicine, stanja and brendovi.
 export function useFetchPretragaData() {
   const { data: delatnosti } = useQuery({
     queryKey: delatnostKeys.all,
@@ -27,11 +28,13 @@ export function useFetchPretragaData() {
   const { data: velicineFirme } = useQuery({
     queryKey: velicinaFirmeKeys.all,
     queryFn: fetchAllVelicineFirme,
+    staleTime: Infinity,
   });
 
   const { data: stanjaFirme } = useQuery({
     queryKey: stanjeFirmeKeys.all,
     queryFn: fetchAllStanjaFirme,
+    staleTime: Infinity,
   });
 
   return {
@@ -46,6 +49,7 @@ export const useFetchBrendovi = () => {
   return useQuery({
     queryKey: brendKeys.all,
     queryFn: fetchAllBrendovi,
+    staleTime: Infinity,
   });
 };
 

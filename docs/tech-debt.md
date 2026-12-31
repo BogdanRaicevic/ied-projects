@@ -16,9 +16,8 @@ Each item: what happens, how likely it is, and the fix.
   replaces it with the saved version. Rare, the save takes a fraction of a second. Fix:
   `inert={isSubmitting}` on the form, as in `SeminarForm`.
 - **The Firme table on Pretrage sorts and filters only the page on screen.** The rows come
-  one page at a time, so a name on another page is not found. It also stays old after a firma
-  is edited in another browser tab. Fix: same as in `ZaposleniPretrageTable` and
-  `useZaposleniPretraga` (`enableSorting` and `enableFilters` off, `refetchOnWindowFocus` on).
+  one page at a time, so a name on another page is not found. Fix: same as in
+  `ZaposleniPretrageTable` (`enableSorting` and `enableFilters` off).
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.
@@ -125,13 +124,12 @@ the rest comes from reading the code. Counts are from the local copy of the data
   deleting a zaposleni only write to the console. The "Uspešno" message in `SeminarForm` is lost when its
   dialog closes. Rule: every failed action shows a message.
   Fix: one app-wide message for every mutation (`queryClient.ts`). Invoices v1 keep their own.
-- [ ] **5. Lists show old data by default.** `refetchOnMount: false` and `refetchOnWindowFocus: false` in
+- [x] **5. Lists show old data by default.** `refetchOnMount: false` and `refetchOnWindowFocus: false` in
   `App.tsx` stop even invalidated queries from reloading when a page opens again, so each hook works
   around them, and the ones that don't go stale (see "The Firme table on Pretrage" above).
   Rule: data is fresh by default; a query that may be older says so with `staleTime`.
-  Fix: remove both `refetchOn…: false` defaults, give lookups a long `staleTime`, delete the workarounds.
-  Already done for seminari (`reloadOnReturn`, `getRowId`); delete `reloadOnReturn` here too.
-  Only after 1 and 2, so a reload can't touch typed text. To decide: it changes the `QueryClient` defaults.
+  Fix: remove both `refetchOn…: false` defaults and the workarounds. `staleTime: Infinity` only for the
+  lists no screen edits; with one on mesta, a mesto added in another tab would be missing on the firma.
 - [x] **6. `FirmaForm` builds its fields from `firmaFormMetadata`,** but `tip_firme`, `delatnost`, `mesto`
   and `e_mail` already need special cases. Rule: write form fields out by hand.
   Fix: plain fields as in `SeminarForm`, delete `firmaFormMetadata.tsx` and `schemas/metadata.ts`.
@@ -158,9 +156,6 @@ the rest comes from reading the code. Counts are from the local copy of the data
   tabs on weak devices) it shows Firme again. Fix: keep `tab` from `pages/Pretrage.tsx` in the store.
 - **Two browser tabs with Pretrage share one backup.** After a reload both get the last change made in
   either. Accepted; fix if it bothers anyone: `sessionStorage`, which forgets when the tab closes.
-- **A colleague's new seminar shows in the Pretrage dropdown only after a page reload.** The list
-  is cached per tab and refreshed only by changes made in that tab. Fix if it bothers anyone:
-  give `useGetAllSeminari` a `staleTime` of an hour.
 - **"Predstavništvo" and "Predstavnistvo" are two delatnosti,** so filtering by one misses the
   other. Fix: merge them in Šifarnici, no code needed.
 - **Model types are written by hand next to the schema.** `InferRawDocTypeFromSchema` would derive

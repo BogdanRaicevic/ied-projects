@@ -32,8 +32,6 @@ export const useFirmaPretrage = (
   useQuery({
     queryKey: firmaKeys.search({ pageIndex, pageSize, queryParameters }),
     queryFn: () => fetchFirmaPretrage(pageSize, pageIndex, queryParameters),
-    // Firme are edited on another page; refetch on return to show changes.
-    refetchOnMount: true,
     placeholderData: keepPreviousData,
   });
 
@@ -49,9 +47,5 @@ export const useZaposleniPretraga = (
       queryParameters,
     }),
     queryFn: () => fetchZaposleniPretraga(pageIndex, pageSize, queryParameters),
-    // Zaposleni are edited on the firma page, which opens in a new browser tab;
-    // refetch on return to show changes.
-    refetchOnMount: true,
-    refetchOnWindowFocus: true,
     placeholderData: keepPreviousData,
   });
