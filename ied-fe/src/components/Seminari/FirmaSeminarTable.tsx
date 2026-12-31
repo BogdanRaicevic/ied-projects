@@ -21,11 +21,7 @@ export default memo(function FirmaSeminarTable({
 }) {
   const [pagination, setPagination] = useSearchPagination(queryParameters);
 
-  const {
-    data: firmaSeminars,
-    isLoading,
-    isFetching,
-  } = useSearchFirmaSeminari({
+  const { data: firmaSeminars, isFetching } = useSearchFirmaSeminari({
     pageSize: pagination.pageSize,
     pageIndex: pagination.pageIndex,
     queryParameters,
@@ -104,7 +100,8 @@ export default memo(function FirmaSeminarTable({
       [],
     ),
     state: {
-      isLoading,
+      // Also after a failed load: without it the table sees 0 rows and goes to page 1.
+      isLoading: !firmaSeminars,
       showProgressBars: isFetching,
       pagination,
     },

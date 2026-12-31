@@ -8,19 +8,17 @@ const label = (d: DelatnostFromDBType) => d.delatnost;
 const isLocked = (d: DelatnostFromDBType) => d.delatnost === DELATNOST_FALLBACK;
 
 export default function DelatnostTable() {
-  const { data = [], isLoading, isError } = useGetDelatnosti();
+  const { data = [], isLoading, isLoadingError } = useGetDelatnosti();
 
   return (
     <HierarchyLookupTable
       items={data}
-      isLoading={isLoading}
-      isError={isError}
+      isLoading={isLoading || isLoadingError}
       label={label}
       isLocked={isLocked}
       texts={{
         add: "Dodaj delatnost",
         empty: "Nema delatnosti.",
-        error: "Učitavanje delatnosti nije uspelo.",
       }}
       renderEdit={(p) => (
         <DelatnostDialog

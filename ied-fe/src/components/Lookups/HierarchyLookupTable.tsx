@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { Alert, Box, Button, IconButton, Tooltip } from "@mui/material";
+import { Box, Button, IconButton, Tooltip } from "@mui/material";
 import {
   MaterialReactTable,
   type MRT_ColumnDef,
@@ -20,11 +20,10 @@ type Item = { _id: string; parent: string | null };
 type Props<T extends Item> = {
   items: T[];
   isLoading: boolean;
-  isError: boolean;
   label: (item: T) => string;
   /** Rows that can be neither edited nor deleted, such as the fallback. */
   isLocked: (item: T) => boolean;
-  texts: { add: string; empty: string; error: string };
+  texts: { add: string; empty: string };
   renderEdit: (props: {
     item?: T;
     parent?: T;
@@ -46,7 +45,6 @@ const columns: MRT_ColumnDef<TreeNode>[] = [
 export default function HierarchyLookupTable<T extends Item>({
   items,
   isLoading,
-  isError,
   label,
   isLocked,
   texts,
@@ -126,11 +124,6 @@ export default function HierarchyLookupTable<T extends Item>({
 
   return (
     <>
-      {isError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {texts.error}
-        </Alert>
-      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" &&
         renderEdit({

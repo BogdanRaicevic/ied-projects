@@ -1,5 +1,5 @@
 import { ClerkOfflineError } from "@clerk/react/errors";
-import { MutationCache, QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useMessageStore } from "./store/message.store";
 
@@ -9,7 +9,10 @@ declare module "@tanstack/react-query" {
   }
 }
 
-export const getErrorMessage = (error: Error): string => {
+export const getErrorMessage = (
+  error: Error,
+  fallback = "Došlo je do greške. Pokušajte ponovo.",
+): string => {
   // Offline, Clerk fails to give a token before axios sends anything.
   if (
     ClerkOfflineError.is(error) ||
@@ -26,7 +29,7 @@ export const getErrorMessage = (error: Error): string => {
   ) {
     return error.response.data.message;
   }
-  return "Došlo je do greške. Pokušajte ponovo.";
+  return fallback;
 };
 
 export const queryClient = new QueryClient({
@@ -43,6 +46,20 @@ export const queryClient = new QueryClient({
       // Failed requests are already logged in api/interceptors/auth.ts.
       if (!axios.isAxiosError(error)) console.error(error);
       useMessageStore.getState().showMessage("error", getErrorMessage(error));
+    },
+  }),
+  // The same for data that didn't load.
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (!axios.isAxiosError(error)) console.error(error);
+      // The page of a missing record says so itself.
+      else if (error.response?.status === 404) return;
+      const text = getErrorMessage(error, "Učitavanje podataka nije uspelo.");
+      const { messages, showMessage } = useMessageStore.getState();
+      // A page loads many lists at once; one message is enough.
+      if (!messages.some((message) => message.text === text)) {
+        showMessage("error", text);
+      }
     },
   }),
   defaultOptions: {

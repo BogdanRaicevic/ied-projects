@@ -21,11 +21,11 @@ export const FirmasTable = () => {
     (state) => state.setPaginationParameters,
   );
 
-  const {
-    data: res,
-    isPending,
-    isFetching,
-  } = useFirmaPretrage(pagination.pageIndex, pagination.pageSize, filters);
+  const { data: res, isFetching } = useFirmaPretrage(
+    pagination.pageIndex,
+    pagination.pageSize,
+    filters,
+  );
 
   const scrollbarProps = useTopScrollbar<FirmaType>();
   const { tipoviFirme } = useFetchPretragaData();
@@ -66,7 +66,8 @@ export const FirmasTable = () => {
     enablePagination: true,
     state: {
       pagination,
-      isLoading: isPending,
+      // Also after a failed load: without it the table sees 0 rows and goes to page 1.
+      isLoading: !res,
       showProgressBars: isFetching,
     },
     rowCount: res?.totalDocuments ?? 0,

@@ -1,12 +1,5 @@
 import { UnfoldLess } from "@mui/icons-material";
-import {
-  Alert,
-  Box,
-  FormControl,
-  Grid,
-  MenuItem,
-  TextField,
-} from "@mui/material";
+import { Box, FormControl, Grid, MenuItem, TextField } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
 import {
   BEZ_BRENDA,
@@ -25,17 +18,12 @@ export function ParametriPretrageSeminar({
   filters: SeminarQueryParams;
   setFilter: (change: Partial<SeminarQueryParams>) => void;
 }) {
-  const { data: tipoviSeminara, isLoading, isError } = useFetchTipoviSeminara();
+  const { data: tipoviSeminara, isLoading } = useFetchTipoviSeminara();
   const { data: brendovi, isError: brendoviFailed } = useFetchBrendovi();
 
   return (
     <>
       <h1>Parametri Pretrage</h1>
-      {isError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Došlo je do greške prilikom učitavanja tipova seminara.
-        </Alert>
-      )}
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid size={9} columns={12} container>
           <Grid size={4}>

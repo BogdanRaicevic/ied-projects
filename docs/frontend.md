@@ -33,6 +33,7 @@ component → hooks/<domain>/use<X>Queries.ts → api/<x>.api.ts → BE
   browser tab. Firme and seminari open in new tabs, so that's how a change made in one shows in the other.
   Don't turn it off in a hook. A list no screen edits (velicine, stanja, brendovi) says so with
   `staleTime: Infinity`.
+- A failed load is reported in `queryClient.ts` too, so a hook or component doesn't have to.
 - After a save, a plain `invalidateQueries` is enough: a page that isn't open reloads when it opens.
 - Query keys come only from the factories in `hooks/queryKeys.ts`; add new
   keys there and reuse them in queries and mutations.

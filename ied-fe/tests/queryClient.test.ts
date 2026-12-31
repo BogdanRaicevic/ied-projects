@@ -92,3 +92,27 @@ describe("message after a mutation", () => {
     );
   });
 });
+
+describe("message after a failed load", () => {
+  beforeEach(() => {
+    queryClient.clear();
+    useMessageStore.setState({ messages: [] });
+  });
+
+  const load = (name: string, queryFn: () => Promise<unknown>) =>
+    queryClient.fetchQuery({ queryKey: [name], queryFn }).catch(() => {});
+
+  it("shows one message when several lists fail together", async () => {
+    await Promise.all(
+      ["mesta", "firme"].map((n) => load(n, failWith(500, {}))),
+    );
+    expect(useMessageStore.getState().messages).toMatchObject([
+      { severity: "error", text: "Učitavanje podataka nije uspelo." },
+    ]);
+  });
+
+  it("leaves a missing record to its page", async () => {
+    await load("firma", failWith(404, { message: "Firma nije pronađena." }));
+    expect(useMessageStore.getState().messages).toEqual([]);
+  });
+});

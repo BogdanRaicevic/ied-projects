@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { Alert, Box, Button, IconButton, Tooltip } from "@mui/material";
+import { Box, Button, IconButton, Tooltip } from "@mui/material";
 import { MESTO_TIP, type MestoFromDBType } from "ied-shared";
 import {
   MaterialReactTable,
@@ -17,7 +17,7 @@ import { buildTree, type TreeNode } from "../HierarchyPicker/tree";
 const TIPOVI = Object.values(MESTO_TIP);
 
 export default function MestoTable() {
-  const { data: mesta = [], isLoading, isError } = useGetMesta();
+  const { data: mesta = [], isLoading, isLoadingError } = useGetMesta();
   const byId = useMemo(() => new Map(mesta.map((m) => [m._id, m])), [mesta]);
   const tree = useMemo(
     () =>
@@ -67,7 +67,11 @@ export default function MestoTable() {
     // A search for "Petrovaradin" keeps "Novi Sad" and opens it.
     filterFromLeafRows: true,
     onGlobalFilterChange: setGlobalFilter,
-    state: { isLoading, globalFilter, ...(globalFilter && { expanded: true }) },
+    state: {
+      isLoading: isLoading || isLoadingError,
+      globalFilter,
+      ...(globalFilter && { expanded: true }),
+    },
     enableRowActions: true,
     positionActionsColumn: "last",
     initialState: { pagination: { pageIndex: 0, pageSize: 50 } },
@@ -111,11 +115,6 @@ export default function MestoTable() {
 
   return (
     <>
-      {isError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Učitavanje mesta nije uspelo.
-        </Alert>
-      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" && (
         <MestoDialog

@@ -1,6 +1,6 @@
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { Alert, Box, Button, IconButton, Tooltip } from "@mui/material";
+import { Box, Button, IconButton, Tooltip } from "@mui/material";
 import { TIP_FIRME_FALLBACK, type TipFirmeFromDBType } from "ied-shared";
 import {
   MaterialReactTable,
@@ -17,7 +17,7 @@ const columns: MRT_ColumnDef<TipFirmeFromDBType>[] = [
 ];
 
 export default function TipFirmeTable() {
-  const { data = [], isLoading, isError } = useGetTipoviFirme();
+  const { data = [], isLoading, isLoadingError } = useGetTipoviFirme();
   // edit without tipFirme = new one
   const [dialog, setDialog] = useState<
     | { kind: "edit"; tipFirme?: TipFirmeFromDBType }
@@ -28,7 +28,7 @@ export default function TipFirmeTable() {
   const table = useMaterialReactTable({
     columns,
     data,
-    state: { isLoading },
+    state: { isLoading: isLoading || isLoadingError },
     enableRowActions: true,
     positionActionsColumn: "last",
     initialState: { pagination: { pageIndex: 0, pageSize: 50 } },
@@ -66,11 +66,6 @@ export default function TipFirmeTable() {
 
   return (
     <>
-      {isError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Učitavanje tipova firmi nije uspelo.
-        </Alert>
-      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" && (
         <TipFirmeDialog

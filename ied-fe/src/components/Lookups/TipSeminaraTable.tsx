@@ -1,6 +1,6 @@
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { Alert, Box, Button, IconButton, Tooltip } from "@mui/material";
+import { Box, Button, IconButton, Tooltip } from "@mui/material";
 import { TIP_SEMINARA_FALLBACK, type TipSeminaraFromDB } from "ied-shared";
 import {
   MaterialReactTable,
@@ -17,7 +17,7 @@ const columns: MRT_ColumnDef<TipSeminaraFromDB>[] = [
 ];
 
 export default function TipSeminaraTable() {
-  const { data = [], isLoading, isError } = useFetchTipoviSeminara();
+  const { data = [], isLoading, isLoadingError } = useFetchTipoviSeminara();
   // edit without tipSeminara = new one
   const [dialog, setDialog] = useState<
     | { kind: "edit"; tipSeminara?: TipSeminaraFromDB }
@@ -28,7 +28,7 @@ export default function TipSeminaraTable() {
   const table = useMaterialReactTable({
     columns,
     data,
-    state: { isLoading },
+    state: { isLoading: isLoading || isLoadingError },
     enableRowActions: true,
     positionActionsColumn: "last",
     initialState: { pagination: { pageIndex: 0, pageSize: 50 } },
@@ -66,11 +66,6 @@ export default function TipSeminaraTable() {
 
   return (
     <>
-      {isError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Učitavanje tipova seminara nije uspelo.
-        </Alert>
-      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" && (
         <TipSeminaraDialog

@@ -31,11 +31,7 @@ export default memo(function SeminariTable({
 
   const [pagination, setPagination] = useSearchPagination(queryParameters);
 
-  const {
-    data: seminars,
-    isLoading,
-    isFetching,
-  } = useSearchSeminari({
+  const { data: seminars, isFetching } = useSearchSeminari({
     pageSize: pagination.pageSize,
     pageIndex: pagination.pageIndex,
     queryParameters,
@@ -159,7 +155,8 @@ export default memo(function SeminariTable({
     enablePagination: true,
     state: {
       pagination,
-      isLoading,
+      // Also after a failed load: without it the table sees 0 rows and goes to page 1.
+      isLoading: !seminars,
       showProgressBars: isFetching,
     },
     rowCount: documents,

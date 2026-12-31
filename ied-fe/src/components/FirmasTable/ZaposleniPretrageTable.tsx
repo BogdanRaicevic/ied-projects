@@ -1,5 +1,5 @@
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import { Alert, IconButton, Tooltip } from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import { red } from "@mui/material/colors";
 import { MAILING_STATUS } from "ied-shared";
 import {
@@ -43,12 +43,7 @@ export const ZaposleniPretrageTable = () => {
     null,
   );
 
-  const {
-    data: res,
-    isPending,
-    isFetching,
-    isError,
-  } = useZaposleniPretraga(
+  const { data: res, isFetching } = useZaposleniPretraga(
     zaposleniPagination.pageIndex,
     zaposleniPagination.pageSize,
     filters,
@@ -94,8 +89,8 @@ export const ZaposleniPretrageTable = () => {
       ),
     state: {
       pagination: zaposleniPagination,
-      // Without it the table sees 0 rows while loading and resets the page.
-      isLoading: isPending,
+      // Also after a failed load: without it the table sees 0 rows and goes to page 1.
+      isLoading: !res,
       showProgressBars: isFetching,
     },
     rowCount: res?.totalDocuments ?? 0,
@@ -119,11 +114,6 @@ export const ZaposleniPretrageTable = () => {
 
   return (
     <>
-      {isError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Učitavanje zaposlenih nije uspelo.
-        </Alert>
-      )}
       <MaterialReactTable table={table} />
       {prijavaRow && (
         <PrijavaNaSeminarDialog
