@@ -276,8 +276,9 @@ export default function SeminarForm({
         />
       </Grid>
 
-      {datumi.map((datum, index) => (
-        <Grid size={3} key={datum?.toString() ?? `datum-${index}`}>
+      {datumi.map((_, index) => (
+        // Not the date: a new key on every typed digit would lose the focus.
+        <Grid size={3} key={index}>
           <FormControl fullWidth sx={{ m: 1 }}>
             <Controller
               name={`datumi.${index}`}
