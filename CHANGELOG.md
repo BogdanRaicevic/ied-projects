@@ -1,3 +1,18 @@
+## [1.44.6](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.5...v1.44.6) (2026-12-31)
+
+### Bug Fixes
+
+* filter the audit log by the shown date, drop the seminar date sort on invoices ([67f78a6](https://github.com/BogdanRaicevic/ied-projects/commit/67f78a6dea1938f9d34c6f024177abece6a2d05a))
+* keep CSV columns in place when a firma name has a comma ([c0d142e](https://github.com/BogdanRaicevic/ied-projects/commit/c0d142ee12781d9267a94f86aeb301a64b557495))
+* keep focus while typing a seminar date ([333be25](https://github.com/BogdanRaicevic/ied-projects/commit/333be256baf58522285ca1a1316102a65e3e6417))
+* refuse dates with a two-digit year ([da7cb0e](https://github.com/BogdanRaicevic/ied-projects/commit/da7cb0ef813983071bbc0afd66fe28b893f1b8d8))
+* run the backend in Belgrade time so invoice dates don't print a day early ([37bd59b](https://github.com/BogdanRaicevic/ied-projects/commit/37bd59b5d2ceb50a645b129c3cb084f43a2bd74d))
+* show dates as dd.MM.yyyy everywhere and quote the Seminari CSV exports ([1cdb60b](https://github.com/BogdanRaicevic/ied-projects/commit/1cdb60bd1435ff664eee016e195e4f82abe05d7c))
+* show invoice v2 dates as dd.MM.yyyy ([2499954](https://github.com/BogdanRaicevic/ied-projects/commit/2499954b05ae7505186c8ea99d035efb2c2a2836))
+* show seminar dates as dd.MM.yyyy ([e3b5420](https://github.com/BogdanRaicevic/ied-projects/commit/e3b542099e69f7fa620eb5a5dc31989099e6838e))
+* show the seminar date filters as dd.MM.yyyy ([123e3a9](https://github.com/BogdanRaicevic/ied-projects/commit/123e3a934277313b07db0327c01b0c2d202bd7b9))
+* sort a firma's seminari by date, not by text ([fb6ef9c](https://github.com/BogdanRaicevic/ied-projects/commit/fb6ef9c95a6778b2c8ae445d69876f49d60f7710))
+
 ## [1.44.5](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.4...v1.44.5) (2026-12-30)
 
 ### Bug Fixes
