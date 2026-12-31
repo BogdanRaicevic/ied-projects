@@ -1,15 +1,12 @@
 import {
-  BuildCircle,
   Business,
   Comment,
   ConfirmationNumber,
   Email,
   Filter1,
-  Height,
   Home,
   LocalPolice,
   Phone,
-  SwitchAccount,
 } from "@mui/icons-material";
 import { InputTypesSchema, type Metadata } from "../../schemas/metadata";
 
@@ -57,33 +54,9 @@ export const firmaFormMetadata: Metadata[] = [
     inputType: InputTypesSchema.enum.Text,
   },
   {
-    key: "tip_firme",
-    label: "Tip firme",
-    inputAdornment: <SwitchAccount />,
-    inputType: InputTypesSchema.enum.Select,
-  },
-  {
-    key: "velicina_firme",
-    label: "Velicina firme",
-    inputAdornment: <Height />,
-    inputType: InputTypesSchema.enum.Select,
-  },
-  {
-    key: "stanje_firme",
-    label: "Stanje firme",
-    inputAdornment: <Comment />,
-    inputType: InputTypesSchema.enum.Select,
-  },
-  {
     key: "komentar",
     label: "Komentari",
     inputAdornment: <Comment />,
     inputType: InputTypesSchema.enum.TextMultiline,
-  },
-  {
-    key: "delatnost",
-    label: "Delatnosti",
-    inputAdornment: <BuildCircle />,
-    inputType: InputTypesSchema.enum.Select,
   },
 ];

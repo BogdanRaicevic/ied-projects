@@ -21,7 +21,7 @@ import {
   type ZaposleniType,
 } from "ied-shared";
 import { Activity, type FC, useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useEmailSuppression } from "../../hooks/firma/useEmailSuppression";
 import {
@@ -40,7 +40,6 @@ import {
 import { changedFields } from "../../utils/form";
 import { formatDatum } from "../../utils/helpers";
 import { keepAddedLines } from "../../utils/komentar";
-import AutocompleteSingle from "../Autocomplete/Single";
 import KontaktKomentarDialog from "../Dialogs/KontaktKomentarDialog";
 import MailingListSwitch from "../MailingListSwitch";
 import { firmaFormMetadata } from "./firmaFormMetadata";
@@ -54,6 +53,7 @@ type FirmaFormOutput = z.output<typeof FirmaFormSchema>;
 
 export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
   const {
+    control,
     register,
     formState: { errors, dirtyFields },
     handleSubmit,
@@ -239,71 +239,6 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
           rows={10}
           error={errors[item.key]}
           helperText={errors[item.key]?.message}
-        />
-      );
-    }
-
-    if (item.key === "tip_firme") {
-      return (
-        <Autocomplete
-          options={tipoviFirme || []}
-          getOptionLabel={(option) => option.tip_firme}
-          disablePortal
-          isOptionEqualToValue={(option, value) => option._id === value._id}
-          renderInput={(params) => <TextField {...params} label={item.label} />}
-          onChange={(_event, newValue) => {
-            setValue("tip_firme", newValue?._id ?? "", { shouldDirty: true });
-          }}
-          value={
-            tipoviFirme?.find((option) => option._id === watch("tip_firme")) ??
-            null
-          }
-        />
-      );
-    }
-
-    if (item.key === "delatnost") {
-      return (
-        <Autocomplete
-          options={delatnosti || []}
-          getOptionLabel={(option) => option.delatnost}
-          disablePortal
-          isOptionEqualToValue={(option, value) => option._id === value._id}
-          renderInput={(params) => <TextField {...params} label={item.label} />}
-          onChange={(_event, newValue) => {
-            setValue("delatnost", newValue?._id ?? "", { shouldDirty: true });
-          }}
-          value={
-            delatnosti?.find((option) => option._id === watch("delatnost")) ??
-            null
-          }
-        />
-      );
-    }
-
-    if (item.inputType === InputTypesSchema.enum.Select) {
-      let optionsData: string[] = [];
-      switch (item.key) {
-        case "velicina_firme":
-          optionsData = velicineFirme;
-          break;
-        case "stanje_firme":
-          optionsData = stanjaFirme;
-          break;
-        default:
-          break;
-      }
-
-      return (
-        <AutocompleteSingle
-          data={optionsData}
-          placeholder={item.label}
-          preselected={watch(item.key as keyof FirmaFormInput) as string}
-          onChange={(newValue) => {
-            setValue(item.key as keyof FirmaFormInput, newValue, {
-              shouldDirty: true,
-            });
-          }}
         />
       );
     }
@@ -514,28 +449,111 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
         <Divider sx={{ width: "100%", my: 4 }} />
 
         <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-          <Autocomplete
-            fullWidth
-            options={mesta || []}
-            getOptionLabel={(option) => option.naziv_mesto}
-            disablePortal
-            isOptionEqualToValue={(option, value) => option._id === value._id}
-            renderInput={(params) => <TextField {...params} label="Mesto" />}
-            onChange={(_event, newValue) => {
-              setValue("mesto", newValue?._id ?? "", { shouldDirty: true });
-            }}
-            value={
-              mesta?.find((option) => option._id === watch("mesto")) ?? null
-            }
+          <Controller
+            name="mesto"
+            control={control}
+            render={({ field }) => (
+              <Autocomplete
+                disablePortal
+                options={mesta ?? []}
+                getOptionLabel={(option) => option.naziv_mesto}
+                value={
+                  mesta?.find((option) => option._id === field.value) ?? null
+                }
+                onChange={(_event, newValue) => {
+                  field.onChange(newValue?._id ?? "");
+                }}
+                renderInput={(params) => (
+                  <TextField {...params} label="Mesto" />
+                )}
+              />
+            )}
           />
         </Grid>
-        {inputItems(InputTypesSchema.enum.Select).map((item) => {
-          return (
-            <Grid key={item.key} size={{ xs: 12, md: 6, lg: 4 }}>
-              {item}
-            </Grid>
-          );
-        })}
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Controller
+            name="tip_firme"
+            control={control}
+            render={({ field }) => (
+              <Autocomplete
+                disablePortal
+                options={tipoviFirme ?? []}
+                getOptionLabel={(option) => option.tip_firme}
+                value={
+                  tipoviFirme?.find((option) => option._id === field.value) ??
+                  null
+                }
+                onChange={(_event, newValue) => {
+                  field.onChange(newValue?._id ?? "");
+                }}
+                renderInput={(params) => (
+                  <TextField {...params} label="Tip firme" />
+                )}
+              />
+            )}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Controller
+            name="velicina_firme"
+            control={control}
+            render={({ field }) => (
+              <Autocomplete
+                disablePortal
+                options={velicineFirme ?? []}
+                value={field.value || null}
+                onChange={(_event, newValue) => {
+                  field.onChange(newValue ?? "");
+                }}
+                renderInput={(params) => (
+                  <TextField {...params} label="Velicina firme" />
+                )}
+              />
+            )}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Controller
+            name="stanje_firme"
+            control={control}
+            render={({ field }) => (
+              <Autocomplete
+                disablePortal
+                options={stanjaFirme ?? []}
+                value={field.value || null}
+                onChange={(_event, newValue) => {
+                  field.onChange(newValue ?? "");
+                }}
+                renderInput={(params) => (
+                  <TextField {...params} label="Stanje firme" />
+                )}
+              />
+            )}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Controller
+            name="delatnost"
+            control={control}
+            render={({ field }) => (
+              <Autocomplete
+                disablePortal
+                options={delatnosti ?? []}
+                getOptionLabel={(option) => option.delatnost}
+                value={
+                  delatnosti?.find((option) => option._id === field.value) ??
+                  null
+                }
+                onChange={(_event, newValue) => {
+                  field.onChange(newValue?._id ?? "");
+                }}
+                renderInput={(params) => (
+                  <TextField {...params} label="Delatnosti" />
+                )}
+              />
+            )}
+          />
+        </Grid>
 
         <Divider sx={{ width: "100%", my: 4 }} />
         {inputItems(InputTypesSchema.enum.TextMultiline).map((item) => {
