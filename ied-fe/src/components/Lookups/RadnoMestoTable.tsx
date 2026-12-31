@@ -9,19 +9,17 @@ const isLocked = (r: RadnoMestoFromDBType) =>
   r.radno_mesto === RADNO_MESTO_FALLBACK;
 
 export default function RadnoMestoTable() {
-  const { data = [], isLoading, isError } = useGetRadnaMesta();
+  const { data = [], isLoading, isLoadingError } = useGetRadnaMesta();
 
   return (
     <HierarchyLookupTable
       items={data}
-      isLoading={isLoading}
-      isError={isError}
+      isLoading={isLoading || isLoadingError}
       label={label}
       isLocked={isLocked}
       texts={{
         add: "Dodaj radno mesto",
         empty: "Nema radnih mesta.",
-        error: "Učitavanje radnih mesta nije uspelo.",
       }}
       renderEdit={(p) => (
         <RadnoMestoDialog
