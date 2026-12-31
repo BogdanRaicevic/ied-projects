@@ -132,7 +132,7 @@ the rest comes from reading the code. Counts are from the local copy of the data
   Fix: remove both `refetchOn…: false` defaults, give lookups a long `staleTime`, delete the workarounds.
   Already done for seminari (`reloadOnReturn`, `getRowId`); delete `reloadOnReturn` here too.
   Only after 1 and 2, so a reload can't touch typed text. To decide: it changes the `QueryClient` defaults.
-- [ ] **6. `FirmaForm` builds its fields from `firmaFormMetadata`,** but `tip_firme`, `delatnost`, `mesto`
+- [x] **6. `FirmaForm` builds its fields from `firmaFormMetadata`,** but `tip_firme`, `delatnost`, `mesto`
   and `e_mail` already need special cases. Rule: write form fields out by hand.
   Fix: plain fields as in `SeminarForm`, delete `firmaFormMetadata.tsx` and `schemas/metadata.ts`.
 - [ ] **7. `komentar` is one text that people and the system both edit.** About 8 past fixes come from
