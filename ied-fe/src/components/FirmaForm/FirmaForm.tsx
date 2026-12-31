@@ -1,11 +1,20 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Business,
+  Comment,
+  ConfirmationNumber,
+  Email,
+  Filter1,
+  Home,
+  LocalPolice,
+  Phone,
+} from "@mui/icons-material";
+import {
   Autocomplete,
   Box,
   Button,
   colors,
   Divider,
-  FormControl,
   Grid,
   InputAdornment,
   TextField,
@@ -32,17 +41,11 @@ import {
 } from "../../hooks/firma/useFirmaMutations";
 import { useGetMesta } from "../../hooks/mesto/useMestoQueries";
 import { useFetchPretragaData } from "../../hooks/useFetchData";
-import {
-  type InputTypes,
-  InputTypesSchema,
-  type Metadata,
-} from "../../schemas/metadata";
 import { changedFields } from "../../utils/form";
 import { formatDatum } from "../../utils/helpers";
 import { keepAddedLines } from "../../utils/komentar";
 import KontaktKomentarDialog from "../Dialogs/KontaktKomentarDialog";
 import MailingListSwitch from "../MailingListSwitch";
-import { firmaFormMetadata } from "./firmaFormMetadata";
 
 type FirmaFormProps = {
   inputCompany: FirmaType;
@@ -176,86 +179,6 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
     setIsKontaktDialogOpen(false);
   };
 
-  function renderFiled(item: Metadata, errors: any) {
-    if (item.inputType === InputTypesSchema.enum.Text) {
-      const isEmail = item.key === "e_mail";
-
-      return (
-        <TextField
-          {...register(item.key as keyof FirmaFormInput)}
-          label={item.label}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  {item.inputAdornment}
-                </InputAdornment>
-              ),
-            },
-          }}
-          name={item.key}
-          onBlur={
-            isEmail ? withEmailBlur(register("e_mail").onBlur) : undefined
-          }
-          error={isEmail ? Boolean(errors.e_mail) : Boolean(errors[item.key])}
-          helperText={
-            isEmail ? (
-              errors.e_mail?.message ? (
-                errors.e_mail.message
-              ) : suppressionWarning ? (
-                <Typography
-                  component="span"
-                  variant="caption"
-                  color="warning.main"
-                >
-                  {suppressionWarning}
-                </Typography>
-              ) : null
-            ) : (
-              errors[item.key]?.message
-            )
-          }
-        />
-      );
-    }
-
-    if (item.inputType === InputTypesSchema.enum.TextMultiline) {
-      return (
-        <TextField
-          {...register(item.key as keyof FirmaFormInput)}
-          label={item.label}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start" sx={{ pt: 1.5 }}>
-                  {item.inputAdornment}
-                </InputAdornment>
-              ),
-              sx: { alignItems: "flex-start" },
-            },
-          }}
-          name={item.key}
-          multiline
-          rows={10}
-          error={errors[item.key]}
-          helperText={errors[item.key]?.message}
-        />
-      );
-    }
-  }
-
-  const inputItems = (inputType: InputTypes) => {
-    return firmaFormMetadata
-      .filter((element) => element.inputType === inputType)
-      .map((item: Metadata) => {
-        return (
-          <FormControl fullWidth key={item.key}>
-            {renderFiled(item, errors)}
-          </FormControl>
-        );
-      });
-  };
-
   const mailingStatus = watch("mailing_status") ?? MAILING_STATUS.SUBSCRIBED;
   const email = watch("e_mail");
 
@@ -290,13 +213,145 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
         onChange={handleMailingListChange}
       />
       <Grid container m={0} spacing={2}>
-        {inputItems(InputTypesSchema.enum.Text).map((item) => {
-          return (
-            <Grid key={item.key} size={{ xs: 12, md: 6, lg: 4 }}>
-              {item}
-            </Grid>
-          );
-        })}
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <TextField
+            {...register("naziv_firme")}
+            fullWidth
+            label="Naziv Firme"
+            error={Boolean(errors.naziv_firme)}
+            helperText={errors.naziv_firme?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Business />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <TextField
+            {...register("adresa")}
+            fullWidth
+            label="Adresa"
+            error={Boolean(errors.adresa)}
+            helperText={errors.adresa?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Home />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <TextField
+            {...register("PIB")}
+            fullWidth
+            label="PIB"
+            error={Boolean(errors.PIB)}
+            helperText={errors.PIB?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <ConfirmationNumber />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <TextField
+            {...register("telefon")}
+            fullWidth
+            label="Telefon"
+            error={Boolean(errors.telefon)}
+            helperText={errors.telefon?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Phone />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <TextField
+            {...register("e_mail")}
+            onBlur={withEmailBlur(register("e_mail").onBlur)}
+            fullWidth
+            label="Email"
+            error={Boolean(errors.e_mail)}
+            helperText={
+              errors.e_mail?.message ? (
+                errors.e_mail.message
+              ) : suppressionWarning ? (
+                <Typography
+                  component="span"
+                  variant="caption"
+                  color="warning.main"
+                >
+                  {suppressionWarning}
+                </Typography>
+              ) : null
+            }
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Email />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <TextField
+            {...register("jbkjs")}
+            fullWidth
+            label="JBKJS"
+            error={Boolean(errors.jbkjs)}
+            helperText={errors.jbkjs?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Filter1 />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <TextField
+            {...register("maticni_broj")}
+            fullWidth
+            label="Matični broj"
+            error={Boolean(errors.maticni_broj)}
+            helperText={errors.maticni_broj?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <LocalPolice />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Grid>
         <Grid size={{ xs: 12 }}>
           <Box
             sx={{
@@ -506,7 +561,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
                   field.onChange(newValue ?? "");
                 }}
                 renderInput={(params) => (
-                  <TextField {...params} label="Velicina firme" />
+                  <TextField {...params} label="Veličina firme" />
                 )}
               />
             )}
@@ -556,13 +611,27 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
         </Grid>
 
         <Divider sx={{ width: "100%", my: 4 }} />
-        {inputItems(InputTypesSchema.enum.TextMultiline).map((item) => {
-          return (
-            <Grid key={item.key} size={{ xs: 12 }}>
-              {item}
-            </Grid>
-          );
-        })}
+        <Grid size={{ xs: 12 }}>
+          <TextField
+            {...register("komentar")}
+            fullWidth
+            multiline
+            rows={10}
+            label="Komentari"
+            error={Boolean(errors.komentar)}
+            helperText={errors.komentar?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start" sx={{ pt: 1.5 }}>
+                    <Comment />
+                  </InputAdornment>
+                ),
+                sx: { alignItems: "flex-start" },
+              },
+            }}
+          />
+        </Grid>
 
         <Grid
           size={{ xs: 12 }}
