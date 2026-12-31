@@ -1,3 +1,11 @@
+## [1.44.7](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.6...v1.44.7) (2026-12-31)
+
+### Bug Fixes
+
+* keep dialogs open when a list fails to reload ([61ad172](https://github.com/BogdanRaicevic/ied-projects/commit/61ad172f6369361bf22223e696256d184982c7be))
+* reload lists when a page opens or the user returns to the tab ([cd9f43a](https://github.com/BogdanRaicevic/ied-projects/commit/cd9f43a16b8774cd4b41b1cdb978bcf5514a475b))
+* show failed loads in the app-wide messages and keep the table page ([c9a3e80](https://github.com/BogdanRaicevic/ied-projects/commit/c9a3e803be11295db42311a8c699e06971d675f5))
+
 ## [1.44.6](https://github.com/BogdanRaicevic/ied-projects/compare/v1.44.5...v1.44.6) (2026-12-31)
 
 ### Bug Fixes
