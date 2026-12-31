@@ -19,8 +19,6 @@ Each item: what happens, how likely it is, and the fix.
   one page at a time, so a name on another page is not found. It also stays old after a firma
   is edited in another browser tab. Fix: same as in `ZaposleniPretrageTable` and
   `useZaposleniPretraga` (`enableSorting` and `enableFilters` off, `refetchOnWindowFocus` on).
-- **"Datum" in `FirmaSeminarSubTable` sorts as text,** so `01.12.2026` comes before `22.06.2026`.
-  Only when someone clicks that header. Fix: the `sortingFn` of the same column in `SeminariTable`.
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.
