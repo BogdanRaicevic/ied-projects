@@ -113,7 +113,7 @@ export function ParametriPretrageSeminar({
         <Grid size={3} columns={12} container alignItems="center">
           <FormControl fullWidth>
             <DatePicker
-              format="yyyy/MM/dd"
+              format="dd.MM.yyyy"
               label="Početni datum"
               name="datumOd"
               value={filters.datumOd ?? null}
@@ -123,7 +123,7 @@ export function ParametriPretrageSeminar({
               <UnfoldLess />
             </Box>
             <DatePicker
-              format="yyyy/MM/dd"
+              format="dd.MM.yyyy"
               label="Krajnji datum"
               name="datumDo"
               value={filters.datumDo ?? null}

@@ -21,8 +21,6 @@ Each item: what happens, how likely it is, and the fix.
   `useZaposleniPretraga` (`enableSorting` and `enableFilters` off, `refetchOnWindowFocus` on).
 - **"Datum" in `FirmaSeminarSubTable` sorts as text,** so `01.12.2026` comes before `22.06.2026`.
   Only when someone clicks that header. Fix: the `sortingFn` of the same column in `SeminariTable`.
-- **The date filters on Seminari show `2026/12/22`,** not `22.12.2026`. Fix: `format="dd.MM.yyyy"` in
-  `ParametriPretrageSeminar` and `ParametriPretrageFirmaSeminar`.
 - **PRIJAVA lines are found by text.** `removePrijavaComment` looks for the person's name
   and the seminar name. If either was renamed, the line stays. If the person was registered
   for two seminars with the same name (17 cases in local data), both lines are removed.
