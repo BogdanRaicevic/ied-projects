@@ -18,7 +18,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { addMonths, format, subMonths } from "date-fns";
+import { addMonths, subMonths } from "date-fns";
 import type {
   CreatePrijavaType,
   FirmaType,
@@ -28,6 +28,7 @@ import type {
 import { useEffect, useMemo, useState } from "react";
 import { useCreatePrijavaMutation } from "../../hooks/seminar/useSeminarMutations";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
+import { formatDatum } from "../../utils/helpers";
 
 export default function PrijavaNaSeminarDialog({
   open,
@@ -262,7 +263,7 @@ export default function PrijavaNaSeminarDialog({
                         variant="caption"
                         display="block"
                       >
-                        {format(new Date(datum), "dd.MM.yyyy")}
+                        {formatDatum(datum)}
                       </Typography>
                     ))}
                     <Typography variant="body1" sx={{ pl: 3 }}>

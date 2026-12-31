@@ -9,9 +9,9 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { format } from "date-fns";
 import type { ZaposleniType } from "ied-shared";
 import { useEffect, useState } from "react";
+import { formatDatum } from "../../utils/helpers";
 
 type KontaktKomentarDialogProps = {
   open: boolean;
@@ -30,7 +30,7 @@ export default function KontaktKomentarDialog({
   const [selectedZaposleni, setSelectedZaposleni] =
     useState<ZaposleniType | null>(null);
 
-  const todayFormatted = format(new Date(), "dd.MM.yyyy");
+  const todayFormatted = formatDatum(new Date());
 
   useEffect(() => {
     if (open) {

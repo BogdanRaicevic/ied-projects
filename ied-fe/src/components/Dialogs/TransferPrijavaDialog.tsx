@@ -12,7 +12,7 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
-import { format, startOfToday } from "date-fns";
+import { startOfToday } from "date-fns";
 import {
   BREND_LABELS,
   type PrijavaZodType,
@@ -22,6 +22,7 @@ import { useState } from "react";
 import { useTransferPrijavaMutation } from "../../hooks/seminar/useSeminarMutations";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { getPrijavaFullName } from "../../utils/certificate";
+import { formatDatumi } from "../../utils/helpers";
 
 type Props = {
   prijava: PrijavaZodType;
@@ -100,7 +101,7 @@ export default function TransferPrijavaDialog({
             isSameTip(seminar) ? "Isti tip seminara" : "Ostali seminari"
           }
           getOptionLabel={(seminar) =>
-            `${seminar.datumi.map((datum) => format(new Date(datum), "dd.MM.yyyy")).join(", ")} - ${seminar.naziv} (${seminar.brend ? BREND_LABELS[seminar.brend] : "Bez brenda"})`
+            `${formatDatumi(seminar.datumi)} - ${seminar.naziv} (${seminar.brend ? BREND_LABELS[seminar.brend] : "Bez brenda"})`
           }
           getOptionKey={(seminar) => seminar._id ?? ""}
           isOptionEqualToValue={(a, b) => a._id === b._id}

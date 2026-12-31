@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
-import { format, parseISO } from "date-fns";
+import { parseISO } from "date-fns";
 import type { AuditLogStatsByDateResponse } from "ied-shared";
 import {
   getDayInfo,
@@ -16,6 +16,7 @@ import {
   minutesToHoursAndMinutes,
   populateMissingDays,
 } from "../../utils/audit-log.helpers";
+import { formatDatum } from "../../utils/helpers";
 
 const headers = [
   "Datum",
@@ -81,9 +82,7 @@ export default function AuditOverviewDetails({
                   "&:hover": { backgroundColor: hoverColors },
                 }}
               >
-                <TableCell>
-                  {format(parseISO(stat.date), "yyyy-MM-dd")}
-                </TableCell>
+                <TableCell>{formatDatum(parseISO(stat.date))}</TableCell>
                 <TableCell>{dayName}</TableCell>
                 <TableCell>{stat.new}</TableCell>
                 <TableCell>{stat.deleted}</TableCell>

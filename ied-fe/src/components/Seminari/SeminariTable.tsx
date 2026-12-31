@@ -14,7 +14,7 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { useSearchSeminari } from "../../hooks/seminar/useSeminarQueries";
 import { useSearchPagination } from "../../hooks/useSearchPagination";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
-import { formatDatumi } from "../../utils/helpers";
+import { formatDatum, formatDatumi } from "../../utils/helpers";
 import SeminarForm from "./SeminarForm";
 import SeminariTableActionCell from "./SeminariTableActionCell";
 import { SeminarLink } from "./SeminarLink";
@@ -120,7 +120,7 @@ export default memo(function SeminariTable({
         Number(new Date(b.original.datumi?.[0] ?? 0)),
       Cell: ({ row }) =>
         row.original.datumi?.map((date) => (
-          <div key={date.toString()}>{formatDatumi([date])}</div>
+          <div key={date.toString()}>{formatDatum(date)}</div>
         )),
     },
 

@@ -12,7 +12,6 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { format as formatDate } from "date-fns";
 import {
   Brend,
   formatMoney,
@@ -24,6 +23,7 @@ import { useFormState, useWatch } from "react-hook-form";
 import bsLogo from "../../images/bs-logo.png";
 import iedLogo from "../../images/ied-logo.png";
 import permanentLogo from "../../images/permanent-logo.png";
+import { formatDatum } from "../../utils/helpers";
 import { useRacunV2Calculations } from "./hooks/useRacunV2Calculations";
 import { useRacunV2Form } from "./hooks/useRacunV2Form";
 import { useRacunV2ReviewConfirmation } from "./hooks/useRacunV2ReviewConfirmation";
@@ -574,12 +574,11 @@ const formatStavkeCount = (count: number): string => {
  * the other tabs (the two are mutually exclusive — avansni doesn't have
  * `rokZaUplatu`, the others don't have `datumUplateAvansa`).
  *
- * Format `dd.MM.yyyy` matches the DatePicker input format. When the user
- * hasn't picked a date yet, renders "—" so the row is always present
- * (avoids layout shift when the value lands).
+ * When the user hasn't picked a date yet, renders "—" so the row is always
+ * present (avoids layout shift when the value lands).
  */
 function DatumUplateAvansaRow({ date }: { date: Date | null }) {
-  const display = date ? formatDate(date, "dd.MM.yyyy") : "—";
+  const display = date ? formatDatum(date) : "—";
   return (
     <Stack
       direction="row"
