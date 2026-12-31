@@ -20,7 +20,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "^5.3.1",
-    "@hookform/resolvers": "^7.0.26",
+    "@hookform/resolvers": "^7.0.27",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",
     "@mui/system": "^7.3.11",
@@ -50,7 +50,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "globals": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "catalog:"
   },
   "engines": {
