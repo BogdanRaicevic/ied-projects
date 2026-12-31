@@ -68,7 +68,6 @@ export default function AuditLogSearchForm({
                   onChange={(date) =>
                     field.onChange(date ? startOfDay(date) : null)
                   }
-                  format="yyyy-MM-dd"
                   slotProps={{ textField: { fullWidth: true } }}
                 />
               )}
@@ -86,7 +85,6 @@ export default function AuditLogSearchForm({
                   onChange={(date) =>
                     field.onChange(date ? endOfDay(date) : null)
                   }
-                  format="yyyy-MM-dd"
                   slotProps={{ textField: { fullWidth: true } }}
                   disableFuture
                 />

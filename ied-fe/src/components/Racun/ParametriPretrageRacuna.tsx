@@ -147,7 +147,6 @@ export const ParametriPretrageRacuna = ({
         render={({ field }) => (
           <DatePicker
             label="Datum od"
-            format="yyyy.MM.dd"
             value={field.value as Date | null}
             disableFuture
             onChange={(e) => field.onChange(e ?? undefined)}
@@ -160,7 +159,6 @@ export const ParametriPretrageRacuna = ({
         render={({ field }) => (
           <DatePicker
             label="Datum do"
-            format="yyyy.MM.dd"
             value={field.value as Date | null}
             disableFuture
             onChange={(e) => field.onChange(e ?? undefined)}

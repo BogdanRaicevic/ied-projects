@@ -135,7 +135,6 @@ export const AvansSection = () => {
           <Grid size={6}>
             <DatePicker
               label="Datum uplate avansa"
-              format="yyyy.MM.dd"
               value={
                 racunData.datumUplateAvansa
                   ? new Date(racunData.datumUplateAvansa)
