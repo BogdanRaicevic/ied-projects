@@ -11,7 +11,19 @@ import {
 } from "../models/delatnosti.model";
 import { Firma } from "../models/firma.model";
 import { Pretrage } from "../models/pretrage.model";
+import { ExpectedError } from "../utils/expectedError";
 import { hasChildren, parentFits } from "../utils/hierarchy";
+
+const notFound = () => new ExpectedError(404, "Delatnost nije pronađena");
+const protectedRow = () =>
+  new ExpectedError(409, "Ova delatnost ne može da se menja ni briše");
+const invalidParent = () =>
+  new ExpectedError(
+    400,
+    "Nadređena delatnost mora postojati i ne sme biti ona sama ili njena podređena",
+  );
+const duplicate = () =>
+  new ExpectedError(409, "Delatnost sa tim nazivom već postoji");
 
 const toDTO = (doc: DelatnostDoc): DelatnostFromDBType => ({
   _id: doc._id.toString(),
@@ -64,28 +76,21 @@ export const resolveDelatnostId = async (id?: string): Promise<string> =>
 
 export const createDelatnost = async (
   data: DelatnostType,
-): Promise<DelatnostFromDBType | "invalid_parent" | "duplicate"> => {
+): Promise<DelatnostFromDBType> => {
   if (!(await parentFits(Delatnost, undefined, data.parent)))
-    return "invalid_parent";
-  if (await isTaken(data.delatnost)) return "duplicate";
+    throw invalidParent();
+  if (await isTaken(data.delatnost)) throw duplicate();
   return toDTO(await Delatnost.create(data));
 };
 
 export const renameDelatnost = async (
   id: string,
   data: DelatnostUpdateType,
-): Promise<
-  | DelatnostFromDBType
-  | "not_found"
-  | "protected"
-  | "invalid_parent"
-  | "duplicate"
-> => {
-  const doc = await Delatnost.findById(id);
-  if (!doc) return "not_found";
-  if (doc.delatnost === DELATNOST_FALLBACK) return "protected";
-  if (!(await parentFits(Delatnost, id, data.parent))) return "invalid_parent";
-  if (await isTaken(data.delatnost ?? doc.delatnost, id)) return "duplicate";
+): Promise<DelatnostFromDBType> => {
+  const doc = await Delatnost.findById(id).orFail(notFound);
+  if (doc.delatnost === DELATNOST_FALLBACK) throw protectedRow();
+  if (!(await parentFits(Delatnost, id, data.parent))) throw invalidParent();
+  if (await isTaken(data.delatnost ?? doc.delatnost, id)) throw duplicate();
 
   doc.set(data);
   return toDTO(await doc.save());
@@ -95,19 +100,24 @@ export const renameDelatnost = async (
 export const deleteDelatnost = async (
   id: string,
   zamenaId?: string,
-): Promise<
-  "deleted" | "not_found" | "protected" | "has_children" | "invalid_zamena"
-> => {
-  const doc = await Delatnost.findById(id).lean();
-  if (!doc) return "not_found";
-  if (doc.delatnost === DELATNOST_FALLBACK) return "protected";
-  if (await hasChildren(Delatnost, doc._id)) return "has_children";
+): Promise<void> => {
+  const doc = await Delatnost.findById(id).orFail(notFound).lean();
+  if (doc.delatnost === DELATNOST_FALLBACK) throw protectedRow();
+  if (await hasChildren(Delatnost, doc._id))
+    throw new ExpectedError(
+      409,
+      "Delatnost ima podređene; prvo njih premestite ili obrišite",
+    );
 
   let zamena: Types.ObjectId;
   if (zamenaId) {
     const zamenaDoc = await Delatnost.findById(zamenaId).lean();
     // Compare ids, not strings: the same id may arrive in another case.
-    if (!zamenaDoc || zamenaDoc._id.equals(doc._id)) return "invalid_zamena";
+    if (!zamenaDoc || zamenaDoc._id.equals(doc._id))
+      throw new ExpectedError(
+        400,
+        "Zamena mora biti druga postojeća delatnost",
+      );
     zamena = zamenaDoc._id;
   } else {
     zamena = await getFallbackDelatnostId();
@@ -115,5 +125,4 @@ export const deleteDelatnost = async (
 
   await replaceEverywhere(doc._id, zamena);
   await Delatnost.deleteOne({ _id: id });
-  return "deleted";
 };

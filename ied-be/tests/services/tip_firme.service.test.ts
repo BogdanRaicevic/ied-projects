@@ -13,6 +13,19 @@ import {
 import staticTestData from "../fixtures/staticTestData.json";
 import { TEST_DATA_CONFIG } from "../utils/seedData";
 
+const protectedRow = {
+  status: 409,
+  message: "Ovaj tip firme ne može da se menja ni briše",
+};
+const duplicate = {
+  status: 409,
+  message: "Tip firme sa tim nazivom već postoji",
+};
+const invalidZamena = {
+  status: 400,
+  message: "Zamena mora biti drugi postojeći tip firme",
+};
+
 // One firma per name, plus a second firma on the first name.
 const seed = async (names: string[]) => {
   const docs = await TipFirme.insertMany(
@@ -66,7 +79,9 @@ describe("tip_firme.service", () => {
     it("rejects a name that exists in another case", async () => {
       await seed(["Create A"]);
 
-      expect(await createTipFirme({ tip_firme: "create a" })).toBe("duplicate");
+      await expect(
+        createTipFirme({ tip_firme: "create a" }),
+      ).rejects.toMatchObject(duplicate);
     });
   });
 
@@ -94,9 +109,9 @@ describe("tip_firme.service", () => {
     it("rejects a name another tip firme has", async () => {
       const { ids } = await seed(["Taken A", "Taken B"]);
 
-      expect(await renameTipFirme(ids[0]!, { tip_firme: "taken b" })).toBe(
-        "duplicate",
-      );
+      await expect(
+        renameTipFirme(ids[0]!, { tip_firme: "taken b" }),
+      ).rejects.toMatchObject(duplicate);
     });
   });
 
@@ -104,7 +119,7 @@ describe("tip_firme.service", () => {
     it("moves records to the zamena and deduplicates saved pretrage", async () => {
       const { ids, firmaIds, pretraga } = await seed(["Swap A", "Swap B"]);
 
-      expect(await deleteTipFirme(ids[0]!, ids[1])).toBe("deleted");
+      await deleteTipFirme(ids[0]!, ids[1]);
 
       expect(await tipoviOf(firmaIds)).toEqual([ids[1], ids[1], ids[1]]);
       expect(await tipoviFirmeOf(pretraga._id)).toEqual([ids[1]]);
@@ -115,7 +130,7 @@ describe("tip_firme.service", () => {
       await TipFirme.deleteMany({ tip_firme: TIP_FIRME_FALLBACK });
       const { ids, firmaIds, pretraga } = await seed(["Remove A"]);
 
-      expect(await deleteTipFirme(ids[0]!)).toBe("deleted");
+      await deleteTipFirme(ids[0]!);
 
       const fallback = await fallbackId();
       expect(fallback).toBeDefined();
@@ -126,16 +141,18 @@ describe("tip_firme.service", () => {
     it("rejects itself as zamena and leaves records untouched", async () => {
       const { ids, firmaIds } = await seed(["Self A"]);
 
-      expect(await deleteTipFirme(ids[0]!, ids[0])).toBe("invalid_zamena");
+      await expect(deleteTipFirme(ids[0]!, ids[0])).rejects.toMatchObject(
+        invalidZamena,
+      );
       expect(await tipoviOf(firmaIds)).toEqual([ids[0], ids[0]]);
     });
 
     it("rejects itself as zamena when the id comes in upper case", async () => {
       const { ids, firmaIds, pretraga } = await seed(["Upper A"]);
 
-      expect(await deleteTipFirme(ids[0]!, ids[0]!.toUpperCase())).toBe(
-        "invalid_zamena",
-      );
+      await expect(
+        deleteTipFirme(ids[0]!, ids[0]!.toUpperCase()),
+      ).rejects.toMatchObject(invalidZamena);
       expect(await tipoviOf(firmaIds)).toEqual([ids[0], ids[0]]);
       expect(await tipoviFirmeOf(pretraga._id)).toEqual(ids);
     });
@@ -148,10 +165,10 @@ describe("tip_firme.service", () => {
       );
       const id = fallback._id.toString();
 
-      expect(await deleteTipFirme(id)).toBe("protected");
-      expect(await renameTipFirme(id, { tip_firme: "Nešto" })).toBe(
-        "protected",
-      );
+      await expect(deleteTipFirme(id)).rejects.toMatchObject(protectedRow);
+      await expect(
+        renameTipFirme(id, { tip_firme: "Nešto" }),
+      ).rejects.toMatchObject(protectedRow);
     });
   });
 });

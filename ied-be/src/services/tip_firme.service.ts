@@ -7,6 +7,13 @@ import type { Types } from "mongoose";
 import { Firma } from "../models/firma.model";
 import { Pretrage } from "../models/pretrage.model";
 import { TipFirme } from "../models/tip_firme.model";
+import { ExpectedError } from "../utils/expectedError";
+
+const notFound = () => new ExpectedError(404, "Tip firme nije pronađen");
+const protectedRow = () =>
+  new ExpectedError(409, "Ovaj tip firme ne može da se menja ni briše");
+const duplicate = () =>
+  new ExpectedError(409, "Tip firme sa tim nazivom već postoji");
 
 export const getAllTipoviFirme = async (): Promise<TipFirmeFromDBType[]> => {
   const result = await TipFirme.find({}).sort({ tip_firme: 1 }).lean();
@@ -61,19 +68,18 @@ export const resolveTipFirmeId = async (id?: string): Promise<string> =>
 
 export const createTipFirme = async (
   data: TipFirmeType,
-): Promise<TipFirmeFromDBType | "duplicate"> => {
-  if (await isTaken(data.tip_firme)) return "duplicate";
+): Promise<TipFirmeFromDBType> => {
+  if (await isTaken(data.tip_firme)) throw duplicate();
   return toDTO(await TipFirme.create(data));
 };
 
 export const renameTipFirme = async (
   id: string,
   data: TipFirmeType,
-): Promise<TipFirmeFromDBType | "not_found" | "protected" | "duplicate"> => {
-  const doc = await TipFirme.findById(id);
-  if (!doc) return "not_found";
-  if (doc.tip_firme === TIP_FIRME_FALLBACK) return "protected";
-  if (await isTaken(data.tip_firme, id)) return "duplicate";
+): Promise<TipFirmeFromDBType> => {
+  const doc = await TipFirme.findById(id).orFail(notFound);
+  if (doc.tip_firme === TIP_FIRME_FALLBACK) throw protectedRow();
+  if (await isTaken(data.tip_firme, id)) throw duplicate();
 
   doc.tip_firme = data.tip_firme;
   return toDTO(await doc.save());
@@ -83,16 +89,19 @@ export const renameTipFirme = async (
 export const deleteTipFirme = async (
   id: string,
   zamenaId?: string,
-): Promise<"deleted" | "not_found" | "protected" | "invalid_zamena"> => {
-  const doc = await TipFirme.findById(id).lean();
-  if (!doc) return "not_found";
-  if (doc.tip_firme === TIP_FIRME_FALLBACK) return "protected";
+): Promise<void> => {
+  const doc = await TipFirme.findById(id).orFail(notFound).lean();
+  if (doc.tip_firme === TIP_FIRME_FALLBACK) throw protectedRow();
 
   let zamena: Types.ObjectId;
   if (zamenaId) {
     const zamenaDoc = await TipFirme.findById(zamenaId).lean();
     // Compare ids, not strings: the same id may arrive in another case.
-    if (!zamenaDoc || zamenaDoc._id.equals(doc._id)) return "invalid_zamena";
+    if (!zamenaDoc || zamenaDoc._id.equals(doc._id))
+      throw new ExpectedError(
+        400,
+        "Zamena mora biti drugi postojeći tip firme",
+      );
     zamena = zamenaDoc._id;
   } else {
     zamena = await getFallbackTipFirmeId();
@@ -100,5 +109,4 @@ export const deleteTipFirme = async (
 
   await replaceEverywhere(doc._id, zamena);
   await TipFirme.deleteOne({ _id: id });
-  return "deleted";
 };

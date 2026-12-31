@@ -12,6 +12,27 @@ import {
 import staticTestData from "../fixtures/staticTestData.json";
 import { TEST_DATA_CONFIG } from "../utils/seedData";
 
+const invalidParent = {
+  status: 400,
+  message: "Nadređeno mesto mora postojati i biti višeg tipa",
+};
+const childrenRank = {
+  status: 409,
+  message: "Podređena mesta moraju biti nižeg tipa",
+};
+const duplicate = {
+  status: 409,
+  message: "Mesto sa tim nazivom već postoji pod istim nadređenim",
+};
+const withChildren = {
+  status: 409,
+  message: "Mesto ima podređena mesta; prvo njih premestite ili obrišite",
+};
+const invalidZamena = {
+  status: 400,
+  message: "Zamena mora biti drugo postojeće mesto",
+};
+
 describe("mesta.service", () => {
   beforeAll(async () => {
     await Mesto.insertMany(staticTestData.mesta);
@@ -64,13 +85,13 @@ describe("mesta.service", () => {
     it("rejects a name taken under the same parent, in any case", async () => {
       const { grad } = await seed("Dup");
 
-      expect(
-        await createMesto({
+      await expect(
+        createMesto({
           naziv_mesto: "dup SELO",
           tip: "mesto",
           parent: grad,
         }),
-      ).toBe("duplicate");
+      ).rejects.toMatchObject(duplicate);
     });
 
     it("allows the same name under another parent", async () => {
@@ -89,19 +110,19 @@ describe("mesta.service", () => {
     it("rejects a parent that is missing or does not rank above", async () => {
       const { selo } = await seed("Rank");
 
-      expect(
-        await createMesto({
+      await expect(
+        createMesto({
           naziv_mesto: "X",
           tip: "mesto",
           parent: new Types.ObjectId().toString(),
         }),
-      ).toBe("invalid_parent");
-      expect(
-        await createMesto({ naziv_mesto: "X", tip: "mesto", parent: selo }),
-      ).toBe("invalid_parent");
-      expect(
-        await createMesto({ naziv_mesto: "X", tip: "grad", parent: selo }),
-      ).toBe("invalid_parent");
+      ).rejects.toMatchObject(invalidParent);
+      await expect(
+        createMesto({ naziv_mesto: "X", tip: "mesto", parent: selo }),
+      ).rejects.toMatchObject(invalidParent);
+      await expect(
+        createMesto({ naziv_mesto: "X", tip: "grad", parent: selo }),
+      ).rejects.toMatchObject(invalidParent);
     });
   });
 
@@ -135,45 +156,45 @@ describe("mesta.service", () => {
     it("rejects itself or its own child as parent", async () => {
       const { grad, selo } = await seed("Cycle");
 
-      expect(
-        await updateMesto(grad, {
+      await expect(
+        updateMesto(grad, {
           naziv_mesto: "Cycle",
           tip: "grad",
           parent: grad,
         }),
-      ).toBe("invalid_parent");
-      expect(
-        await updateMesto(grad, {
+      ).rejects.toMatchObject(invalidParent);
+      await expect(
+        updateMesto(grad, {
           naziv_mesto: "Cycle",
           tip: "grad",
           parent: selo,
         }),
-      ).toBe("invalid_parent");
+      ).rejects.toMatchObject(invalidParent);
     });
 
     it("rejects itself as parent while lowering its own tip", async () => {
       const grad = await Mesto.create({ naziv_mesto: "Lone", tip: "grad" });
       const id = grad._id.toString();
 
-      expect(
-        await updateMesto(id, {
+      await expect(
+        updateMesto(id, {
           naziv_mesto: "Lone",
           tip: "mesto",
           parent: id.toUpperCase(),
         }),
-      ).toBe("invalid_parent");
+      ).rejects.toMatchObject(invalidParent);
     });
 
     it("rejects a tip that would not rank above its children", async () => {
       const { grad } = await seed("Demote");
 
-      expect(
-        await updateMesto(grad, {
+      await expect(
+        updateMesto(grad, {
           naziv_mesto: "Demote",
           tip: "mesto",
           parent: null,
         }),
-      ).toBe("children_rank");
+      ).rejects.toMatchObject(childrenRank);
     });
   });
 
@@ -181,14 +202,14 @@ describe("mesta.service", () => {
     it("refuses a row that has children", async () => {
       const { grad } = await seed("Parent");
 
-      expect(await deleteMesto(grad)).toBe("has_children");
+      await expect(deleteMesto(grad)).rejects.toMatchObject(withChildren);
       expect(await Mesto.findById(grad)).not.toBeNull();
     });
 
     it("moves firme to the zamena and deduplicates saved pretrage", async () => {
       const { grad, selo, firmaIds, pretragaId } = await seed("Swap");
 
-      expect(await deleteMesto(selo, grad)).toBe("deleted");
+      await deleteMesto(selo, grad);
 
       expect(await mestaOf(firmaIds)).toEqual([grad, grad]);
       expect(await pretragaMesta(pretragaId)).toEqual([grad]);
@@ -198,7 +219,7 @@ describe("mesta.service", () => {
     it("without zamena clears firme and drops it from pretrage", async () => {
       const { grad, selo, firmaIds, pretragaId } = await seed("Remove");
 
-      expect(await deleteMesto(selo)).toBe("deleted");
+      await deleteMesto(selo);
 
       expect(await mestaOf(firmaIds)).toEqual([null, grad]);
       expect(await pretragaMesta(pretragaId)).toEqual([grad]);
@@ -207,8 +228,8 @@ describe("mesta.service", () => {
     it("rejects itself as zamena when the id comes in upper case", async () => {
       const { selo, firmaIds } = await seed("Self");
 
-      expect(await deleteMesto(selo, selo.toUpperCase())).toBe(
-        "invalid_zamena",
+      await expect(deleteMesto(selo, selo.toUpperCase())).rejects.toMatchObject(
+        invalidZamena,
       );
       expect((await mestaOf(firmaIds))[0]).toBe(selo);
     });

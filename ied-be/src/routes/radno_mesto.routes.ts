@@ -14,57 +14,25 @@ import {
 
 const router = Router();
 
-const ERRORS = {
-  not_found: [404, "Radno mesto nije pronađeno"],
-  protected: [409, "Ovo radno mesto ne može da se menja ni briše"],
-  invalid_parent: [
-    400,
-    "Nadređeno radno mesto mora postojati i ne sme biti ono samo ili njegovo podređeno",
-  ],
-  duplicate: [409, "Radno mesto sa tim nazivom već postoji"],
-  has_children: [
-    409,
-    "Radno mesto ima podređena; prvo njih premestite ili obrišite",
-  ],
-  invalid_zamena: [400, "Zamena mora biti drugo postojeće radno mesto"],
-} as const;
-
 router.get("/", async (_req, res) => {
   res.json(await getAllRadnaMesta());
 });
 
 router.post("/", validateRequestBody(RadnoMestoSchema), async (req, res) => {
-  const result = await createRadnoMesto(req.body);
-  if (typeof result === "string") {
-    const [status, message] = ERRORS[result];
-    res.status(status).json({ message });
-    return;
-  }
-  res.status(201).json(result);
+  res.status(201).json(await createRadnoMesto(req.body));
 });
 
 router.put(
   "/:id",
   validateRequestBody(RadnoMestoUpdateSchema),
   async (req, res) => {
-    const result = await renameRadnoMesto(req.params.id, req.body);
-    if (typeof result === "string") {
-      const [status, message] = ERRORS[result];
-      res.status(status).json({ message });
-      return;
-    }
-    res.json(result);
+    res.json(await renameRadnoMesto(req.params.id, req.body));
   },
 );
 
 router.delete("/:id", async (req, res) => {
   const { zamenaId } = DeleteRadnoMestoQuerySchema.parse(req.query);
-  const result = await deleteRadnoMesto(req.params.id, zamenaId);
-  if (result !== "deleted") {
-    const [status, message] = ERRORS[result];
-    res.status(status).json({ message });
-    return;
-  }
+  await deleteRadnoMesto(req.params.id, zamenaId);
   res.status(204).end();
 });
 

@@ -10,45 +10,21 @@ import {
 
 const router = Router();
 
-const ERRORS = {
-  not_found: [404, "Tip firme nije pronađen"],
-  protected: [409, "Ovaj tip firme ne može da se menja ni briše"],
-  duplicate: [409, "Tip firme sa tim nazivom već postoji"],
-  invalid_zamena: [400, "Zamena mora biti drugi postojeći tip firme"],
-} as const;
-
 router.get("/", async (_req, res) => {
   res.json(await getAllTipoviFirme());
 });
 
 router.post("/", validateRequestBody(TipFirmeSchema), async (req, res) => {
-  const result = await createTipFirme(req.body);
-  if (typeof result === "string") {
-    const [status, message] = ERRORS[result];
-    res.status(status).json({ message });
-    return;
-  }
-  res.status(201).json(result);
+  res.status(201).json(await createTipFirme(req.body));
 });
 
 router.put("/:id", validateRequestBody(TipFirmeSchema), async (req, res) => {
-  const result = await renameTipFirme(req.params.id, req.body);
-  if (typeof result === "string") {
-    const [status, message] = ERRORS[result];
-    res.status(status).json({ message });
-    return;
-  }
-  res.json(result);
+  res.json(await renameTipFirme(req.params.id, req.body));
 });
 
 router.delete("/:id", async (req, res) => {
   const { zamenaId } = DeleteTipFirmeQuerySchema.parse(req.query);
-  const result = await deleteTipFirme(req.params.id, zamenaId);
-  if (result !== "deleted") {
-    const [status, message] = ERRORS[result];
-    res.status(status).json({ message });
-    return;
-  }
+  await deleteTipFirme(req.params.id, zamenaId);
   res.status(204).end();
 });
 
