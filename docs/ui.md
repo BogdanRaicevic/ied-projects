@@ -12,7 +12,7 @@ companies all day. Favour dense, predictable screens over pretty ones.
 | Forms | RHF + zodResolver; multi-section forms like RacunV2 | `RacunV2/` |
 | Dialogs | MUI `Dialog`, one component per dialog in `components/Dialogs/` | `Dialogs/PretragaSaveDialog.tsx` |
 | Result of an action (save, delete, export) | Shown for every `useMutation` by the app-wide messages: 4 s each, stacked. No own alert or snackbar | `queryClient.ts`, `AppMessage/` |
-| Data that didn't load, warnings | MUI `<Alert severity=…>` in its place on the screen | `pages/Firma.tsx` |
+| Data that didn't load, warnings | MUI `<Alert severity=…>` in its place on the screen. With a table: above it, never instead of it, or a failed reload closes an open dialog and loses the typed text | `pages/Firma.tsx` |
 | A record's page whose record is deleted or has a wrong id | `NotFound` with a link back, chosen by `isNotFound(id, error)` | `pages/Seminar.tsx` |
 | Loading | `CircularProgress` (or `Skeleton` for lists) while a query is pending; disable the submit button while a mutation is pending | `pages/Firma.tsx`, `pages/Seminari.tsx` |
 | Labels & messages | Serbian, **with** diacritics (`želite`, `obrišete`), sentence case | |

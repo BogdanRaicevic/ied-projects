@@ -64,14 +64,13 @@ export default function TipSeminaraTable() {
       ),
   });
 
-  if (isError) {
-    return (
-      <Alert severity="error">Učitavanje tipova seminara nije uspelo.</Alert>
-    );
-  }
-
   return (
     <>
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Učitavanje tipova seminara nije uspelo.
+        </Alert>
+      )}
       <MaterialReactTable table={table} />
       {dialog?.kind === "edit" && (
         <TipSeminaraDialog

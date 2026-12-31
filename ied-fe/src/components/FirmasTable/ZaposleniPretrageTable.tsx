@@ -117,12 +117,13 @@ export const ZaposleniPretrageTable = () => {
     ...scrollbarProps,
   });
 
-  if (isError) {
-    return <Alert severity="error">Učitavanje zaposlenih nije uspelo.</Alert>;
-  }
-
   return (
     <>
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Učitavanje zaposlenih nije uspelo.
+        </Alert>
+      )}
       <MaterialReactTable table={table} />
       {prijavaRow && (
         <PrijavaNaSeminarDialog
