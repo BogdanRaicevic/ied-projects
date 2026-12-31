@@ -13,7 +13,6 @@ import {
 } from "@mui/material";
 import { blue, green, purple, red } from "@mui/material/colors";
 import { hashKey } from "@tanstack/react-query";
-import { formatDate } from "date-fns";
 import type { PretrageRacunaType, RacunType } from "ied-shared";
 import {
   MaterialReactTable,
@@ -25,6 +24,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSearchRacuni } from "../../hooks/racun/useRacunQueries";
 import { useTopScrollbar } from "../../hooks/useTopScrollbar";
+import { formatDatum } from "../../utils/helpers";
 import { ParametriPretrageRacuna } from "./ParametriPretrageRacuna";
 
 type SearchState = {
@@ -123,10 +123,7 @@ export const PretrageRacuna = () => {
       {
         accessorKey: "created_at",
         header: "Datum kreiranja racuna",
-        Cell: ({ cell }) => {
-          const date = new Date(cell.getValue<string>());
-          return formatDate(date, "dd.MM.yyyy"); // Format the date as needed
-        },
+        Cell: ({ cell }) => formatDatum(cell.getValue<string>()),
       },
       {
         accessorKey: "brend",
@@ -174,10 +171,17 @@ export const PretrageRacuna = () => {
         accessorFn: (row) => {
           const naziv = row.seminar?.naziv ?? "";
           const datum = row.seminar?.datum
-            ? formatDate(new Date(row.seminar.datum), "yyyy.MM.dd")
+            ? formatDatum(row.seminar.datum)
             : "";
           return `${naziv} ${datum}`;
         },
+        // "dd.MM.yyyy" text doesn't sort by date
+        sortingFn: (a, b) =>
+          (a.original.seminar?.naziv ?? "").localeCompare(
+            b.original.seminar?.naziv ?? "",
+          ) ||
+          Number(new Date(a.original.seminar?.datum ?? 0)) -
+            Number(new Date(b.original.seminar?.datum ?? 0)),
         id: "seminarInfo",
         header: "Seminar",
         filterVariant: "text",
@@ -186,7 +190,7 @@ export const PretrageRacuna = () => {
         Cell: ({ row }) => {
           const naziv = row.original.seminar?.naziv ?? "";
           const datum = row.original.seminar?.datum
-            ? formatDate(new Date(row.original.seminar.datum), "yyyy.MM.dd")
+            ? formatDatum(row.original.seminar.datum)
             : "";
 
           if (!naziv) return "-";

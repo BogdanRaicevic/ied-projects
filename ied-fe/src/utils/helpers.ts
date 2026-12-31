@@ -13,12 +13,12 @@ export const formatToRSDNumber = (value: number | string) => {
   });
 };
 
+export const formatDatum = (datum: string | Date): string =>
+  format(new Date(datum), DATE_FORMAT);
+
 // All seminar dates as one display string, e.g. "01.06.2026, 02.06.2026".
-export const formatDatumi = (
-  datumi: (string | Date)[] | undefined,
-  pattern = DATE_FORMAT,
-): string =>
-  (datumi ?? []).map((datum) => format(new Date(datum), pattern)).join(", ");
+export const formatDatumi = (datumi: (string | Date)[] | undefined): string =>
+  (datumi ?? []).map(formatDatum).join(", ");
 
 type ErrorResult = [string, null];
 type SuccessResult<T> = [null, T];

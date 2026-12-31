@@ -1,7 +1,7 @@
 import { Paper, Tab, Tabs, Typography } from "@mui/material";
 import { grey } from "@mui/material/colors";
 import { Box } from "@mui/system";
-import { endOfDay, formatDate, startOfDay, subMonths } from "date-fns";
+import { endOfDay, startOfDay, subMonths } from "date-fns";
 import type { AuditLogQueryParams, AuditLogType } from "ied-shared";
 import {
   MaterialReactTable,
@@ -21,6 +21,7 @@ import {
   useAuditLogs,
 } from "../hooks/auditLogs/useAuditLogQueries";
 import { generateStructuredDiff } from "../utils/diffGenerator";
+import { formatDatum } from "../utils/helpers";
 
 export default function AuditLog() {
   const [queryParams, setQueryParams] = useState<AuditLogQueryParams>({
@@ -69,10 +70,7 @@ export default function AuditLog() {
       {
         accessorKey: "timestamp",
         header: "Timestamp",
-        Cell: ({ cell }) => {
-          const date = cell.getValue<Date>();
-          return formatDate(date, "yyyy-MM-dd");
-        },
+        Cell: ({ cell }) => formatDatum(cell.getValue<Date>()),
       },
       {
         accessorKey: "userEmail",

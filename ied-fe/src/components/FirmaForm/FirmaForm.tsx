@@ -11,7 +11,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { differenceInCalendarDays, formatDate, isToday } from "date-fns";
+import { differenceInCalendarDays, isToday } from "date-fns";
 import { isNil } from "es-toolkit";
 import {
   ContactTypes,
@@ -38,6 +38,7 @@ import {
   type Metadata,
 } from "../../schemas/metadata";
 import { changedFields } from "../../utils/form";
+import { formatDatum } from "../../utils/helpers";
 import { keepAddedLines } from "../../utils/komentar";
 import AutocompleteSingle from "../Autocomplete/Single";
 import KontaktKomentarDialog from "../Dialogs/KontaktKomentarDialog";
@@ -467,9 +468,7 @@ export const FirmaForm: FC<FirmaFormProps> = ({ inputCompany }) => {
                         Datum:
                       </Typography>
                       <Typography variant="body2" fontWeight={500}>
-                        {lastContact
-                          ? formatDate(new Date(lastContact.date), "dd.MM.yyyy")
-                          : "—"}
+                        {lastContact ? formatDatum(lastContact.date) : "—"}
                       </Typography>
                     </Box>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>

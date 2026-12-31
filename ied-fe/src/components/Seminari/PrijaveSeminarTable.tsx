@@ -21,7 +21,6 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { format } from "date-fns";
 import type { PrijavaZodType, SeminarZodType } from "ied-shared";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -35,6 +34,7 @@ import {
   getCertificateWarning,
   getPrijavaFullName,
 } from "../../utils/certificate";
+import { formatDatum } from "../../utils/helpers";
 import TransferPrijavaDialog from "../Dialogs/TransferPrijavaDialog";
 import { FirmaLink } from "../FirmasTable/FirmaLink";
 import CertificateNumberDialog, {
@@ -45,7 +45,7 @@ const transferLabel = ({
   naziv,
   firstDateOfSeminar,
 }: NonNullable<PrijavaZodType["transferredTo"]>) =>
-  `„${naziv}“${firstDateOfSeminar ? `, ${format(new Date(firstDateOfSeminar), "dd.MM.yyyy")}` : ""}`;
+  `„${naziv}“${firstDateOfSeminar ? `, ${formatDatum(firstDateOfSeminar)}` : ""}`;
 
 export default function PrijaveSeminarTable({
   seminarId,
