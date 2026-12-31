@@ -283,7 +283,7 @@ export default function SeminarForm({
             <Controller
               name={`datumi.${index}`}
               control={control}
-              render={({ field }) => (
+              render={({ field, fieldState }) => (
                 <DatePicker
                   label={`Datum održavanja ${index + 1}`}
                   value={field.value ? new Date(field.value) : null}
@@ -292,6 +292,9 @@ export default function SeminarForm({
                       return;
                     }
                     field.onChange(date);
+                  }}
+                  slotProps={{
+                    textField: { helperText: fieldState.error?.message },
                   }}
                 />
               )}

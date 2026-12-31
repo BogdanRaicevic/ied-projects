@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { RacunZod, SertifikatBatchZod, TipRacuna } from "ied-shared";
+import { SaveRacunZod, SertifikatBatchZod, TipRacuna } from "ied-shared";
 import { validateRequestBody } from "../middleware/validateSchema";
 import { generateDocxBuffer } from "../services/docx.service";
 import { generateCertificatesZipBuffer } from "../services/pdf.service";
@@ -8,7 +8,7 @@ const router = Router();
 
 router.post(
   "/modify-template",
-  validateRequestBody(RacunZod),
+  validateRequestBody(SaveRacunZod),
   async (req, res) => {
     const { tipRacuna } = req.body;
 

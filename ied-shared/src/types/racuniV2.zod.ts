@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { VALUTA_VALUES } from "../constants/racuni";
-import { zDate } from "./date.zod";
+import { zTypedDate } from "./date.zod";
 import { Brend, TipRacuna } from "./racuni.zod";
 
 const nonNegativeNumber = z
@@ -30,7 +30,7 @@ export const StavkaUslugaV2Zod = z.object({
   tipStavke: z.literal("usluga"),
   seminar_id: z.string().optional(),
   naziv: z.string().min(1, "Naziv usluge je obavezan"),
-  datum: zDate(),
+  datum: zTypedDate(),
   lokacija: z.string().optional(),
   jedinicaMere: z.string().min(1).default("Broj ucesnika"),
   onlineKolicina: quantity.default(0),
@@ -104,7 +104,7 @@ const PredracunRacunV2Zod = BaseRacunV2Zod.extend({
 const AvansniRacunV2Zod = BaseRacunV2Zod.extend({
   tipRacuna: z.literal(TipRacuna.AVANSNI_RACUN),
   stavke: z.array(StavkaV2Zod).min(1, "Dodajte bar jednu stavku"),
-  datumUplateAvansa: zDate("Datum uplate avansa je obavezan"),
+  datumUplateAvansa: zTypedDate("Datum uplate avansa je obavezan"),
 });
 
 const KonacniRacunV2Zod = BaseRacunV2Zod.extend({
