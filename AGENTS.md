@@ -159,4 +159,4 @@ Project skills live in `.agents/skills/` (Claude reads them via symlinks in
 `ied-fe` is a client-only Vite SPA: ignore skill rules about SSR, RSC,
 hydration, server actions or Next.js. This file and `docs/` win over a skill
 when they disagree — e.g. don't change the existing `QueryClient` defaults in
-`App.tsx` unless asked.
+`queryClient.ts` unless asked.

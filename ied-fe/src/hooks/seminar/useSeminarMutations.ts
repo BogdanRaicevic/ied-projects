@@ -25,12 +25,7 @@ import { firmaKeys, seminarKeys } from "../queryKeys";
 // The BE also changes the PRIJAVA line in the firma and zaposleni komentar.
 const invalidatePrijava = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: seminarKeys.all });
-  // "all": refetchOnMount is off, so the cached firma page would keep the old
-  // komentar and write it back on save.
-  queryClient.invalidateQueries({
-    queryKey: firmaKeys.all,
-    refetchType: "all",
-  });
+  queryClient.invalidateQueries({ queryKey: firmaKeys.all });
 };
 
 const invalidateSeminari = (queryClient: QueryClient) => {

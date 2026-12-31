@@ -28,10 +28,7 @@ export const useRenameTipSeminara = () => {
   return useMutation({
     mutationFn: renameTipSeminara,
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: tipSeminaraKeys.all,
-        refetchType: "all",
-      }),
+      queryClient.invalidateQueries({ queryKey: tipSeminaraKeys.all }),
   });
 };
 
@@ -44,16 +41,12 @@ export const useDeleteTipSeminara = () => {
     mutationFn: deleteTipSeminara,
     onSuccess: () =>
       Promise.all(
-        // "all": refetchOnMount is off, so cached seminari and firma searches
-        // would otherwise keep the old tip seminara.
         [
           tipSeminaraKeys.all,
           seminarKeys.all,
           firmaKeys.all,
           pretrageKeys.all,
-        ].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey, refetchType: "all" }),
-        ),
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
   });
 };

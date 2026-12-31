@@ -63,10 +63,7 @@ export const useEmailSuppression = (
       await Promise.all([
         handleEmailChange(),
         // One email can belong to multiple firme/zaposleni.
-        queryClient.invalidateQueries({
-          queryKey: firmaKeys.all,
-          refetchType: "all",
-        }),
+        queryClient.invalidateQueries({ queryKey: firmaKeys.all }),
       ]);
     },
   });
