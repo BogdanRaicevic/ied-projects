@@ -1,6 +1,9 @@
 import { format } from "date-fns";
 import { ZodError } from "zod";
 
+// Every date shown to users, in text and in date pickers.
+export const DATE_FORMAT = "dd.MM.yyyy";
+
 export const formatToRSDNumber = (value: number | string) => {
   if (!value) return "";
   return Number(value).toLocaleString("sr-RS", {
@@ -13,7 +16,7 @@ export const formatToRSDNumber = (value: number | string) => {
 // All seminar dates as one display string, e.g. "01.06.2026, 02.06.2026".
 export const formatDatumi = (
   datumi: (string | Date)[] | undefined,
-  pattern = "dd.MM.yyyy",
+  pattern = DATE_FORMAT,
 ): string =>
   (datumi ?? []).map((datum) => format(new Date(datum), pattern)).join(", ");
 

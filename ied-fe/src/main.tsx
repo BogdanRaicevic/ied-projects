@@ -15,6 +15,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { BrowserRouter } from "react-router-dom";
 import { theme } from "./theme";
 import { env } from "./utils/envVariables";
+import { DATE_FORMAT } from "./utils/helpers";
 
 const PUBLISHABLE_KEY = env.clerkPublishableKey;
 
@@ -28,7 +29,10 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
       <CssBaseline />
       <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
         <BrowserRouter>
-          <LocalizationProvider dateAdapter={AdapterDateFns}>
+          <LocalizationProvider
+            dateAdapter={AdapterDateFns}
+            dateFormats={{ keyboardDate: DATE_FORMAT }}
+          >
             <App />
           </LocalizationProvider>
         </BrowserRouter>

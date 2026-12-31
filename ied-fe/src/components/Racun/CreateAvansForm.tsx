@@ -40,7 +40,6 @@ export const CreateAvansForm = () => {
       <DatePicker
         sx={{ mt: 3 }}
         label="Datum uplate avansa"
-        format="yyyy.MM.dd"
         value={racunData.datumUplateAvansa || new Date()}
         onChange={(e) => updateField("datumUplateAvansa", e || new Date())}
       ></DatePicker>

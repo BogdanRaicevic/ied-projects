@@ -115,7 +115,6 @@ export default function ParametriPretrageFirmaSeminar({
       <Grid size={3} columns={12} container>
         <FormControl fullWidth>
           <DatePicker
-            format="dd.MM.yyyy"
             label="Startni datum seminara"
             // No start date means from the first seminar, so show that date.
             value={filters.datumOd ?? firstDate}
@@ -126,7 +125,6 @@ export default function ParametriPretrageFirmaSeminar({
             <UnfoldLess />
           </Box>
           <DatePicker
-            format="dd.MM.yyyy"
             label="Krajnji datum seminara"
             value={filters.datumDo ?? null}
             onChange={(date) => setFilter({ datumDo: date ?? undefined })}
