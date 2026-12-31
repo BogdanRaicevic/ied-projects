@@ -16,6 +16,28 @@ import {
 import staticTestData from "../fixtures/staticTestData.json";
 import { TEST_DATA_CONFIG } from "../utils/seedData";
 
+const protectedRow = {
+  status: 409,
+  message: "Ovo radno mesto ne može da se menja ni briše",
+};
+const invalidParent = {
+  status: 400,
+  message:
+    "Nadređeno radno mesto mora postojati i ne sme biti ono samo ili njegovo podređeno",
+};
+const duplicate = {
+  status: 409,
+  message: "Radno mesto sa tim nazivom već postoji",
+};
+const withChildren = {
+  status: 409,
+  message: "Radno mesto ima podređena; prvo njih premestite ili obrišite",
+};
+const invalidZamena = {
+  status: 400,
+  message: "Zamena mora biti drugo postojeće radno mesto",
+};
+
 const seed = async (names: string[]) => {
   const docs = await RadnoMesto.insertMany(
     names.map((radno_mesto) => ({ radno_mesto })),
@@ -62,9 +84,9 @@ describe("radna_mesta.service", () => {
     it("rejects a name that exists in another case", async () => {
       await seed(["Create A"]);
 
-      expect(
-        await createRadnoMesto({ radno_mesto: "create a", parent: null }),
-      ).toBe("duplicate");
+      await expect(
+        createRadnoMesto({ radno_mesto: "create a", parent: null }),
+      ).rejects.toMatchObject(duplicate);
     });
 
     it("accepts a parent that exists", async () => {
@@ -86,9 +108,9 @@ describe("radna_mesta.service", () => {
       const { ids } = await seed(["Missing Parent"]);
       const missing = "0".repeat(24);
 
-      expect(
-        await createRadnoMesto({ radno_mesto: "Orphan", parent: missing }),
-      ).toBe("invalid_parent");
+      await expect(
+        createRadnoMesto({ radno_mesto: "Orphan", parent: missing }),
+      ).rejects.toMatchObject(invalidParent);
       expect(ids).toHaveLength(1);
     });
   });
@@ -121,12 +143,12 @@ describe("radna_mesta.service", () => {
     it("rejects a name another radno mesto has", async () => {
       const { ids } = await seed(["Taken A", "Taken B"]);
 
-      expect(
-        await renameRadnoMesto(ids[0]!, {
+      await expect(
+        renameRadnoMesto(ids[0]!, {
           radno_mesto: "taken b",
           parent: null,
         }),
-      ).toBe("duplicate");
+      ).rejects.toMatchObject(duplicate);
     });
 
     it("a name-only rename keeps the parent", async () => {
@@ -142,18 +164,18 @@ describe("radna_mesta.service", () => {
       const { ids } = await seed(["Loop A", "Loop B"]);
       await RadnoMesto.updateOne({ _id: ids[1] }, { parent: ids[0] });
 
-      expect(
-        await renameRadnoMesto(ids[0]!, {
+      await expect(
+        renameRadnoMesto(ids[0]!, {
           radno_mesto: "Loop A",
           parent: ids[0]!,
         }),
-      ).toBe("invalid_parent");
-      expect(
-        await renameRadnoMesto(ids[0]!, {
+      ).rejects.toMatchObject(invalidParent);
+      await expect(
+        renameRadnoMesto(ids[0]!, {
           radno_mesto: "Loop A",
           parent: ids[1]!,
         }),
-      ).toBe("invalid_parent");
+      ).rejects.toMatchObject(invalidParent);
     });
   });
 
@@ -162,14 +184,16 @@ describe("radna_mesta.service", () => {
       const { ids, firma } = await seed(["Parent A", "Parent B"]);
       await RadnoMesto.updateOne({ _id: ids[1] }, { parent: ids[0] });
 
-      expect(await deleteRadnoMesto(ids[0]!, ids[1])).toBe("has_children");
+      await expect(deleteRadnoMesto(ids[0]!, ids[1])).rejects.toMatchObject(
+        withChildren,
+      );
       expect(await zaposleniOf(firma._id)).toEqual([ids[0], ids[1], ids[0]]);
     });
 
     it("moves records to the zamena and deduplicates saved pretrage", async () => {
       const { ids, firma, pretraga } = await seed(["Swap A", "Swap B"]);
 
-      expect(await deleteRadnoMesto(ids[0]!, ids[1])).toBe("deleted");
+      await deleteRadnoMesto(ids[0]!, ids[1]);
 
       expect(await zaposleniOf(firma._id)).toEqual([ids[1], ids[1], ids[1]]);
       expect(await radnaMestaOf(pretraga._id)).toEqual([ids[1]]);
@@ -180,7 +204,7 @@ describe("radna_mesta.service", () => {
       await RadnoMesto.deleteMany({ radno_mesto: RADNO_MESTO_FALLBACK });
       const { ids, firma } = await seed(["Remove A"]);
 
-      expect(await deleteRadnoMesto(ids[0]!)).toBe("deleted");
+      await deleteRadnoMesto(ids[0]!);
 
       const fallback = await fallbackId();
       expect(fallback).toBeDefined();
@@ -190,7 +214,19 @@ describe("radna_mesta.service", () => {
     it("rejects itself as zamena and leaves records untouched", async () => {
       const { ids, firma } = await seed(["Self A"]);
 
-      expect(await deleteRadnoMesto(ids[0]!, ids[0])).toBe("invalid_zamena");
+      await expect(deleteRadnoMesto(ids[0]!, ids[0])).rejects.toMatchObject(
+        invalidZamena,
+      );
+      expect(await zaposleniOf(firma._id)).toEqual([ids[0], ids[0]]);
+    });
+
+    it("rejects itself as zamena when the id comes in upper case", async () => {
+      const { ids, firma } = await seed(["Upper A"]);
+
+      await expect(
+        deleteRadnoMesto(ids[0]!, ids[0]!.toUpperCase()),
+      ).rejects.toMatchObject(invalidZamena);
+      expect(await RadnoMesto.exists({ _id: ids[0] })).not.toBeNull();
       expect(await zaposleniOf(firma._id)).toEqual([ids[0], ids[0]]);
     });
 
@@ -202,10 +238,10 @@ describe("radna_mesta.service", () => {
       );
       const id = fallback._id.toString();
 
-      expect(await deleteRadnoMesto(id)).toBe("protected");
-      expect(
-        await renameRadnoMesto(id, { radno_mesto: "Nešto", parent: null }),
-      ).toBe("protected");
+      await expect(deleteRadnoMesto(id)).rejects.toMatchObject(protectedRow);
+      await expect(
+        renameRadnoMesto(id, { radno_mesto: "Nešto", parent: null }),
+      ).rejects.toMatchObject(protectedRow);
     });
   });
 

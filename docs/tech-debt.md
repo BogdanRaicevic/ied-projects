@@ -96,12 +96,10 @@ all 12 report runs match the old code on local data. The other runs are the name
 
 ### 5. Needs a decision
 
-- [ ] **Four lookup services and routes are copies** (radno mesto, tip firme, delatnost, tip
-  seminara): about 110 + 56 lines each, differing in names. They have already drifted: radno mesto
-  compares `zamenaId` as text, so the same id in upper case deletes the row and leaves its people
-  pointing at nothing (reproduced; the app never sends that). Proposal: one `createLookup` service
-  and router before veličina and stanje firme become the fifth and sixth copy. It throws
-  `ExpectedError` instead of returning names of errors that the route looks up.
+- [x] **Four lookup services and routes are copies** (radno mesto, tip firme, delatnost, tip
+  seminara). Decided 2026-12-31: they stay copies. A shared `createLookup` would lose type checking
+  on the field names and need options for the hierarchy. Fixed: they and mesto throw `ExpectedError`
+  instead of returning names of errors, and radno mesto compares `zamenaId` as an id, not as text.
 - [x] **Indexes are not needed yet.** `firmas` and `seminari` have none besides `_id`, but the slowest
   lookup takes about 55 ms. Remove the "add indexes" TODO; revisit if a query passes 300 ms.
 
