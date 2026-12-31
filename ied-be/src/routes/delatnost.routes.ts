@@ -30,8 +30,7 @@ const ERRORS = {
 } as const;
 
 router.get("/", async (_req, res) => {
-  const result = await getAllDelatnosti();
-  res.json(result || []);
+  res.json(await getAllDelatnosti());
 });
 
 router.post("/", validateRequestBody(DelatnostSchema), async (req, res) => {

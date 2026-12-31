@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { chunk } from "es-toolkit";
 import type { Brend, SertifikatType } from "ied-shared";
 import PizZip from "pizzip";
 import puppeteer, { type Browser, type PDFOptions } from "puppeteer";
@@ -188,14 +189,6 @@ export const getSertifikatPdfFileName = (sertifikat: SertifikatType): string =>
 // Puppeteer pages concurrently for large seminars.
 const CERTIFICATE_RENDER_CONCURRENCY = 5;
 
-const chunkArray = <T>(items: T[], chunkSize: number): T[][] => {
-  const chunks: T[][] = [];
-  for (let index = 0; index < items.length; index += chunkSize) {
-    chunks.push(items.slice(index, index + chunkSize));
-  }
-  return chunks;
-};
-
 const renderCertificateFiles = async (
   browser: Browser,
   sertifikat: SertifikatType,
@@ -221,10 +214,7 @@ export const generateCertificatesZipBuffer = async (
   const browser = await getBrowser();
   const archive = new PizZip();
 
-  for (const batch of chunkArray(
-    sertifikatData,
-    CERTIFICATE_RENDER_CONCURRENCY,
-  )) {
+  for (const batch of chunk(sertifikatData, CERTIFICATE_RENDER_CONCURRENCY)) {
     const rendered = await Promise.all(
       batch.map((sertifikat) => renderCertificateFiles(browser, sertifikat)),
     );

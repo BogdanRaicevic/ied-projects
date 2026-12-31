@@ -18,8 +18,7 @@ const SavePretragaSchema = z.object({
 const DeletePretragaSchema = z.object({ id: zObjectId });
 
 router.get("/", async (_req, res) => {
-  const result = await getAllPretrage();
-  res.json(result || []);
+  res.json(await getAllPretrage());
 });
 
 router.post(
