@@ -373,8 +373,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0)
       '@fontsource/roboto':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.1
       '@hookform/resolvers':
         specifier: ^7.0.29
         version: 7.1.2(@standard-schema/spec@1.1.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
@@ -1084,8 +1084,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/roboto@5.3.1':
-    resolution: {integrity: sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw==}
+  '@fontsource/roboto@6.0.1':
+    resolution: {integrity: sha512-vdcvuq21Y9QqxGDDIbS/vMvTO/XtuaTmDawxeHVno6xX2gTKclNu6JFJZchD+PIgaja1Gh+LUezJVy9A0xLAZA==}
 
   '@hookform/resolvers@7.1.2':
     resolution: {integrity: sha512-pfC4Dw+QsoHtRBXTKdQaRvs3kpy76L3mgRaLnKekYr9DQREtQx4zrVoZHnBb44+ZZWe5CMFqpqQ5t+SBa7KXgQ==}
@@ -5186,7 +5186,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/roboto@5.3.1': {}
+  '@fontsource/roboto@6.0.1': {}
 
   '@hookform/resolvers@7.1.2(@standard-schema/spec@1.1.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
     dependencies:
